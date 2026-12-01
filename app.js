@@ -343,7 +343,7 @@ function followScaleNote(i) {
   if (!note || row.scrollWidth <= row.clientWidth) return;
   const [at, room] = [note.getBoundingClientRect(), row.getBoundingClientRect()];
   const left = row.scrollLeft + at.left + at.width / 2 - (room.left + room.width / 2);
-  row.scrollTo({ left: Math.max(0, Math.min(left, row.scrollWidth - row.clientWidth)), behavior: 'smooth' });
+  row.scrollTo({ left: Math.max(0, Math.min(left, row.scrollWidth - row.clientWidth)), behavior: glide() });
 }
 function playScale() {
   if (playingNow('scale')) { stopScale(); return; }
@@ -407,6 +407,13 @@ function renderPlayButton() {
 const WIDE_QUERY = '(min-width: 900px), (orientation: landscape) and (min-width: 640px)';
 const wideMedia = typeof window !== 'undefined' ? window.matchMedia(WIDE_QUERY) : null;
 const isWide = () => Boolean(wideMedia && wideMedia.matches);
+// Reduced motion (the system's setting): what scrolls by itself (a shape,
+// a group, a chip, a note playing brought into view) jumps there rather
+// than glides. Every scroll the page makes by itself takes its behaviour
+// from here; the stylesheet keeps its own animations still (see the end
+// of styles.css)
+const calmMedia = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+const glide = () => (calmMedia && calmMedia.matches ? 'auto' : 'smooth');
 const ui = { tab: null, shapeKey: null, groups: [], group: -1, groupAt: null, chordRoot: undefined };   // open dock tab (phones), last shape shown, scale groups
 const els = {};
 /* Text for a pill or circle, wrapped so its capital letters can be centred
@@ -494,7 +501,7 @@ function draw() {
   // shape in view, or else middle C (a keyboard is long, and starts far down)
   const pianoNow = instrument().piano && ui.shownInst !== state.instrument;
   ui.shownInst = state.instrument;
-  if (pianoNow) revealFocus(first ? 'auto' : 'smooth');
+  if (pianoNow) revealFocus(first ? 'auto' : glide());
   // (opening the page: only when what it shows is out of view, as a high
   // shape from a link, so the page starts where it is otherwise)
   else if (first) requestAnimationFrame(() => { if (!focusInView()) revealFocus('auto'); });
@@ -546,7 +553,7 @@ function focusNotes() {
   if (group.length) return group;
   return instrument().piano ? [els.neck.querySelector(`.key[data-key="${60 - instrument().low}"]`)].filter(Boolean) : [];
 }
-function revealFocus(behavior = 'smooth') {
+function revealFocus(behavior = glide()) {
   const notes = focusNotes();
   if (notes.length) revealShape(notes, behavior);
 }
@@ -684,7 +691,7 @@ function chipInView(row, smooth) {   // scroll a row of chips sideways so the se
   if (start - pad < left) left = start - pad;
   else if (end + pad > left + row.clientWidth) left = end + pad - row.clientWidth;
   left = Math.round(Math.min(max, Math.max(0, left)));
-  if (left !== Math.round(row.scrollLeft)) row.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+  if (left !== Math.round(row.scrollLeft)) row.scrollTo({ left, behavior: smooth ? glide() : 'auto' });
 }
 
 /* Phones: when the shape changes, scroll the page so the shape sits in the
@@ -693,7 +700,7 @@ function chipInView(row, smooth) {   // scroll a row of chips sideways so the se
    are. The page never scrolls past the top of the neck panel and the margin
    above it (with a capo, past the capo's fret), so the highest position
    still shows that edge. The same for a scale group (see revealFocus). */
-function revealShape(notes = [...els.neck.querySelectorAll('.cell:not(.strip-cell) .note.chord, .key .note.chord')], behavior = 'smooth') {
+function revealShape(notes = [...els.neck.querySelectorAll('.cell:not(.strip-cell) .note.chord, .key .note.chord')], behavior = glide()) {
   // (open strings: shown at the edge by the strip, wherever the neck is; the
   // fretted notes are what to bring into view, as focusInView counts them)
   const fretted = els.neck.querySelector('.neck-strip') ? notes.filter((n) => { const cell = n.closest('.cell'); return !cell || Number(cell.dataset.f) > capo(); }) : notes;
@@ -725,7 +732,7 @@ function revealShape(notes = [...els.neck.querySelectorAll('.cell:not(.strip-cel
    see, as far as the scroll goes; one too wide to fit starts at its end
    nearest the nut. With a capo, the neck never scrolls past the capo's
    fret (the frets behind it cannot be played). */
-function revealAcross(notes, behavior = 'smooth') {
+function revealAcross(notes, behavior = glide()) {
   const box = els.neck.closest('.neck-scroll');
   if (box.scrollWidth <= box.clientWidth + 1) return;
   const frame = box.getBoundingClientRect();
@@ -1593,8 +1600,8 @@ function showPanel(tab) {
   }
   if (state.folded[tab]) { state.folded[tab] = false; render(); }
   const card = hero();
-  if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  else panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (card) card.scrollIntoView({ block: 'center', behavior: glide() });
+  else panel.scrollIntoView({ block: 'start', behavior: glide() });
 }
 function openTab(tab) {
   const wasOpen = ui.tab !== null;
@@ -1683,6 +1690,7 @@ function renderHeader() {
   const inst = instrument();
   document.body.classList.toggle('piano', Boolean(inst.piano));   // (styles.css hides what a piano has no use for)
   els.neck.closest('.neck-panel').setAttribute('aria-label', inst.piano ? inst.name : 'Fretboard');
+  els.neck.setAttribute('aria-label', inst.piano ? 'Keyboard notes' : 'Fretboard notes');
   const tuned = tuningName(inst);
   // (and the reference pitch, when not as usual: muted as the tuning, after
   // it, so as not to be forgotten; whole, the tuning's name cut short first)
@@ -2288,14 +2296,15 @@ function renderNeck(ch, sc) {
       } else if (f === nut(s) && ch && ch.shape && ch.shape.frets[s] < 0) {
         // A string the shape does not play: its open note, with a pink ×
         // badge where a chord note has its interval (with "Only scale
-        // notes" too: it says which string, not a note to play); quiet,
-        // or as a scale note when the scale shown has it. With All chord
+        // notes" too: it says which string, not a note to play); as any
+        // other note: with no scale, plain; with one, quiet (off) or a
+        // scale note when it has it. With All chord
         // tones, a chord tone there shows as the others do (its × amber,
         // as their intervals, when the scale shown does not have it)
         const tone = ghosts && ch.degOfPc.has(pc);
         if (tone) deg = ch.degOfPc.get(pc);
         cls += ` mute named${tone ? ` ghost${deg === 'R' ? ' root' : ''}${offKey(pc) ? ' off-key' : ''}`
-          : sc && sc.set.has(pc) ? ` scale${pc === sc.root ? ' scale-root' : ''}` : ''}`;
+          : sc && sc.set.has(pc) ? ` scale${pc === sc.root ? ' scale-root' : ''}` : sc ? ' off' : ''}`;
         // (named by the role it shows: a chord tone as the chord, else a
         // scale note as the scale, else as any other note; not the chord's
         // F♭ for a C major scale's E, All chord tones off)
@@ -2335,7 +2344,7 @@ function renderNeck(ch, sc) {
       const pill = `<span class="${cls}" title="${esc(title)}">${inner}` +
         `${badge === MUTE_BADGE ? `<span class="deg-badge mute-badge" aria-hidden="true">${MUTE_ICON}</span>`
           : badge ? `<span class="deg-badge" aria-hidden="true">${tx(badge)}</span>` : ''}</span>`;
-      html.push(`<div class="${cellCls}" role="gridcell" data-s="${s}" data-f="${f}" style="${cellAt(s, f)};--sw:${sw}px">${octTag}${pill}</div>`);
+      html.push(`<div class="${cellCls}" data-s="${s}" data-f="${f}" style="${cellAt(s, f)};--sw:${sw}px">${octTag}${pill}</div>`);
       if (f === nut(s)) starts.push({ s, f, cellCls, sw, pill, num, octTag });
     }
   });
@@ -2463,6 +2472,10 @@ function renderPiano(ch, sc) {
    whatever makes it scroll. On every draw and whenever the neck or its panel changes size. */
 const SCROLL_MIN = 102;   // px: two frets (2 × --cell-w)
 function fitScroll() {
+  stretchScroll();
+  keyScroll();
+}
+function stretchScroll() {
   const neck = els.neck;
   const scroller = neck.parentElement;
   neck.style.removeProperty('--cell-min');
@@ -2480,6 +2493,22 @@ function fitScroll() {
     if (!last) return;
     const cell = last.getBoundingClientRect().width;
     neck.style.setProperty('--cell-min', `${cell + (SCROLL_MIN - over) / Number(last.dataset.f)}px`);
+  }
+}
+/* A neck (or keyboard) wider than its panel: a stop for the keyboard, a
+   region named for what it holds, so Tab reaches it and the arrows scroll
+   it (see the keys in init: the arrows step shapes and groups otherwise).
+   One that fits: neither, no stop with nothing to scroll (a phone's neck) */
+function keyScroll() {
+  const scroller = els.neck.parentElement;
+  const scrolls = ['auto', 'scroll'].includes(getComputedStyle(scroller).overflowX);   // (a phone's keyboard: not, its octaves' numbers just past its edge)
+  if (scrolls && scroller.scrollWidth > scroller.clientWidth + 1) {
+    scroller.tabIndex = 0;
+    scroller.setAttribute('role', 'region');
+    scroller.setAttribute('aria-label', instrument().piano ? 'Keyboard, scrolls sideways' : 'Fretboard, scrolls sideways');
+  } else if (scroller.hasAttribute('tabindex')) {
+    if (document.activeElement === scroller) scroller.blur();
+    for (const name of ['tabindex', 'role', 'aria-label']) scroller.removeAttribute(name);
   }
 }
 
@@ -3663,6 +3692,9 @@ function init() {
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (popupOpen()) return;   // a popup handles its own keys (Escape closes it)
+    // (the neck reached with the keyboard, as it scrolls: its arrows, Home
+    // and End scroll it, see keyScroll; clicked, the arrows step as ever)
+    if (keyboardFocus && e.target === els.neck.parentElement && /^(Arrow|Home$|End$|Page)/.test(e.key)) return;
     if (naming) {   // Name a chord: Escape leaves it, Space plays the notes placed, ← / → the names
       if (e.key === 'Escape') { e.preventDefault(); closeNamer(false); return; }
       if (spaceStrums(e)) { e.preventDefault(); if (!e.repeat) spaceDown(); }

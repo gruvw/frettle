@@ -7,8 +7,9 @@
   <meta name="description" content="Free chord and scale visualizer for guitar, bass, ukulele, mandolin, banjo and piano. See every note, chord shape and scale on the neck or the keys, in any tuning, with or without a capo, hear them played, and use the built-in tuner and metronome.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://frettle.gruvw.com/">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#121317">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
 
   <!-- Link previews (Facebook, Slack, Discord, X…) -->
   <meta property="og:type" content="website">
@@ -95,6 +96,7 @@
     <div id="instNarrowSlot" class="inst-slot"></div>
   </header>
 
+  <main>
   <section class="panel neck-panel" aria-label="Fretboard">
     <div id="neckHead" class="panel-head neck-head">
       <!-- Wide screens: the neck's title is the instrument menu (app.js
@@ -138,7 +140,7 @@
       </div>
     </div>
     <div class="neck-scroll">
-      <div id="neck" class="neck" role="grid" aria-label="Fretboard notes"></div>
+      <div id="neck" class="neck" role="group" aria-label="Fretboard notes"></div>
     </div>
     <!-- Wide screens: the quick bar, along the bottom of the neck: the chord
          list, the chord's shapes and the scale's groups, without scrolling
@@ -372,6 +374,7 @@
       </nav>
     </div>
   </div>
+  </main>
 
   <!-- About: one line on the app and the link to its code -->
   <dialog id="about" class="picker about" aria-labelledby="aboutTitle">

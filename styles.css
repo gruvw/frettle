@@ -22,27 +22,68 @@
 :root {
   color-scheme: dark;
 
-  /* Colour */
-  --bg: #121317;
-  --panel: #1b1d23;
-  --text: #e6e7eb;
-  --muted: #a0a6b1;
-  --border: #2d3039;
-  --divider: #3c404c;   /* lines between sections, brighter than outlines */
+  /* Colour: the whole palette, dark (the light one below, as the system
+     asks: prefers-color-scheme). Every colour on the site is one of these,
+     used as is: six hues (purple, pink, teal, green, red, amber) and greys,
+     each hue's tints mixed from it and the panel by one rule (see Tints),
+     and no shades worked out anywhere else (a note dimmed beside a scale
+     group aside, see --undim) */
+  /* Greys, from the page to the text (Material Design's) */
+  --bg: #121212;          /* the page; the neck's frets */
+  --panel: #1c1c1c;       /* panels, popups; the neck's inlays */
+  --raised: #2c2c2c;      /* buttons, notes, fields: on a panel */
+  --border: #494949;      /* outlines */
+  --divider: #424242;     /* lines between sections, brighter than outlines; fret wires */
+  --line: #757575;        /* strings (in front of the fret wires), stronger outlines, scrollbars (3:1 on a panel) */
+  --muted: #9e9e9e;       /* secondary text */
+  --text-soft: #bdbdbd;   /* switches and menus' labels; the nut */
+  --text: #e0e0e0;
+  /* Purple: what you act on (selected, focused, primary) */
   --accent: #8c86f7;
-  --accent-text: #11101f;
-  --accent-soft: #26244a;
-  --danger: #f07272;
-  --ok: #5ccf8d;
-  --warn: #f0b75a;
-  --kbd-bg: #262932;
-  --chord: #e8336f;
-  --chord-text: #ffffff;
+  /* Pink: the chord. Teal: the scale */
+  --chord: #dd2d68;       /* (white text on it: 4.5:1) */
   --scale: #22b8a6;
-  --scale-text: #03201c;
-  --pk-white: #e4e5e9;
-  --pk-black: #08080a;
-  --pk-grey: #8f9198;
+  /* Messages: done (and in tune), to delete, a warning */
+  --ok: #5ccf8d;
+  --danger: #f07272;
+  --warn: #f0b75a;
+  /* Tints, for both themes: a hue at 50% over the panel for outlines (a
+     purple border on hover, a chord tone not in the shape), at 12% for
+     fills (selected, in tune, to delete): its text still 4.5:1 on them */
+  --accent-line: color-mix(in srgb, var(--accent) 50%, var(--panel));
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  --chord-line: color-mix(in srgb, var(--chord) 50%, var(--panel));
+  --chord-soft: color-mix(in srgb, var(--chord) 12%, var(--panel));
+  --ok-soft: color-mix(in srgb, var(--ok) 12%, var(--panel));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--panel));
+  /* The neck's octave shading (every other octave): the text at 9% over
+     the page, as strong on either */
+  --octave: color-mix(in srgb, var(--text) 9%, var(--bg));
+  /* A slider's or a scroll bar's track: halfway from the raised grey to the outlines */
+  --track: color-mix(in srgb, var(--raised) 50%, var(--border));
+  /* Text on a colour: on the purple, the pink, the teal (dark here, white
+     on the light theme's deeper teal), the amber (dark in both) */
+  --on-accent: #11101f;
+  --on-chord: #ffffff;
+  --on-scale: #11101f;
+  --on-warn: #11101f;
+  /* A warning's words: amber here; the light theme's amber is too pale to
+     read on white, so its words take the text colour, beside an amber dot */
+  --warn-text: var(--warn);
+  /* The piano's keys */
+  --key-white: #e0e0e0;
+  --key-black: #000000;
+  --key-marked: #9e9e9e;   /* (the Uniso's C and F: the same grey in both themes) */
+  /* Hover: a veil over what is under it, lighter on something dark,
+     darker on something light (the neck's frets: as the page, a key: as
+     the key); strong enough to tell from the octaves' shading */
+  --hover-on-dark: rgb(255 255 255 / 0.16);
+  --hover-on-light: rgb(0 0 0 / 0.16);
+  --hover: var(--hover-on-dark);
+  /* Shadows; a darker shade of what is under it (both themes); behind a popup */
+  --shadow: rgb(0 0 0 / 0.5);
+  --shade: rgb(0 0 0 / 0.35);
+  --backdrop: rgb(0 0 0 / 0.62);
 
   /* Type scale */
   --font: "Frettle Accidentals", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -85,12 +126,36 @@
   --cell-w: 51px;        /* a fret's least width, horizontal neck only (see fitScroll) */
   --open-w: 54px;
   --scroll-gap: 10px;    /* space between scrolling content and its scrollbar */
-  --fret-wire: color-mix(in srgb, var(--pk-grey) 50%, transparent);
-  --string: color-mix(in srgb, var(--pk-grey) 70%, var(--bg));   /* (solid: drawn over the fret wires, it hides them) */
-  --nut: color-mix(in srgb, var(--pk-white) 85%, transparent);
-  --inlay: color-mix(in srgb, var(--text) 4%, var(--bg));
-  --octave-alt: color-mix(in srgb, var(--text) 8%, var(--bg));   /* every other octave */
-  --hover: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+/* The light palette: the same colours, for a light page (the tints follow, see Tints) */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f5f5f5;
+    --panel: #ffffff;
+    --raised: #eeeeee;
+    --border: #bdbdbd;
+    --divider: #bdbdbd;
+    --line: #757575;
+    --muted: #616161;
+    --text-soft: #424242;
+    --text: #212121;
+    --accent: #634fd6;
+    --chord: #dd2d68;
+    --scale: #008779;   /* (the most vivid teal dark enough for white text: 4.4:1) */
+    --ok: #007a44;
+    --danger: #c62828;
+    --warn: #f5a524;
+    --warn-text: var(--text);
+    --on-accent: #ffffff;
+    --on-chord: #ffffff;
+    --on-scale: #ffffff;
+    --key-white: #ffffff;
+    --key-black: #212121;
+    --hover: var(--hover-on-light);
+    --shadow: rgb(0 0 0 / 0.16);
+    --backdrop: rgb(0 0 0 / 0.36);
+  }
 }
 
 /* ==========================================================================
@@ -100,7 +165,7 @@
   box-sizing: border-box;
   /* Every scrollbar on the site: thin, a soft grey thumb, no track */
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--muted) 60%, transparent) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -180,8 +245,7 @@ kbd {
   padding: 0 var(--sp-2);
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
-  border-bottom-width: 2px;
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   font: 500 var(--fs-xs)/1 var(--font);
   white-space: nowrap;
@@ -219,7 +283,7 @@ kbd {
 .inst-slot .inst-label.stacked .inst-tuning.split { display: contents; }   /* (the tuning, then the pitch: lines of the stack, see stackInstLabel) */
 .inst-tuning.split .inst-pitch::before { content: none; }
 .inst-slot .inst-btn:has(.inst-label.stacked) { padding-block: 14px; }   /* (as much room above and below its text as on one line: the stacked lines are trimmed to their letters) */
-.neck-title .reset-btn { flex: none; background: color-mix(in srgb, var(--kbd-bg) 50%, var(--panel)); }
+.neck-title .reset-btn { flex: none; background: var(--raised); }
 /* Reset's popup: what goes, a line each ("CHORD Dm") */
 body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .reset-what { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3) var(--sp-4); }   /* (a label in the middle of its name's line) */
@@ -227,7 +291,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 
 /* About popup: the picker's look, sized to its one line */
 .picker-body.about-body { gap: var(--sp-4); }
-.about-body p { margin: 0; color: color-mix(in srgb, var(--text) 85%, transparent); }
+.about-body p { margin: 0; color: var(--text-soft); }
 /* The links stay in view under the text (which scrolls on short screens):
    side by side, one under the other only if they do not fit (a narrow phone) */
 .about-links {
@@ -274,7 +338,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   padding: 0 10px 0 9px;
   border: 0;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--accent-soft);
   color: var(--accent);
   cursor: pointer;
 }
@@ -283,7 +347,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   height: 40px;
   border: 0;
   border-radius: var(--r-sm, 8px);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   font: 600 var(--fs-lg)/1 var(--font);
   cursor: pointer;
@@ -318,8 +382,8 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   .tune-step { height: 44px; }
 }
 @media (hover: hover) {
-  .tune-step:not([aria-disabled="true"]):hover { background: color-mix(in srgb, var(--accent) 22%, var(--kbd-bg)); }
-  .tune-note:hover { background: var(--kbd-bg); }
+  .tune-step:not([aria-disabled="true"]):hover { background: var(--accent-soft); }
+  .tune-note:hover { background: var(--raised); }
 }
 
 /* Share and Load link popups: a little wider than the menus, their
@@ -328,7 +392,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .picker.share { width: min(440px, calc(100vw - 24px)); }
 .about-links.share-actions { flex-direction: row; justify-content: center; gap: var(--sp-3); }
 .share-actions .btn:not(.icon) { flex: 0 1 120px; }   /* 120px wide, narrower if there is no room (never than its words) */
-#shareText.failed { color: var(--warn); }
+#shareText.failed { color: var(--warn-text); }
 /* Its side action (Copy text, Save) with its word too, phones included,
    whenever the row has room for it beside the main button at its widest
    (in ems: a larger text needing more). Share: "Share link" and its icon,
@@ -360,7 +424,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   padding: 0 var(--sp-3);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   font: 500 var(--fs-input)/1.2 var(--font);   /* 16px on phones: iPhones do not zoom in */
 }
@@ -436,7 +500,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .lk-row.same .lk-icon { display: block; }
 .lk-what { grid-row: 1; grid-column: 2; font-weight: 600; }
 .lk-tag { grid-row: 1; grid-column: 3; justify-self: end; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.02em; color: var(--muted); white-space: nowrap; }
-.lk-tag.lose { color: var(--warn); }
+.lk-tag.lose { color: var(--warn-text); }
 .lk-tag.gain { color: var(--tone); }
 .lk-change { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: var(--fs-sm); }
 .lk-to { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
@@ -446,10 +510,10 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .lk-val.chips { display: flex; flex-wrap: wrap; gap: 4px; }
 /* (a long name wraps inside its chip rather than run out of the popup,
    at its break points, see chipText: its corners as a one-line chip's) */
-.lk-chip { max-width: 100%; padding: 0 8px; line-height: 22px; border-radius: 11px; background: var(--kbd-bg); overflow-wrap: anywhere; }
+.lk-chip { max-width: 100%; padding: 0 8px; line-height: 22px; border-radius: 11px; background: var(--raised); overflow-wrap: anywhere; }
 .lk-val.win { color: var(--text); }
 .lk-val.lose { color: var(--muted); font-weight: 500; }
-.lk-val.lose:not(.chips), .lk-val.lose .lk-chip { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.lk-val.lose:not(.chips), .lk-val.lose .lk-chip { text-decoration: line-through; text-decoration-color: var(--line); }
 .lk-val.lose .lk-chip { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
 .lk-val.none { font-style: italic; font-weight: 500; }
 .lk-val.off { color: var(--muted); font-weight: 500; }   /* Share: left out of the link */
@@ -457,12 +521,12 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 /* A custom tuning the link replaces, off the neck: a second line */
 .lk-extra { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 /* Changes shown in place: the neck's tuning or capo, a list's chords */
-.lk-val.diff { color: color-mix(in srgb, var(--text) 80%, transparent); font-weight: 500; }
+.lk-val.diff { color: var(--text-soft); font-weight: 500; }
 .lk-val.diff .lk-new { color: var(--text); font-weight: 700; }
-.lk-val.diff .lk-old { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.lk-val.diff .lk-old { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
 .lk-chip.added { color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--tone); }
-.lk-chip.gone { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); font-weight: 500; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent); }
-.lk-row.same .lk-val.win { color: color-mix(in srgb, var(--text) 75%, transparent); font-weight: 500; }   /* nothing changes: quieter */
+.lk-chip.gone { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); font-weight: 500; text-decoration: line-through; text-decoration-color: var(--line); }
+.lk-row.same .lk-val.win { color: var(--text-soft); font-weight: 500; }   /* nothing changes: quieter */
 
 /* Instrument: a button that opens the picker popup (the neck's title on wide
    screens). The tuning (when not the standard one) follows in grey, then a
@@ -497,7 +561,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .inst-tuning { min-width: 0; }
 /* Wide screens: it sits on the neck panel, which shares its colour, so its
    fill is a touch lighter */
-.neck-title .inst-btn { background: color-mix(in srgb, var(--kbd-bg) 50%, var(--panel)); }
+.neck-title .inst-btn { background: var(--raised); }
 .inst-tuning { font-weight: 500; color: var(--muted); }
 /* The reference pitch, when not 440, after the tuning: "Drop D · A = 432";
    whole, on the next line if need be; a long tuning name cut short first */
@@ -506,7 +570,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .inst-pitch { flex: none; white-space: nowrap; }
 .inst-tname + .inst-pitch::before { content: "·"; margin-right: var(--sp-1); font-weight: 800; }   /* (bold: plainer, between two muted names) */
 .inst-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (hover: hover) { .inst-btn:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); } }
+@media (hover: hover) { .inst-btn:hover { border-color: var(--accent-line); } }
 
 /* ==========================================================================
    Panels
@@ -610,7 +674,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--panel);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 32px var(--shadow);
   animation: tip-in 200ms ease-out;
 }
 .install-tip[hidden] { display: none; }
@@ -620,7 +684,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   width: 44px;
   height: 44px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--border));
+  border: 1px solid var(--line);
   border-radius: 11px;
 }
 .install-icon img { display: block; width: 100%; height: 100%; }
@@ -657,7 +721,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .ico { flex: none; width: 18px; height: 18px; }
 .btn.small .ico { width: 16px; height: 16px; }
 .btn.primary .ico { width: 16px; height: 16px; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.small { height: var(--chip-h); padding: 0 12px; font-size: var(--fs-sm); border-radius: var(--r-sm); }
 .btn.icon { width: var(--control-h); padding: 0; flex: none; font-size: var(--fs-lg); }
 .btn.deselect { width: var(--control-h); padding: 0; flex: none; }   /* phones: just ✕ */
@@ -670,7 +734,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .select-btn:focus-visible, .pick:focus-visible, .btn:focus-visible, .pill-toggle:focus-visible, .chip:focus-visible,
 .tab:focus-visible, .dock-shape-info:focus-visible, .np-note:focus-visible, .scale-note:focus-visible, a:focus-visible,
 .lk-row:focus-visible, .tune-step:focus-visible, .tune-note:focus-visible, .tune-num.reset:focus-visible, .recent-clear:focus-visible,
-.tuner-string:focus-visible, .tuner-fold:focus-visible, .metro-meter:focus-visible, .metro-slider:focus-visible {
+.tuner-string:focus-visible, .tuner-fold:focus-visible, .metro-meter:focus-visible, .metro-slider:focus-visible, .neck-scroll:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -697,7 +761,7 @@ button, a { scroll-margin: 6px; }
 .tuning-row .select-btn { flex: 1; min-width: 0; }
 .tool-btn { color: var(--text); }
 .tool-btn .ico { color: var(--accent); }   /* (as Name a chord: a button, its icon purple, its words never dimmed) */
-.tool-btn.on, .tuning-row .tool-btn.on { border-color: var(--accent); }   /* (the metronome, on: as a switch that is on) */
+.tool-btn.on, .tuning-row .tool-btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }   /* (the metronome, on: as a switch that is on) */
 .settings > .tool-btn, .settings > .tool-wrap > .tool-btn { width: auto; justify-content: flex-start; gap: var(--sp-3); padding: 0 14px; font-size: var(--fs-md); }
 .settings > .tool-btn .ico, .settings > .tool-wrap > .tool-btn .ico { width: 26px; height: 18px; }   /* (as wide as a switch's dot: the words in line with the switches') */
 .settings > .tool-btn .btn-label, .settings > .tool-wrap > .tool-btn .btn-label { display: inline; text-box: trim-both cap alphabetic; }
@@ -720,14 +784,14 @@ body.piano .settings > #metroTool { order: 1; }
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--accent-soft);
   color: var(--accent);
   cursor: pointer;
 }
 .tool-stop[hidden] { display: none; }
 .tool-stop .ico { width: 14px; height: 14px; }
 .tool-stop:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (hover: hover) { .tool-stop:hover { background: color-mix(in srgb, var(--accent) 38%, transparent); } }
+@media (hover: hover) { .tool-stop:hover { background: var(--accent-line); } }
 .tool-swap { display: inline-grid; }
 .tool-swap > span { grid-area: 1 / 1; text-align: start; }
 .tool-bpm { visibility: hidden; }
@@ -758,7 +822,7 @@ body.piano .settings > #metroTool { order: 1; }
   border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: transparent;
-  color: color-mix(in srgb, var(--text) 80%, transparent);
+  color: var(--text-soft);
   font: 500 var(--fs-md)/1 var(--font);
   text-align: left;
   cursor: pointer;
@@ -771,14 +835,14 @@ body.piano .settings > #metroTool { order: 1; }
 .pill-label { white-space: nowrap; }
 .pill-toggle:disabled { opacity: 0.45; cursor: default; }
 .pill-select { width: 100%; }
-.pill-select.on { border-color: var(--accent); color: var(--text); }
+.pill-select.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }   /* (a 2px ring, as a switch that is on) */
 .pill-dot {
   position: relative;
   flex: none;
   width: 26px;
   height: 14px;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  background: var(--line);
   transition: background-color 120ms;
 }
 .pill-dot::after {
@@ -792,7 +856,7 @@ body.piano .settings > #metroTool { order: 1; }
   background: var(--panel);
   transition: transform 120ms;
 }
-.pill-toggle[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+.pill-toggle[aria-pressed="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }   /* (on: a 2px ring, as the tuner's string picked) */
 .pill-toggle[aria-pressed="true"] .pill-dot { background: var(--accent); }
 .pill-toggle[aria-pressed="true"] .pill-dot::after { transform: translateX(12px); }
 
@@ -813,7 +877,7 @@ body.piano .settings > #metroTool { order: 1; }
 .status[hidden] { display: none; }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chord); }
 .group-count::before { background: var(--scale); }
-.status.warn { color: var(--warn); border-color: var(--warn); }
+.status.warn { color: var(--warn-text); border-color: var(--warn); }
 .status.warn::before { background: var(--warn); }
 
 /* Chips: shapes, groups, triads, the chord list and recent chords (one style, pink when selected) */
@@ -825,7 +889,7 @@ body.piano .settings > #metroTool { order: 1; }
   padding: 0 var(--sp-3);
   border: 0;
   border-radius: var(--r-pill);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   font: 700 var(--fs-sm)/1 var(--font);
   white-space: nowrap;
@@ -837,9 +901,9 @@ body.piano .settings > #metroTool { order: 1; }
    colour, the same size as the other notes, all one line of text */
 .chip-lead { color: var(--muted); }
 .chip .mono { font-weight: 600; }
-.chip.selected { background: var(--chord); color: var(--chord-text); }
-.chip.selected .chip-num, .chip.selected .chip-lead { color: var(--chord-text); opacity: 0.8; }
-.group-chip.selected { background: var(--scale); color: var(--scale-text); }   /* scale groups: the scale's colour */
+.chip.selected { background: var(--chord); color: var(--on-chord); }
+.chip.selected .chip-num, .chip.selected .chip-lead { color: var(--on-chord); opacity: 0.8; }
+.group-chip.selected { background: var(--scale); color: var(--on-scale); }   /* scale groups: the scale's colour */
 
 /* ==========================================================================
    Neck. Phones: vertical (nut on top, low string on the left, frets going
@@ -900,18 +964,18 @@ body.piano .settings > #metroTool { order: 1; }
 .cell::before {
   content: "";
   position: absolute;
-  background: var(--string);
+  background: var(--line);
 }
 .cell.open::before { opacity: 0.45; }
 .cell.fret { background: var(--bg); }
-.cell.fret.mark { background: var(--inlay); }
+.cell.fret.mark { background: var(--panel); }
 
 /* Vertical: strings go down, fret wires and the nut run across */
 .neck.vertical .cell::before { top: 0; bottom: 0; left: 50%; width: var(--sw, 1px); transform: translateX(-50%); }
 .neck.vertical .cell.fret:not(.string-start)::before { bottom: -2px; }   /* over its fret wire: strings in front of the frets */
 .neck.vertical .cell.fret.end:not(.string-start)::before { bottom: 0; }   /* (the last fret: ending at its wire, as across) */
-.neck.vertical .cell.fret { border-bottom: 2px solid var(--fret-wire); }
-.neck.vertical .cell.open { border-bottom: 5px solid var(--nut); }
+.neck.vertical .cell.fret { border-bottom: 2px solid var(--divider); }
+.neck.vertical .cell.open { border-bottom: 5px solid var(--text-soft); }
 .neck.vertical .ruler { justify-content: flex-end; padding-inline-end: 8px; }
 .neck.vertical .ruler i { display: none; }   /* bright numbers mark the inlays */
 .neck.vertical .slabel { align-self: end; padding-bottom: 4px; }
@@ -920,8 +984,8 @@ body.piano .settings > #metroTool { order: 1; }
 .neck.horizontal .cell::before { left: 0; right: 0; top: 50%; height: var(--sw, 1px); transform: translateY(-50%); }
 .neck.horizontal .cell.fret:not(.string-start)::before { inset-inline-end: -2px; }   /* (as across) */
 .neck.horizontal .cell.fret.end:not(.string-start)::before { inset-inline-end: 0; }   /* (the last fret: the string ends at its wire, not past the neck's end, which would scroll it a pixel or two) */
-.neck.horizontal .cell.fret { border-inline-end: 2px solid var(--fret-wire); }
-.neck.horizontal .cell.open { border-inline-end: 5px solid var(--nut); }
+.neck.horizontal .cell.fret { border-inline-end: 2px solid var(--divider); }
+.neck.horizontal .cell.open { border-inline-end: 5px solid var(--text-soft); }
 .neck.horizontal .ruler { align-self: start; height: 24px; }
 .neck.horizontal .slabel { padding-inline-end: 2px; }   /* a little clear of the open strings */
 
@@ -929,7 +993,7 @@ body.piano .settings > #metroTool { order: 1; }
    the inlay tint), and each octave's first cell shows its number in a small
    tag drawn over the scale group outlines. C starts an octave. */
 .neck.octaves .cell.fret, .neck.octaves .cell.open { background: var(--bg); }
-.neck.octaves .cell.fret.o-alt, .neck.octaves .cell.open.o-alt { background: var(--octave-alt); }
+.neck.octaves .cell.fret.o-alt, .neck.octaves .cell.open.o-alt { background: var(--octave); }
 .oct {
   position: absolute;
   z-index: 5;   /* (over the notes, those at the capo too, see .cell.capo .note) */
@@ -942,7 +1006,7 @@ body.piano .settings > #metroTool { order: 1; }
   height: 15px;
   padding: 0 4px;
   border-radius: var(--r-pill);
-  background: var(--border);
+  background: var(--divider);   /* (as the neck's fret wires: clear on a fret, shaded or not) */
   color: var(--text);
   font: 700 var(--fs-tag)/1 var(--font);
   pointer-events: none;
@@ -974,7 +1038,16 @@ body.piano .settings > #metroTool { order: 1; }
 .neck.horizontal .cell.capo { padding-inline-end: 14px; }
 .cell.capo .note { z-index: 4; }   /* its badge (an interval, or the ✕ of a string not played) over the capo bar */
 .cell.behind { cursor: default; }
-.cell.behind .note, .cell.behind::before, .cell.behind .oct { opacity: 0.3; }
+.cell.behind::before, .cell.behind .oct { opacity: 0.3; }
+/* Its notes as faded, but solid: their colours mixed toward the page, as
+   the notes outside a scale group are (see .ungrouped), so the faded string
+   does not show through them */
+.cell.behind .note {
+  --undim: 30%;
+  background: color-mix(in srgb, var(--raised) var(--undim), var(--bg));
+  color: color-mix(in srgb, var(--text) var(--undim), var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) var(--undim), var(--bg));
+}
 
 /* A banjo's drone starts at the 5th fret: no fingerboard or string before
    it, a short nut where it starts (its open note sits just before that nut,
@@ -984,8 +1057,8 @@ body.piano .settings > #metroTool { order: 1; }
 .cell.no-string::before { display: none; }
 .neck.horizontal .slabel.short { justify-self: end; padding-inline-end: 8px; }
 .cell.string-start::before { opacity: 0.45; }
-.neck.vertical .cell.string-start { border-bottom: 5px solid var(--nut); }   /* (drawn as the nut is, to the same width) */
-.neck.horizontal .cell.string-start { border-inline-end: 5px solid var(--nut); }
+.neck.vertical .cell.string-start { border-bottom: 5px solid var(--text-soft); }   /* (drawn as the nut is, to the same width) */
+.neck.horizontal .cell.string-start { border-inline-end: 5px solid var(--text-soft); }
 /* Its open note sits off the fingerboard, like the other open notes */
 .neck:not(.octaves) .cell.fret.string-start { background: transparent; }
 
@@ -1003,16 +1076,16 @@ body.piano .settings > #metroTool { order: 1; }
   min-width: var(--pill-h);
   padding: 0 6px;
   border-radius: var(--r-pill);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   box-shadow: inset 0 0 0 1px var(--border);
   font: 700 var(--fs-xs)/1 var(--font);
   white-space: nowrap;
 }
-.note.scale { background: var(--scale); color: var(--scale-text); box-shadow: none; }
+.note.scale { background: var(--scale); color: var(--on-scale); box-shadow: none; }
 .note.scale-root { border-radius: var(--r-root); outline: 2px solid var(--scale); outline-offset: 2px; }
-.note.ghost { background: var(--bg); color: var(--chord); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chord) 55%, transparent); }
-.note.chord { background: var(--chord); color: var(--chord-text); box-shadow: none; font-weight: 800; }
+.note.ghost { background: var(--bg); color: var(--chord); box-shadow: inset 0 0 0 1px var(--chord-line); }
+.note.chord { background: var(--chord); color: var(--on-chord); box-shadow: none; font-weight: 800; }
 .note.chord.root { border-radius: var(--r-root); outline: 2px solid var(--chord); outline-offset: 2px; }
 .note.ghost.root { border-radius: var(--r-root); }   /* (another chord tone: square too, without the ring of the shape's own) */
 /* Chord notes show their name; the interval (R, 3, 5, ♭7…) sits in a small
@@ -1020,6 +1093,7 @@ body.piano .settings > #metroTool { order: 1; }
    (♭♭7, ♯11) grows away from the note rather than over it */
 .deg-badge {
   position: absolute;
+  z-index: 1;   /* (over the note's amber splash, see .ping) */
   top: -9px;
   left: calc(100% - 7px);
   display: inline-flex;
@@ -1037,25 +1111,25 @@ body.piano .settings > #metroTool { order: 1; }
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.note.ghost .deg-badge { border-color: color-mix(in srgb, var(--chord) 55%, transparent); }
+.note.ghost .deg-badge { border-color: var(--chord-line); }
 /* Chord notes that are not in the shown scale: an amber interval badge (the
    amber of the chord panel's "Outside D Major" line) */
-.note.off-key .deg-badge { border-color: var(--warn); background: var(--warn); color: var(--pk-black); }
+.note.off-key .deg-badge { border-color: var(--warn); background: var(--warn); color: var(--on-warn); }
 .note.mute { background: transparent; box-shadow: none; color: var(--chord); }
 .mute-ico { width: 15px; height: 15px; }
-/* A string the shape does not play: its open note, darker like the notes
-   outside the scale (one look for "not part of this"), with a pink × in the
-   interval badge's place */
-.note.mute.named { box-shadow: inset 0 0 0 1px var(--border); }   /* (the note's own outline, which .mute drops; its colours: below) */
+/* A string the shape does not play: its open note, looking as any other
+   note there would (plain; with a scale shown, darker outside it, see .off,
+   or a scale note), with a pink × in the interval badge's place */
+.note.mute.named { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }   /* (the note's own look, which .mute drops) */
 .deg-badge.mute-badge { width: 18px; padding: 0; }
 .mute-badge .mute-ico { width: 10px; height: 10px; }
 
 /* Notes outside the shown scale are a little darker; with "Only scale
    notes" they are hidden, but still sound when tapped: the note shows for a
    moment, darker, as it rings */
-.note.off, .note.out, .note.mute.named { background: color-mix(in srgb, var(--kbd-bg) 65%, var(--bg)); color: color-mix(in srgb, var(--text) 62%, var(--bg)); }
-.note.mute.named.scale { background: var(--scale); color: var(--scale-text); box-shadow: none; }   /* (a string not played, its open note in the scale: a scale note, with its ×) */
-.note.mute.named.ghost { background: var(--bg); color: var(--chord); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chord) 55%, transparent); }   /* (... a chord tone, All chord tones on: as the others, see .note.ghost) */
+.note.off, .note.out, .note.mute.named.off { background: var(--panel); color: var(--muted); }
+.note.mute.named.scale { background: var(--scale); color: var(--on-scale); box-shadow: none; }   /* (a string not played, its open note in the scale: a scale note, with its ×) */
+.note.mute.named.ghost { background: var(--bg); color: var(--chord); box-shadow: inset 0 0 0 1px var(--chord-line); }   /* (... a chord tone, All chord tones on: as the others, see .note.ghost) */
 .note.out { visibility: hidden; }
 /* With a scale group shown: every note not in it a little dimmer (the
    scale's past it, and those not in the scale), so the group stands out;
@@ -1065,13 +1139,13 @@ body.piano .settings > #metroTool { order: 1; }
    × as it is */
 @property --undim { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
 .note.off.ungrouped, .note.mute.named.ungrouped {
-  background: color-mix(in srgb, color-mix(in srgb, var(--kbd-bg) 65%, var(--bg)) var(--undim), var(--bg));
-  color: color-mix(in srgb, color-mix(in srgb, var(--text) 62%, var(--bg)) var(--undim), var(--bg));
+  background: color-mix(in srgb, var(--panel) var(--undim), var(--bg));
+  color: color-mix(in srgb, var(--muted) var(--undim), var(--bg));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) var(--undim), var(--bg));
 }
 .note.scale.ungrouped, .note.mute.named.scale.ungrouped {
   background: color-mix(in srgb, var(--scale) var(--undim), var(--bg));
-  color: color-mix(in srgb, var(--scale-text) var(--undim), var(--bg));
+  color: color-mix(in srgb, var(--on-scale) var(--undim), var(--bg));
   box-shadow: none;
   outline-color: color-mix(in srgb, var(--scale) var(--undim), var(--bg));
 }
@@ -1104,10 +1178,6 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
    the neck, just behind it along the key (centred on it), where nothing
    else is. */
 .neck.piano {
-  --key-white: color-mix(in srgb, var(--pk-white) 84%, var(--bg));
-  --key-black: color-mix(in srgb, var(--pk-black) 70%, var(--bg));
-  --key-edge: color-mix(in srgb, var(--pk-grey) 55%, var(--bg));
-  --key-grey: color-mix(in srgb, var(--pk-grey) 78%, var(--bg));   /* (the Uniso's C and F keys: between its white keys and its black) */
   --bl: 0.6;          /* a black key's length, of a white key's */
   --black-note: 20px;  /* a note on a black key: this far from the key's front */
   --badge-gap: -3px;   /* (negative: over the note's edge, touching it, as on the neck) */
@@ -1121,13 +1191,15 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
    too), its badge with it */
 .key { position: absolute; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .neck.piano .note { z-index: 1; flex-shrink: 0; }   /* (as wide as its name, past a narrow black key's sides: B♭♭♭) */
-.key.white { background: var(--key-white); box-shadow: inset 0 0 0 0.5px var(--key-edge); }
-.key.black { background: var(--key-black); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pk-grey) 30%, transparent); }
-.key.marked { background: var(--key-grey); }
-.neck.piano .note.scale-root, .neck.piano .note.chord.root { box-shadow: 0 0 0 2px var(--bg); }   /* a root's ring as on the neck: dark between it and the note (the keys are lighter) */
+/* A key's colour (--key-fill), also round a root's note on it (below) */
+.key { background: var(--key-fill); }
+.key.white { --key-fill: var(--key-white); box-shadow: inset 0 0 0 0.5px var(--line); }
+.key.black { --key-fill: var(--key-black); }   /* (no edge: dark on the white keys it lies over, and a lighter one would show as a gap beside the group's bar) */
+.key.marked { --key-fill: var(--key-marked); box-shadow: none; }   /* (no edge, as a black key: the grey stands out from the keys round it on its own) */
 /* A plain note on a black key: the pill's outline brighter, to stand out
    from the key as it does from the neck */
-.key.black .note.plain { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pk-grey) 50%, var(--kbd-bg)); }
+.key.black .note.plain { box-shadow: inset 0 0 0 1px var(--line); }
+.key .note.chord.root, .key .note.scale-root { box-shadow: 0 0 0 2px var(--key-fill); }   /* (a root's ring, the chord's or the scale's: its gap as the key, where the note is wider than it too, so the ring shows clearly) */
 .oct-label {
   position: absolute;
   display: flex;
@@ -1149,10 +1221,10 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
 }
 /* The Uniso across: a black key between each two white keys, every one
    can hold a note. Its keys as the piano's in shape (a black key 0.6 of a
-   white one's width), a little wider (46px a white key) for a note on a
-   black key to fit inside it, sharps' included, with room between two
-   black keys */
-.neck.piano.whole-tone.horizontal { --wk: max(var(--wk-min, 46px), calc(100cqw / var(--whites))); }
+   white one's width), a little wider (40px a white key) for a note on a
+   black key to fit about inside it (a sharp's a little wider), with room
+   between two black keys */
+.neck.piano.whole-tone.horizontal { --wk: max(var(--wk-min, 40px), calc(100cqw / var(--whites))); }
 .neck.piano.horizontal .key { top: var(--ruler-row); }
 .neck.piano.horizontal .key.white {
   left: calc(var(--i) * var(--wk));
@@ -1237,8 +1309,8 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
    numbers and the
    notes; taps go to the keys under it */
 .group-bar { position: absolute; z-index: 1; background: var(--scale); pointer-events: none; }
-.neck.piano.horizontal .group-bar { top: var(--ruler-row); height: 5px; left: var(--from); width: calc(var(--to) - var(--from)); border-radius: 0 0 2px 2px; }
-.neck.piano.vertical .group-bar { right: var(--oct-w); width: 5px; top: var(--from); height: calc(var(--to) - var(--from)); border-radius: 2px 0 0 2px; }
+.neck.piano.horizontal .group-bar { top: var(--ruler-row); height: 8px; left: var(--from); width: calc(var(--to) - var(--from)); border-radius: 0 0 2px 2px; }
+.neck.piano.vertical .group-bar { right: var(--oct-w); width: 8px; top: var(--from); height: calc(var(--to) - var(--from)); border-radius: 2px 0 0 2px; }
 /* A keyboard has no tuning, capo, mirror image or octave shading: their
    controls go (its octave numbers always show; its groups, an octave each:
    see keyboardGroups) */
@@ -1330,13 +1402,13 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   place-items: center;
   padding: 0 var(--sp-2);
   border-radius: var(--r-lg);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--muted);
   font: 800 var(--fs-display)/1 var(--font);
   white-space: nowrap;
   overflow: hidden;
 }
-.np-symbol.on { background: var(--chord); color: var(--chord-text); }
+.np-symbol.on { background: var(--chord); color: var(--on-chord); }
 .np-symbol.two { line-height: 1.1; text-align: center; }   /* a long name on two lines (fitSymbol) */
 
 .np-desc { display: grid; gap: 2px; min-width: 0; }
@@ -1350,7 +1422,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .np-key { display: flex; align-items: flex-start; gap: 7px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; color: var(--text); }
 .np-key[hidden] { display: none; }
 .np-key::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: calc(0.7em - 4px); border-radius: 50%; background: var(--scale); }   /* (centred on the first line: on two, by its start) */
-.np-key.out { color: var(--warn); }
+.np-key.out { color: var(--warn-text); }
 .np-key.out::before { background: var(--warn); }
 /* A description line that wraps breaks where it reads best: its tail
    (after a colon or a comma: the notes outside the scale, the formula) all
@@ -1367,7 +1439,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .np-then { position: relative; }
 .np-then::before { content: "|"; position: absolute; inset-inline-start: 0; width: 1.3em; text-align: center; color: var(--muted); }
 /* Scale panel: the same description block, in the scale's teal */
-.scale-body .np-symbol.on { background: var(--scale); color: var(--scale-text); }
+.scale-body .np-symbol.on { background: var(--scale); color: var(--on-scale); }
 
 .np-tones { display: grid; gap: var(--sp-2); min-width: 0; }
 .np-notes {
@@ -1412,7 +1484,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding: 0 6px;
   border-radius: var(--r-pill);
   background: var(--chord);
-  color: var(--chord-text);
+  color: var(--on-chord);
   font: 800 var(--fs-xs)/1 var(--font);
 }
 .np-role {
@@ -1426,7 +1498,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .np-loc { grid-column: 1 / -1; align-self: end; }
 .np-note.root { border-color: var(--chord); box-shadow: inset 0 0 0 1px var(--chord); }
 .np-note.root .np-deg { border-radius: var(--r-root); outline: 2px solid var(--chord); outline-offset: 2px; }
-.np-note.off-key .np-deg { background: var(--warn); color: var(--pk-black); }
+.np-note.off-key .np-deg { background: var(--warn); color: var(--on-warn); }
 .np-note.root.off-key .np-deg { outline-color: var(--warn); }
 
 /* ==========================================================================
@@ -1494,6 +1566,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .scale-chain > .scale-gap { grid-row: 1 / 3; }
 .scale-note {   /* a button: tap to hear it */
   position: relative;
+  isolation: isolate;   /* (its badge over its splash, and no further: see .scale-deg) */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1502,7 +1575,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding: 0 7px;
   border-radius: var(--r-pill);
   background: var(--scale);
-  color: var(--scale-text);
+  color: var(--on-scale);
   border: 0;
   font: 700 var(--fs-sm)/1 var(--font);
   cursor: pointer;
@@ -1523,6 +1596,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 /* Each note's interval, a badge on its corner like the chord's on the neck */
 .scale-deg {
   position: absolute;
+  z-index: 1;   /* (over the note's amber splash, see .ping) */
   top: -9px;
   right: -11px;
   display: inline-flex;
@@ -1628,7 +1702,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   bottom: -5px;
   height: 2px;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  background: var(--track);
   pointer-events: none;
   visibility: hidden;
 }
@@ -1648,11 +1722,11 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   left: 0;
   width: var(--thumb, 100%);
   border-radius: inherit;
-  background: color-mix(in srgb, var(--muted) 60%, transparent);
+  background: var(--line);
   transform: translateX(var(--at, 0px));
 }
 .chip.recent { height: var(--recent-h); padding: 0 14px; }
-.chip.recent.selected { background: var(--chord); color: var(--chord-text); }
+.chip.recent.selected { background: var(--chord); color: var(--on-chord); }
 /* Phones: a little tighter, so eight short chords fit on most screens */
 .dock-recent .recent-chips { gap: 5px; }
 .dock-recent .recent-clear { margin-left: var(--sp-2); }   /* (a little apart from the chips: not taken for one more of them) */
@@ -1674,12 +1748,12 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, #000 20%, transparent);   /* a darker pink: the white × stands out (5.9:1) */
-  color: var(--chord-text);
+  background: var(--shade);   /* a darker pink: the white × stands out */
+  color: var(--on-chord);
   cursor: pointer;
 }
 .recent-remove .ico { width: 12px; height: 12px; }
-.recent-remove:focus-visible { outline: 2px solid var(--chord-text); outline-offset: 1px; }   /* inside the pink pill: a white ring */
+.recent-remove:focus-visible { outline: 2px solid var(--on-chord); outline-offset: 1px; }   /* inside the pink pill: a white ring */
 /* The recent chords, after a thin line: dashed outlines (they come and go
    by themselves), each with a + to put it in the list; the chord on screen
    in pink */
@@ -1688,13 +1762,14 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 /* Its dashed edge: drawn (a browser's dashed line has short dashes, close
    to dots), along the pill's edge */
 .trail-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.trail-edge rect { fill: none; stroke: color-mix(in srgb, var(--muted) 60%, transparent); stroke-width: 1; stroke-dasharray: var(--dash, 6 4); }
+.trail-edge rect { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: var(--dash, 6 4); }
 .recent-chips li.trail .chip { padding-right: 6px; background: transparent; color: var(--muted); }
 .recent-chips li.trail.bare .chip { padding-right: 14px; }   /* no + (the list is full) */
 .dock-recent .recent-chips li.trail.bare .chip { padding-right: 10px; }
 .recent-chips li.trail.on { background: transparent; }   /* (not the list's pink pill) */
 .recent-chips li.trail.on .trail-edge rect { stroke: var(--chord); stroke-dasharray: none; }   /* the chord on screen: a solid pink edge (hovering one: dashed pink) */
 .recent-chips li.trail.on .chip { color: var(--chord); }
+.recent-chips li.trail.on .chip-num { color: var(--text); }   /* (its numeral: not the white of a pink chip's, on no pink here) */
 .recent-pin {
   flex: none;
   display: grid;
@@ -1705,12 +1780,12 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  background: var(--raised);
   color: var(--text);
   cursor: pointer;
 }
 .recent-pin .ico { width: 12px; height: 12px; }
-.recent-chips li.trail.on .recent-pin { background: color-mix(in srgb, var(--chord) 20%, transparent); color: var(--chord); }
+.recent-chips li.trail.on .recent-pin { background: var(--chord-soft); color: var(--chord); }
 .recent-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Reordering: hold a chip (or drag it with a mouse). It lifts out of the
    row, bigger and with a shadow, and follows the pointer (a copy above
@@ -1718,7 +1793,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
    will land, and the other chips slide aside. */
 .recent-chips li { transition: transform 150ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .recent-chips.reordering li { cursor: grabbing; }
-.recent-chips li.dragging { border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--chord) 70%, transparent); }
+.recent-chips li.dragging { border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 1.5px var(--chord-line); }
 .recent-chips li.dragging > * { visibility: hidden; }
 .chip-lift, .chip-lift.dock-recent {
   position: fixed;
@@ -1733,8 +1808,8 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
      grown around the point it is held by) */
 }
 .chip-lift .recent-chips { display: block; margin: 0; padding: 0; overflow: visible; }
-.chip-lift .recent-chips li { display: flex; align-items: center; width: max-content; border-radius: var(--r-pill); box-shadow: 0 10px 24px rgb(0 0 0 / 0.55); transition: none; }
-.chip-lift .recent-chips li.pinned { box-shadow: 0 10px 24px rgb(0 0 0 / 0.55), 0 0 0 2px var(--chord); }   /* a list chip: a pink ring too (a recent one has its own edge) */
+.chip-lift .recent-chips li { display: flex; align-items: center; width: max-content; border-radius: var(--r-pill); box-shadow: 0 10px 24px var(--shadow); transition: none; }
+.chip-lift .recent-chips li.pinned { box-shadow: 0 10px 24px var(--shadow), 0 0 0 2px var(--chord); }   /* a list chip: a pink ring too (a recent one has its own edge) */
 .chip-lift .recent-chips li.trail, .chip-lift .recent-chips li.trail.on { background: var(--panel); }   /* a recent one: filled, nothing showing through it */
 .recent-clear {   /* a bin: start the list over (not an ×, which removes one chord) */
   flex: none;
@@ -1780,7 +1855,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding: 0 10px;
   border-radius: var(--r-pill);
   background: var(--chord);
-  color: var(--chord-text);
+  color: var(--on-chord);
   font: 800 var(--fs-md)/1 var(--font);
   max-width: 100%;
   overflow: hidden;
@@ -1788,7 +1863,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 }
 .dock-symbol:empty { display: none; }
 .dock-symbol .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0.35em 0; margin: -0.35em 0; }   /* (the padding keeps j and brackets whole, as .inst-name) */   /* (past the smallest size: cut short, the whole name in its tooltip) */
-.dock-shape.groups .dock-symbol { background: var(--scale); color: var(--scale-text); }   /* stepping the scale's groups */
+.dock-shape.groups .dock-symbol { background: var(--scale); color: var(--on-scale); }   /* stepping the scale's groups */
 .dock-tab { flex: 1 1 0; display: grid; min-width: 2.6em; line-height: 1.2; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .dock-tab > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Its lines trimmed to their capitals and baseline (as .pill-label), so
@@ -1855,7 +1930,7 @@ body.naming .inst-btn::after { display: none; }   /* no arrow: not a menu meanwh
 body.naming .neck-panel { border-color: var(--accent); }
 /* A custom shape (kept from Name a chord): a bookmark before its place, as a saved tuning's */
 .chip.custom .ico { flex: none; width: 13px; height: 13px; margin-right: -2px; color: var(--muted); }
-.chip.custom.selected .ico { color: var(--chord-text); opacity: 0.8; }
+.chip.custom.selected .ico { color: var(--on-chord); opacity: 0.8; }
 #chordShapeNote { font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0; }   /* (x32010 as written: the font would turn an x between digits into ×) */
 #chordShapeNote .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -1px; color: var(--muted); }   /* (the same, before the shape's place by the chord's card, phones) */
 
@@ -1871,7 +1946,7 @@ body.naming .neck-panel { border-color: var(--accent); }
   padding: 7px var(--sp-2);
   border: 1px solid transparent;
   border-radius: var(--r-lg);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--muted);
   font: inherit;
   cursor: pointer;
@@ -1898,7 +1973,7 @@ body.naming .neck-panel { border-color: var(--accent); }
 }
 .tab[aria-pressed="true"] {
   background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  border-color: var(--accent-line);
   color: var(--accent);
 }
 
@@ -1916,7 +1991,7 @@ body.naming .neck-panel { border-color: var(--accent); }
   background: var(--panel);
   border-top: 1px solid var(--divider);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
-  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -12px 32px var(--shadow);
   transform: translateY(100%);   /* closed: slid down behind the dock bar */
   visibility: hidden;
   transition: transform 220ms ease, visibility 0s linear 220ms;
@@ -1947,7 +2022,7 @@ body.naming .neck-panel { border-color: var(--accent); }
   background: var(--panel);
   cursor: pointer;
 }
-.sheet-close span { width: 40px; height: 5px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--pk-grey) 70%, var(--panel)); }   /* the handle: visible (3.3:1), still quiet */
+.sheet-close span { width: 40px; height: 5px; border-radius: var(--r-pill); background: var(--line); }   /* the handle: visible (3:1), still quiet */
 /* The sheet clips at its edges: the focus ring goes around the handle itself */
 .sheet-close:focus-visible { outline: none; }
 .sheet-close:focus-visible span { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -1984,11 +2059,11 @@ body.naming .neck-panel { border-color: var(--accent); }
   border-radius: var(--r-xl);
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 64px var(--shadow);
   overscroll-behavior: contain;
 }
 .picker[open] { display: flex; flex-direction: column; animation: picker-in 170ms ease-out; }
-.picker::backdrop { background: rgba(8, 8, 10, 0.62); animation: fade-in 170ms ease-out; }
+.picker::backdrop { background: var(--backdrop); animation: fade-in 170ms ease-out; }
 @keyframes picker-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
 @keyframes fade-in { from { opacity: 0; } }
 .picker-head {
@@ -2044,7 +2119,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   font: 600 var(--fs-md)/1.2 var(--font);
   text-align: left;
@@ -2074,7 +2149,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 0 6px;
   border-radius: var(--r-pill);
   background: var(--chord);
-  color: var(--chord-text);
+  color: var(--on-chord);
   font: 800 var(--fs-xs)/1 var(--font);
   white-space: nowrap;
 }
@@ -2111,7 +2186,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 .pick.fits::after { position: absolute; top: 7px; right: 7px; }
 .picker-grid:not(.roots) .pick.fits .pick-name { padding-right: 12px; }   /* long names stay clear of the dot */
-.pick.selected .pick-sub { color: color-mix(in srgb, var(--text) 75%, transparent); }
+.pick.selected .pick-sub { color: var(--text-soft); }
 /* An icon before the name: the Custom tile's pencil (it opens the Tuning
    popup), a saved tuning's bookmark. The name wraps under itself, not under
    the icon; the icon sits level with the middle of the name's capitals
@@ -2166,12 +2241,12 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (hover: hover) {
   .btn:not(:disabled):hover { border-color: var(--accent); }
   .btn.primary:not(:disabled):hover { filter: brightness(1.08); }
-  .about-link.support:hover { border-color: var(--chord); background: color-mix(in srgb, var(--chord) 12%, transparent); }   /* stays pink */
+  .about-link.support:hover { border-color: var(--chord); background: var(--chord-soft); }   /* stays pink */
   .btn:not(:disabled):active { filter: none; }
-  .select-btn:not(:disabled):hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+  .select-btn:not(:disabled):hover { border-color: var(--accent-line); }
   .pick:hover { border-color: var(--accent); }
-  .pick-remove:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }   /* the × to delete */
-  .btn.danger:not(:disabled):hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .pick-remove:hover { background: var(--danger-soft); color: var(--danger); }   /* the × to delete */
+  .btn.danger:not(:disabled):hover { border-color: var(--danger); background: var(--danger-soft); }
   .pill-toggle:not(:disabled):hover, .pill-select:not(:disabled):hover { border-color: var(--accent); }
   .lk-row:not(:disabled):hover { border-color: var(--tone); }
   .chip:hover { box-shadow: inset 0 0 0 1px var(--chord); }
@@ -2180,12 +2255,16 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .recent-chips li.on .chip:hover { box-shadow: none; }   /* the chord on screen's list chip: already lit, no ring inside its pill */
   .recent-chips li.trail:hover .trail-edge rect { stroke: var(--chord); }
   .group-chip:hover { box-shadow: inset 0 0 0 1px var(--scale); }   /* scale groups: the scale's colour */
-  .cell:hover { box-shadow: inset 0 0 0 99px var(--hover); }
+  .cell:hover { box-shadow: inset 0 0 0 99px var(--hover); }   /* (a shadow, not a background: an inlay's or an octave's own background stays under it) */
   .cell.behind:hover, .cell.no-string:hover { box-shadow: none; }
+  .key.black:hover { --veil: var(--hover-on-dark); }
+  .key.white:hover, .key.marked:hover { --veil: var(--hover-on-light); }   /* (a grey key, black or white: darker) */
+  .key:hover { background-image: linear-gradient(var(--veil), var(--veil)); }
+  .key:hover .note.chord.root, .key:hover .note.scale-root { box-shadow: 0 0 0 2px var(--veil), 0 0 0 2px var(--key-fill); }   /* (the gap round a root: veiled too, as the key) */
   .np-note:hover { border-color: var(--accent); }
   .dock-shape-info:hover { color: var(--text); }
   .tab:hover { border-color: var(--border); color: var(--text); }
-  .tab[aria-pressed="true"]:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+  .tab[aria-pressed="true"]:hover { border-color: var(--accent-line); color: var(--accent); }
 }
 
 /* ==========================================================================
@@ -2449,8 +2528,8 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .scale-bar .scale-play { order: 3; margin-left: auto; }
   .scale-bar .deselect { order: 4; }
   .scale-bar .push-right { margin-left: 0; }
-  .pill-toggle { height: 32px; padding: 0 14px 0 var(--sp-2); gap: var(--sp-2); border-radius: var(--r-pill); border-color: color-mix(in srgb, var(--muted) 45%, transparent); font-size: var(--fs-sm); }
-  .tuning-row .tool-btn { width: auto; height: 32px; padding: 0 14px 0 11px; gap: 6px; border-radius: var(--r-pill); border-color: color-mix(in srgb, var(--muted) 45%, transparent); color: var(--text); font: 500 var(--fs-sm)/1 var(--font); }   /* (its icon and its name, as a pill) */
+  .pill-toggle { height: 32px; padding: 0 14px 0 var(--sp-2); gap: var(--sp-2); border-radius: var(--r-pill); border-color: var(--line); font-size: var(--fs-sm); }
+  .tuning-row .tool-btn { width: auto; height: 32px; padding: 0 14px 0 11px; gap: 6px; border-radius: var(--r-pill); border-color: var(--line); color: var(--text); font: 500 var(--fs-sm)/1 var(--font); }   /* (its icon and its name, as a pill) */
   .tuning-row .tool-btn .ico { width: 16px; height: 16px; }
   .tuning-row .tool-wrap { flex: none; }
   .tuning-row .tool-stop { right: 5px; width: 22px; height: 22px; margin-top: -11px; }   /* (as a list chip's ×, in a 32px pill: over the end of the name's room) */
@@ -2462,8 +2541,8 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
     height: 32px;
     padding-left: 14px;
     border-radius: var(--r-pill);
-    border-color: color-mix(in srgb, var(--muted) 45%, transparent);
-    color: color-mix(in srgb, var(--text) 80%, transparent);
+    border-color: var(--line);
+    color: var(--text-soft);
     font: 500 var(--fs-sm)/1 var(--font);
   }
 
@@ -2568,7 +2647,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
    room kept: nothing moves as it comes and goes) */
 .pitch-foot { container-type: inline-size; display: grid; gap: var(--sp-3); margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--divider); }
 .prefs-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); }
-.pref-name { font: 500 var(--fs-sm)/1.2 var(--font); color: color-mix(in srgb, var(--text) 85%, transparent); white-space: nowrap; }
+.pref-name { font: 500 var(--fs-sm)/1.2 var(--font); color: var(--text-soft); white-space: nowrap; }
 .pitch-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-3); }
 .pitch-grid > .pref-name { grid-row: 1; grid-column: 1 / -1; justify-self: start; }
 .pitch-grid > .pitch-reset { grid-row: 1; grid-column: 1 / -1; justify-self: end; }
@@ -2598,7 +2677,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .tuner-clear .ico { width: 14px; height: 14px; }
 .tuner-clear[hidden] { display: none; }
 .tuner-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (hover: hover) { .tuner-clear:hover { color: var(--text); background: var(--kbd-bg); } }
+@media (hover: hover) { .tuner-clear:hover { color: var(--text); background: var(--raised); } }
 .tuner-strings { display: flex; justify-content: center; gap: var(--sp-2); }   /* (one row: they share it, up to their width) */
 .tuner-strings[hidden] { display: none; }
 .tuner-string {
@@ -2611,7 +2690,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 6px 2px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--accent);
   font: 700 var(--fs-md)/1 var(--font);
   cursor: pointer;
@@ -2632,7 +2711,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   position: relative;
   overflow: hidden;
   border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--kbd-bg) 70%, transparent);
+  background: var(--raised);
 }
 .tuner-strip { height: 68px; }
 .tuner-fine { height: 52px; }
@@ -2670,10 +2749,10 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   font: 700 var(--fs-lg)/1 var(--font);
   transition: color 120ms, background-color 120ms, box-shadow 120ms;
 }
-.tn.acc { color: color-mix(in srgb, var(--text) 55%, transparent); font-size: var(--fs-sm); }
-.tn.string { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tn.acc { color: var(--muted); font-size: var(--fs-sm); }
+.tn.string { color: var(--accent); background: var(--accent-soft); }
 .tn.target { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
-.tn.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.tn.ok { color: var(--ok); background: var(--ok-soft); }
 .tn.ok.target { box-shadow: inset 0 0 0 2px var(--ok); }
 .tuner-needle {
   --needle: var(--accent);
@@ -2723,17 +2802,17 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .tuner-edge.right { right: 6px; padding-right: 3px; }
 .tuner-edge[hidden] { display: none; }
 /* The fine strip: a tick every 5 cents, longer every 10, the note at 0 */
-.ft { position: absolute; bottom: 0; width: 1px; height: 7px; background: color-mix(in srgb, var(--muted) 70%, transparent); }
+.ft { position: absolute; bottom: 0; width: 1px; height: 7px; background: var(--muted); }
 .ft.major { height: 12px; }
 .ft.zero { width: 2px; margin-left: -0.5px; height: 18px; background: var(--text); }
 .fl { position: absolute; bottom: 14px; transform: translateX(-50%); font: 600 var(--fs-tag)/1 var(--font); color: var(--muted); white-space: nowrap; }
 .fl.name { bottom: 22px; font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
 .fl.name.string { color: var(--accent); }
 .fl.name.ok { color: var(--ok); }
-.fz { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--muted) 14%, transparent); transition: background-color 120ms; }
-.fz.string { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fz { position: absolute; top: 0; bottom: 0; background: var(--divider); transition: background-color 120ms; }
+.fz.string { background: var(--accent-soft); }
 .fz.target { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--r-sm); }
-.fz.ok { background: color-mix(in srgb, var(--ok) 30%, transparent); }
+.fz.ok { background: var(--ok-soft); }
 .fz.ok.target { box-shadow: inset 0 0 0 2px var(--ok); }
 .tuner-hint { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 1.4em; margin: 0; font-size: var(--fs-md); color: var(--muted); text-align: center; }
 .tuner-hint.turn { color: var(--text); font-weight: 600; }
@@ -2777,9 +2856,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   cursor: pointer;
   touch-action: pan-y;   /* a finger across it scrolls (see onSlide) */
 }
-.metro-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) calc(10px + (100% - 20px) * var(--f)), var(--border) 0); }
+.metro-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) calc(10px + (100% - 20px) * var(--f)), var(--track) 0); }
 .metro-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--panel); }
-.metro-slider::-moz-range-track { height: 4px; border-radius: 2px; background: var(--border); }
+.metro-slider::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
 .metro-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 .metro-slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--panel); }
 .metro-meter-label { margin-top: var(--sp-2); }
@@ -2794,7 +2873,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--kbd-bg);
+  background: var(--raised);
   color: var(--text);
   font: 700 var(--fs-lg)/1.05 var(--font);
   font-variant-numeric: tabular-nums;
@@ -2812,14 +2891,14 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .metro-beats { display: flex; justify-content: center; align-items: center; width: fit-content; min-width: 0; max-width: 100%; margin: 0 auto -6px; height: 32px; padding: 0 min(var(--sp-3), 2.5vw); border: 0; border-radius: var(--r-md); background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
 .metro-beats:disabled { cursor: default; }
 .metro-beats:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (hover: hover) { .metro-beats:not(:disabled):hover { background: color-mix(in srgb, var(--muted) 10%, transparent); } }
+@media (hover: hover) { .metro-beats:not(:disabled):hover { background: var(--raised); } }
 .metro-cell { flex: 0 1 auto; width: 20px; min-width: 0; display: grid; place-items: center; }   /* (a width, not a basis: the row as wide as 20px each, then narrower as it must) */
 .metro-cell.group { width: 22px; margin-left: min(12px, 3vw); }
 .metro-cell:first-child { width: 24px; }   /* (the bigger dots, more room: lit, their glow clear of the next) */   /* (both a little less on the narrowest phones: 12/8 in the row) */
-.metro-beat { flex: none; width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, var(--panel)); }   /* (solid, as seen on the popup: lit, it fades back to it evenly, not purple to the end) */
+.metro-beat { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--divider); }   /* (solid, as seen on the popup: lit, it fades back to it evenly, not purple to the end) */
 .metro-beat.first { width: 17px; height: 17px; }   /* (12, 14, 17: as 1, 1.2, 1.4, in whole pixels) */
 .metro-cell.group .metro-beat { width: 14px; height: 14px; }   /* (as it sounds: the bar's first loudest, a group's a little less, the others least) */
-.metro-beat.on { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }   /* (a border: each dot lit 6px bigger, whatever its size, not grown) */
+.metro-beat.on { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-line); }   /* (a border: each dot lit 6px bigger, whatever its size, not grown) */
 /* A bar too crowded for them (12/8 on a narrow phone: see fitMetroBeats):
    each dot a little smaller (10, 12, 14), or, still too crowded, smaller
    again (8, 10, 11, its border thinner): as 1, 1.2, 1.4 each time */
@@ -2829,6 +2908,24 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .metro-beats.smallest .metro-beat { width: 8px; height: 8px; }
 .metro-beats.smallest .metro-cell.group .metro-beat { width: 10px; height: 10px; }
 .metro-beats.smallest .metro-beat.first { width: 11px; height: 11px; }
-.metro-beats.smallest .metro-beat.on { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
-.metro-beat.on.ending { background: color-mix(in srgb, var(--muted) 35%, var(--panel)); box-shadow: 0 0 0 0 transparent; transition: background-color var(--fade, 80ms) ease-out, box-shadow var(--fade, 80ms) ease-out; }   /* (over a moment before the next beat: see metroFrame) */
+.metro-beats.smallest .metro-beat.on { box-shadow: 0 0 0 2px var(--accent-line); }
+.metro-beat.on.ending { background: var(--divider); box-shadow: 0 0 0 0 transparent; transition: background-color var(--fade, 80ms) ease-out, box-shadow var(--fade, 80ms) ease-out; }   /* (over a moment before the next beat: see metroFrame) */
 .metro-go { width: 100%; max-width: 280px; }
+
+/* ==========================================================================
+   Reduced motion (the system's setting): nothing moves by itself. What
+   slides, pops, spreads or turns does not (the sheet, a menu, a switch's
+   knob, the chips making room, a note sounding, a fold's arrow), and
+   what scrolls by itself jumps there (see glide in app.js). Changes of
+   colour and fades stay (they move nothing), and so do the animations'
+   lengths: a note sounding is still lit as long, a hidden one still
+   shows a moment (ping, in sound.js, waits for them).
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes tip-in { from { opacity: 0; } }
+  @keyframes picker-in { from { opacity: 0; } }
+  @keyframes ping-pop { from, to { transform: none; } }
+  @keyframes ping-ring { from { box-shadow: 0 0 0 2px var(--warn); } to { box-shadow: 0 0 0 2px transparent; } }
+  @keyframes peek { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .pill-dot::after, .recent-chips li, .sheet, .sheet.open, .panel-fold .ico, .tuner-fold .ico { transition: none; }
+}
