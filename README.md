@@ -30,7 +30,8 @@ A chord and scale visualizer for guitar, bass, ukulele, mandolin, mandola, banjo
 - Capo, octave shading and a left-handed mode
 - Chord list: the chords of a song, each keeping its shape
 - Share links: pick what goes in (neck, chord, scale, chord list)
-- Phone first, works offline, installable (PWA)
+
+**Note**: no account needed, works on phones and offline, installable (PWA)
 
 ## Running it yourself
 

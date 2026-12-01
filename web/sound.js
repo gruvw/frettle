@@ -1215,6 +1215,9 @@ function tunerFrame(now) {
   const dt = Math.min(100, now - (tuner.frameAt || now));
   tuner.frameAt = now;
   if (aim !== null) {
+    // (reduced motion, see glide: at a new note at once, no slide along the
+    // strips; the needle still settles over a few cents)
+    if (glide() === 'auto' && Math.abs(aim - tuner.shown) > EASE_NEAR) tuner.shown = aim;
     // (sliding: from further than EASE_NEAR until there, within half a cent; see drawTuner)
     if (Math.abs(aim - tuner.shown) > EASE_NEAR) tuner.sliding = true;
     else if (Math.abs(aim - tuner.shown) < 0.005) tuner.sliding = false;

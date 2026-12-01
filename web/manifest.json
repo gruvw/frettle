@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#121317",
-  "theme_color": "#121317",
+  "background_color": "#121212",
+  "theme_color": "#121212",
   "categories": ["music", "education"],
   "related_applications": [
     { "platform": "webapp", "url": "https://frettle.gruvw.com/manifest.json", "id": "https://frettle.gruvw.com/" }
