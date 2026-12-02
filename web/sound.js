@@ -989,7 +989,7 @@ function openTuner() {
   // The strip: every note from C0 to C8, the strings' marked
   els.tunerTape.innerHTML = Array.from({ length: TUNER_HIGH - TUNER_LOW + 1 }, (_, i) => {
     const m = TUNER_LOW + i;
-    return `<span class="tn${plainNote(m, false).acc ? ' acc' : ''}" data-m="${m}">${tunerNoteHtml(m)}</span>`;
+    return `<span class="tn" data-m="${m}">${tunerNoteHtml(m)}</span>`;
   }).join('');
   if (els.tuner.showModal) els.tuner.showModal(); else els.tuner.setAttribute('open', '');
   renderTuner();
@@ -1301,8 +1301,9 @@ function tunerHint(pitch, near, cents, ok, target) {
   return say(by ? [near, `, ${by} cent${by === 1 ? '' : 's'} ${cents < 0 ? 'flat' : 'sharp'}`] : [near]);
 }
 // The fine strip around a note: its cents, a tick every 5, numbered every
-// 10, the note's name at 0, the band in tune around it (the strings'
-// purple, the target's outlined, as on the strip), the notes either side too
+// 10, the note's name at 0, the band in tune around it (filled as on the
+// strip: a string's grey, the target's tinted purple), the notes either
+// side too
 function drawFine(around, folded) {
   tuner.fineNote = around;
   const html = [];
