@@ -985,7 +985,7 @@ const INTERVALS = { b2: ['m2', 'Minor 2nd'], 2: ['M2', 'Major 2nd'], b3: ['m3', 
   4: ['P4', 'Perfect 4th'], b5: ['TT', 'Tritone'], 5: ['P5', 'Perfect 5th'], b6: ['m6', 'Minor 6th'],
   6: ['M6', 'Major 6th'], b7: ['m7', 'Minor 7th'], 7: ['M7', 'Major 7th'] };
 const DYAD_DEGREES = [null, 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
-const ORDINAL = { 6: '6th', 7: '7th', 9: '9th', 11: '11th', 13: '13th' };
+const ORDINAL = { 2: '2nd', 4: '4th', 6: '6th', 7: '7th', 9: '9th', 11: '11th', 13: '13th' };
 /* The symbol and name of a chord written as its degrees */
 function describeChord(degrees) {
   const d = new Set(degrees.filter((x) => x !== 'R'));
@@ -1028,7 +1028,7 @@ function describeChord(degrees) {
   // Added notes (those its core does not say: Cadd9, C13(add11)), then
   // altered ones, then a missing 3rd (every note said: C E G♯ A is
   // C6(♯5), not Caug)
-  const adds = ['6', '9', '11', '13'].filter((x) => d.has(x) && !used.has(x));
+  const adds = ['2', '4', '6', '9', '11', '13'].filter((x) => d.has(x) && !used.has(x));   // (a 2nd or a 4th beside a 3rd: Cadd2, Cadd4, see closeAdded)
   const alts = ['b5', '#5', 'b7', 'b9', '#9', '#11', 'b13'].filter((x) => d.has(x) && !used.has(x));
   // (an altered note sounding with its natural one is added, not altered:
   // C E G B♭ D♭ D is C9(add♭9), its 9th still there; C9(♭9) would lower it.
@@ -1223,5 +1223,29 @@ function nameChord(midis, scalePcs = null) {
   }
   // The likeliest first; even ones, the simplest name first (not the order
   // of the strings)
-  return [...best.values()].sort((a, b) => b.score - a.score || a.def.symbol.length - b.def.symbol.length);
+  return [...best.values()].map((r) => closeAdded(r, midis, bass))
+    .sort((a, b) => b.score - a.score || a.def.symbol.length - b.def.symbol.length);
+}
+/* A triad with an added 2nd or 9th (the same note, D over C), or 4th or
+   11th (F), is named by where it is played: within the octave above the
+   root (above its lowest one), a 2nd or a 4th, Cadd2 (C4 D4 E4 G4), Cadd4
+   (C4 E4 F4 G4); higher, or only below it, a 9th or an 11th, Cadd9 (C3 E3
+   G3 D4), Cadd11. Played in both places, the nearer names it (C4 D4 E4 G4
+   D5: Cadd2). The menus' Cadd9 and Cm(add9), read on their notes, are
+   turned into their add2 type then (one of its own, see customChord) */
+const CLOSE_ADDED = { 9: ['2', 2], 11: ['4', 5] };   // the compound degree: its simple one, its steps above the root
+function closeAdded(r, midis, bass) {
+  const d = r.def.degrees;
+  if (!(d.includes('3') || d.includes('b3')) || !d.includes('5') || !d.some((x) => CLOSE_ADDED[x])
+    || !d.every((x) => ['R', '3', 'b3', '5', '9', '11'].includes(x))) return r;   // (a triad with added notes only: with a 7th, a 6th or an altered note, 9 and 11 as ever)
+  const low = Math.min(...midis.filter((m) => mod12(m) === r.root));
+  const close = (x) => {
+    const above = midis.filter((m) => mod12(m - r.root) === CLOSE_ADDED[x][1] && m > low);
+    return above.length > 0 && Math.min(...above) - low < 12;
+  };
+  const swap = (x) => (CLOSE_ADDED[x] && close(x) ? CLOSE_ADDED[x][0] : x);
+  if (d.every((x) => swap(x) === x)) return r;
+  const def = chordOf(d.map(swap));
+  if (!def) return r;
+  return { ...r, def, bassIndex: chordTones(r.root, def).findIndex((t) => t.pc === bass), missing: r.missing.map(swap) };
 }

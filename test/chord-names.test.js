@@ -12,15 +12,19 @@ const symbol = (r) => {
 };
 // A chord's notes, its inversion's note in the bass (an octave below the
 // rest; a two-note chord's close above it: a power chord's 5th past the
-// octave is a 12th, C3 G4 a C(P12))
+// octave is a 12th, C3 G4 a C(P12)); a 9th, 11th or 13th more than an
+// octave above the root, as written (within it, a 2nd or a 4th: Cadd2,
+// Cadd4, see closeAdded)
 const voiced = (root, def, inversion) => {
   const bass = 48 + mod12(root + def.steps[inversion]);
-  const rest = def.steps.filter((_, i) => i !== inversion).map((step) => {
+  const notes = def.steps.map((step, i) => {
+    if (i === inversion) return bass;
     let m = (def.steps.length > 2 ? 60 : 48) + mod12(root + step);
     while (m <= bass) m += 12;
     return m;
   });
-  return [bass, ...rest];
+  def.steps.forEach((step, i) => { if (step >= 12 && i !== inversion) while (notes[i] - notes[0] < 12) notes[i] += 12; });
+  return [bass, ...notes.filter((_, i) => i !== inversion)];
 };
 
 test('every chord of the menu, in root position, is named first as itself', () => {
@@ -45,6 +49,27 @@ test('every inversion is among the names, its bass after the slash', () => {
     }
   }
   assert.deepStrictEqual(bad, []);
+});
+
+test('an added 2nd or 9th, 4th or 11th, by where it is played', () => {
+  const first = (...midis) => symbol(nameChord(midis)[0]);
+  assert.strictEqual(first(60, 62, 64, 67), 'Cadd2');         // (C4 D4 E4 G4: within the octave above the root)
+  assert.strictEqual(first(48, 52, 55, 62, 64), 'Cadd9');     // (x32030: D4 over C3, past the octave)
+  assert.strictEqual(first(60, 64, 67, 74), 'Cadd9');
+  assert.strictEqual(first(50, 60, 64, 67), 'Cadd9/D');       // (only below the root: a 9th)
+  assert.strictEqual(first(52, 60, 62, 67), 'Cadd2/E');
+  assert.strictEqual(first(57, 59, 60, 64), 'Am(add2)');
+  assert.strictEqual(first(45, 52, 57, 60, 71), 'Am(add9)');
+  assert.strictEqual(nameChord([60, 62, 64, 67])[0].def.name, 'Major with added 2nd');
+  assert.strictEqual(first(60, 62, 67), 'Csus2');             // (no 3rd: suspended, as before)
+  assert.strictEqual(first(60, 64, 67, 70, 74), 'C9');
+  assert.strictEqual(first(60, 64, 65, 67), 'Cadd4');         // (C4 E4 F4 G4)
+  assert.strictEqual(first(48, 52, 55, 65), 'Cadd11');        // (C3 E3 G3 F4)
+  assert.strictEqual(first(57, 60, 62, 64), 'Am(add4)');
+  assert.strictEqual(nameChord([60, 64, 65, 67])[0].def.name, 'Major with added 4th');
+  assert.strictEqual(first(60, 62, 64, 65, 67), 'Cadd2(add4)');   // (both, close)
+  assert.strictEqual(first(48, 52, 55, 62, 65), 'Cadd9(add11)');  // (both, past the octave)
+  assert.strictEqual(first(60, 65, 67), 'Csus4');             // (no 3rd: suspended, as before)
 });
 
 test('familiar names', () => {

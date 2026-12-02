@@ -749,10 +749,16 @@ function revealAcross(notes, behavior = glide()) {
   let delta = right - left > view.width - 2 * pad
     ? (lefty ? right - (view.right - pad) : left - (view.left + pad))
     : (left + right) / 2 - (view.left + view.right) / 2;
-  const capoCell = capo() ? els.neck.querySelector(`.cell[data-f="${capo()}"]`) : null;
-  if (capoCell) {   // the frets behind the capo stay out of view, as on phones (the capo's fret at the edge, with some room)
-    const c = capoCell.getBoundingClientRect();
-    delta = lefty ? Math.min(delta, c.right - (frame.right - 20)) : Math.max(delta, c.left - (frame.left + 20));
+  // With a capo, the neck goes no further toward the nut than where the
+  // capo's fret meets the strip's (its notes are the strip's then: as the
+  // open strings', the neck scrolled to its start): the frets behind it out
+  // of view (but for a little, under the strip's string numbers), and what is
+  // at the capo shown on the neck itself, a group's outline round it whole
+  // (centred in the view past the strip, it is never under the strip)
+  const capoCell = capo() && strip ? els.neck.querySelector(`.cell:not(.strip-cell)[data-f="${capo()}"]`) : null;
+  if (capoCell) {
+    const [c, at] = [capoCell.getBoundingClientRect(), strip.getBoundingClientRect()];
+    delta = lefty ? Math.min(delta, c.left - at.left) : Math.max(delta, c.right - at.right);
   }
   if (Math.abs(delta) > 1) box.scrollBy({ left: delta, behavior });
 }
@@ -3213,8 +3219,9 @@ function init() {
     },
     // Under the instruments, your preferences, set once: left-handed (a switch
     // as the others, on its label's line if there is room), the reference
-    // pitch (every instrument's: see setPitch). Set apart from them (a rule, a
-    // label as a field's), not one more family
+    // pitch (every instrument's: see setPitch), MIDI input (in a browser with
+    // MIDI: see connectMidi). Set apart from them (a rule, a label as a
+    // field's), not one more family
     foot: `<div id="pitchRow" class="pitch-foot">
         <div class="prefs-head"><div class="label">Preferences</div><div class="pref-slot"></div></div>
         <div class="pitch-grid"><span class="pref-name">Reference pitch</span>
@@ -3222,7 +3229,10 @@ function init() {
           <button type="button" class="btn icon" data-pitch="-1" aria-label="Lower" title="Lower by 1 Hz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
           <span class="pitch-value" aria-live="polite"></span>
           <button type="button" class="btn icon" data-pitch="1" aria-label="Higher" title="Higher by 1 Hz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12M12 6v12"/></svg></button>
-        </div>
+        </div>${navigator.requestMIDIAccess ? `
+        <div id="midiRow" class="midi-row"><span class="pref-name">MIDI input</span>
+          <button type="button" class="btn small midi-connect"><span class="tx">Connect MIDI</span></button>
+        </div>` : ''}
       </div>`,
   }));
   els.instrumentPicker.addEventListener('click', () => {   // (its preferences: their buttons, as drawn)
@@ -3233,7 +3243,10 @@ function init() {
     holdStep(row.querySelector('[data-pitch="-1"]'), () => setPitch(pitchA - 1));
     holdStep(row.querySelector('[data-pitch="1"]'), () => setPitch(pitchA + 1));
     row.querySelector('.pitch-reset').addEventListener('click', () => { setPitch(PITCH_USUAL); row.querySelector('[data-pitch="1"]').focus({ preventScroll: true }); });
+    const midiButton = row.querySelector('.midi-connect');   // (a browser with MIDI only)
+    if (midiButton) midiButton.addEventListener('click', connectMidi);
     renderPitch();
+    renderMidi();
   });
   els.tuningSelect.addEventListener('click', openTuningMenu);
   // The tuner: its microphone off whenever it closes (×, Escape, outside it)
@@ -3326,6 +3339,7 @@ function init() {
   }
 
   setupNeckTaps();
+  resumeMidi();   // (the MIDI device kept, if allowed for good: see there)
   startAudioEarly();
   onPress(els.chordTones, '[data-midi]', (card) => {
     playNote(Number(card.dataset.midi));
@@ -3428,6 +3442,31 @@ function init() {
   els.quickGroupPrev.addEventListener('click', () => selectGroup(ui.group - 1));
   els.quickGroupNext.addEventListener('click', () => selectGroup(ui.group + 1));
   els.quickGroupInfo.addEventListener('click', () => showPanel('scale'));
+  // Anything used in a panel or a stepper (a menu, Strum, Play, a note's
+  // card, a switch...) makes what it is about the thing acted on, as its
+  // arrows do (the arrow keys and Space then take it, the neck brings it
+  // into view, see noteFocus): the chord's, or the scale's groups. Once the
+  // press is over (a pointer let go: a swipe that scrolls is none) and its
+  // own work done (its click, its drawing), and only when the other one had
+  // them; the keyboard's Enter or Space, on its click
+  const actOn = (kind) => {
+    if (naming || ui.focus === kind) return;
+    setTimeout(() => {
+      if (naming || ui.focus === kind || (kind === 'chord' ? !currentChord() : !ui.groups.length)) return;
+      if (kind === 'chord') ui.reveal = true;
+      else ui.revealGroup = true;
+      render();
+    });
+  };
+  let pressed = null;   // the kind of what a pointer is pressing on
+  const watchUse = (box, kind) => {
+    box.addEventListener('pointerdown', (e) => { if (e.button <= 0) pressed = kind(); }, true);
+    box.addEventListener('click', (e) => { if (e.detail === 0) actOn(kind()); }, true);
+  };
+  for (const [box, kind] of [[els.panelChord, 'chord'], [els.dockRecent, 'chord'], [els.panelScale, 'group'], [els.quickGroupBar, 'group']]) watchUse(box, () => kind);
+  watchUse(els.dockShapeBar, () => (dockGroups() ? 'group' : 'chord'));   // (on phones, either: as it shows)
+  window.addEventListener('pointerup', () => { if (pressed) actOn(pressed); pressed = null; }, true);
+  window.addEventListener('pointercancel', () => { pressed = null; }, true);   // (the browser scrolling instead)
   for (const tab of els.tabs) tab.addEventListener('click', () => openTab(tab.dataset.tab));
   setupSheetDrag();
   setupFolds();

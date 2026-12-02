@@ -2668,6 +2668,11 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .pitch-grid > .pitch-value { grid-row: 1; grid-column: 4; }
   .pitch-grid > [data-pitch="1"] { grid-row: 1; grid-column: 5; }
 }
+/* MIDI input: its name on the left, its button (Connect MIDI, then the
+   device's name, cut short if need be) at the line's end */
+.midi-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-width: 0; }
+.midi-connect { min-width: 0; }
+.midi-connect .tx { overflow: hidden; text-overflow: ellipsis; padding: 0.35em 0; margin: -0.35em 0; }
 .pitch-value { min-width: 8ch; text-align: center; white-space: nowrap; font: 600 var(--fs-md)/1 var(--font); font-variant-numeric: tabular-nums; }
 .tuner-body:last-child { padding-bottom: var(--sp-4); }
 .tuner-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 28px; }
