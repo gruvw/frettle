@@ -177,6 +177,12 @@ html { -webkit-text-size-adjust: 100%; }
   html::-webkit-scrollbar { display: none; }
 }
 
+/* Loading: the page under the header hidden until the script has laid it
+   out (the neck drawn, the settings in their place: see init, in app.js),
+   so nothing moves as it loads (all of it: the parts shown on their own,
+   the panels on wide screens, too); shown anyway after 3s, should it never
+   run (see index.html) */
+html.booting main, html.booting main * { visibility: hidden !important; }
 body {
   /* Height of the phone dock, worked out from its fixed rows rather than
      measured (measuring lagged behind and left a gap on some phones): top
@@ -2925,7 +2931,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
   @keyframes tip-in { from { opacity: 0; } }
   @keyframes picker-in { from { opacity: 0; } }
   @keyframes ping-pop { from, to { transform: none; } }
-  @keyframes ping-ring { from { box-shadow: 0 0 0 2px var(--warn); } to { box-shadow: 0 0 0 2px transparent; } }
+  @keyframes ping-ring { from { box-shadow: 0 0 0 6px var(--warn); } to { box-shadow: 0 0 0 6px transparent; } }   /* (wider than a root's ring and its gap: clear past them) */
   @keyframes peek { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
   .pill-dot::after, .recent-chips li, .sheet, .sheet.open, .panel-fold .ico, .tuner-fold .ico { transition: none; }
 }

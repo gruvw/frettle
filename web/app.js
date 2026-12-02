@@ -1598,7 +1598,13 @@ function showPanel(tab) {
     }
     return;
   }
-  if (state.folded[tab]) { state.folded[tab] = false; render(); }
+  // What it is about is what is acted on, as a panel opened on phones
+  // (openTab) and as its stepper's arrows: the arrow keys and Space take it
+  // (the chord's shapes, or the scale's groups), the neck brings it into view
+  if (tab === 'chord') ui.reveal = true;
+  else ui.revealGroup = true;
+  state.folded[tab] = false;
+  render();
   const card = hero();
   if (card) card.scrollIntoView({ block: 'center', behavior: glide() });
   else panel.scrollIntoView({ block: 'start', behavior: glide() });
@@ -3864,7 +3870,17 @@ function setupInstallTip() {
   }, 1000);
 }
 
-if (typeof document !== 'undefined') init();
+// Laid out: the page shown (see html.booting), once the sharps' and flats'
+// font is in too (preloaded: at once, or nearly; their width changes with
+// it) and what fits itself to the layout has (fitNeckHead, fitPanelHeads,
+// fitScroll: on their first resize, a frame later), and also should init fail
+if (typeof document !== 'undefined') {
+  const show = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('booting')));
+  try { init(); } finally {
+    if (document.fonts && document.fonts.load) document.fonts.load('1em "Frettle Accidentals"', '\u266F').then(show, show);
+    else show();
+  }
+}
 
 /* Node (test/, which runs the four parts without a page, see
    test/frettle.js): the parts the tests check, none of them the interface */
