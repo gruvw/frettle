@@ -519,7 +519,7 @@ function draw() {
    (ui.revealGroup) or the scale changes with its groups shown (Groups
    switched on too); opening a panel on phones too (openTab). */
 function noteFocus(ch, sc) {
-  const neckKey = [state.instrument, instrument().strings, capo()].join('|');
+  const neckKey = neckId();
   // (the chord by its root and type, not its name: respelt by an
   // Alternative root, the same chord on the same keys, nothing acted on)
   const chordKey = ch && ch.shape ? [ch.root, ch.def.id, tabOf(ch.shape)].join('|') : null;
@@ -2391,7 +2391,7 @@ function renderNeck(ch, sc) {
   // a spike holds it down the same number of frets past its start)
   if (c) {
     html.push(`<div class="capo-bar" style="${capoAt}" ` +
-      `title="Place the capo here, just behind fret ${c}" aria-hidden="true"></div>`);
+      `title="The capo, just behind fret ${c}" aria-hidden="true"></div>`);
     inst.strings.forEach((m, s) => {
       if (startFret(inst, s)) html.push(`<div class="capo-bar spike" style="${cellAt(s, nut(s))}" aria-hidden="true"></div>`);
     });
@@ -2511,7 +2511,12 @@ function renderPiano(ch, sc) {
    whatever makes it scroll. On every draw and whenever the neck or its panel changes size. */
 const SCROLL_MIN = 102;   // px: two frets (2 × --cell-w)
 function fitScroll() {
+  // (measured at its own width, the neck narrows for a moment: the browser
+  // pulls a scroll past that narrower end back to it; put back after)
+  const scroller = els.neck.parentElement;
+  const left = scroller.scrollLeft;
   stretchScroll();
+  if (scroller.scrollLeft !== left) scroller.scrollLeft = left;   // (as far as the neck now allows; right to left: negative, as read)
   keyScroll();
 }
 function stretchScroll() {
@@ -2742,6 +2747,10 @@ function renderChordPanel(ch, sc) {
   els.tglAllTones.disabled = !ch || noShape;
   if (noShape) els.tglAllTones.setAttribute('aria-pressed', 'true');
   els.shapePrev.disabled = els.shapeNext.disabled = !ch || ch.shapes.length < 2;
+  // (their keys named only while the arrow keys step the shapes: else the groups, see keysOnGroups)
+  const shapeKeys = !keysOnGroups(ch);
+  els.shapePrev.title = `Previous shape${shapeKeys ? ' (←)' : ''}`;
+  els.shapeNext.title = `Next shape${shapeKeys ? ' (→)' : ''}`;
   els.chordStrum.disabled = !ch || !ch.shape;
   renderStrumButtons();   // (Strum or Play, or Stop: a chord arpeggiated)
 

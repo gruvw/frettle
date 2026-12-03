@@ -1675,13 +1675,19 @@ function chipShape(entry) {
 /* The neck changes (another instrument, tuning or capo): the chord on
    screen keeps its name, bass note and all (Bdim/F stays Bdim/F on the
    guitar). Its chip's shape there if that has the same bass, else the
-   first shape with it; if the new neck has none, as its chip remembers. */
+   first shape with it; if the new neck has none, as its chip remembers.
+   The same neck after (its tuning or capo picked again, a tuning saved
+   under a name: the same notes): the shape on screen stays, a link's too. */
+const neckId = () => [state.instrument, instrument().strings, capo()].join('|');   // (what a shape's notes depend on)
 function changeNeck(change) {
+  const neck = neckId();
+  const loose = state.loose;
   state.loose = false;   // (a link's shape was for the link's neck: back on the chord's chip)
   const before = currentChord();
   const bass = before && before.shape ? before.bassIndex : null;
   const entry = recentEntry();   // (its chip: the same chip after, where the new neck can play its bass)
   change();
+  if (neckId() === neck) { state.loose = loose; return; }
   state.shape = null;
   recallChip(entry || recentEntry(), false, true);
   if (bass === null) return;
@@ -2053,6 +2059,7 @@ function setupChipDrag(row) {
     if (!drag.on) {
       const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
       if (drag.touch) { if (moved > 8) stop(); return; }   // moved before the hold: a swipe
+      if (!e.buttons) { stop(); return; }   // (no button held: released where the row missed it)
       if (moved < 5) return;
       drag.px = e.clientX;
       begin();
@@ -2071,6 +2078,12 @@ function setupChipDrag(row) {
     dropChips(order);
   });
   row.addEventListener('pointercancel', stop);
+  // Released anywhere before the drag began (a mouse not captured yet: the
+  // pointer may have left the row), it never begins. A drag under way ends
+  // in the row's pointerup above (its chip has the pointer captured).
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, (e) => { if (drag && !drag.on && e.pointerId === drag.id) stop(); }, true);
+  }
   row.addEventListener('lostpointercapture', (e) => { if (drag && drag.on && !drag.touch && e.target === drag.li && e.pointerId === drag.id) stop(); });
   // While dragging, a finger does not scroll the page or the row
   row.addEventListener('touchmove', (e) => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
