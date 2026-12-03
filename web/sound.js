@@ -1229,7 +1229,7 @@ function renderTuner() {
   if (els.tunerStrings.dataset.built !== built) {
     els.tunerStrings.dataset.built = built;
     els.tunerStrings.innerHTML = tuner.strings.map((m, s) => `<button type="button" class="tuner-string" data-s="${s}" aria-pressed="false" ` +
-      `title="String ${tuner.strings.length - s}: ${esc(tunerNote(m))}. Tap to hear it and tune to it, again to stop">` +
+      `title="String ${tuner.strings.length - s}: ${esc(tunerNote(m))}. Tap to hear it and tune to it; tap again to hear it again (Clear stops tuning to it)">` +
       `<span class="tuner-num">${tuner.strings.length - s}</span><span class="tuner-name">${tunerNoteHtml(m)}</span></button>`).join('');
   }
   for (const el of els.tunerStrings.children) el.setAttribute('aria-pressed', String(!folded && tuner.target === Number(el.dataset.s)));
