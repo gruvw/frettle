@@ -81,7 +81,8 @@
   /* Shadows; a darker shade of what is under it (both themes); behind a popup */
   --shadow: rgb(0 0 0 / 0.5);
   --shade: rgb(0 0 0 / 0.35);
-  --backdrop: rgb(0 0 0 / 0.62);
+  --backdrop-a: 0.62;   /* (the backdrop's strength: its shade over the page, see html:has(dialog[open])) */
+  --backdrop: rgb(0 0 0 / var(--backdrop-a));
 
   /* Type scale */
   --font: "Frettle Accidentals", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -154,7 +155,7 @@
   --key-black: #212121;
   --hover: var(--hover-on-light);
   --shadow: rgb(0 0 0 / 0.16);
-  --backdrop: rgb(0 0 0 / 0.36);
+  --backdrop-a: 0.36;
 }
 
 /* ==========================================================================
@@ -167,7 +168,7 @@
   scrollbar-color: var(--line) transparent;
 }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background-color: var(--bg); }   /* (its own: the page's, under a popup's, see html:has(dialog[open])) */
 /* Phones (not the wide layout, see WIDE_QUERY): no page scrollbar, which
    would run down over the dock too. The page still scrolls as a whole, so
    the browser's bars can shrink away. */
@@ -2103,8 +2104,20 @@ body.naming .neck-panel { border-color: var(--accent); }
    with their buttons, under the list. */
 .picker-body:last-child { padding-bottom: 4px; margin-bottom: calc(var(--r-xl) - 1px); }   /* the corner's radius, inside the popup's border */
 /* While a popup is open the page behind it stays put (the gutter keeps a
-   desktop scrollbar's room, so nothing shifts) */
-html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+   desktop scrollbar's room, so nothing shifts). The popup's backdrop does
+   not reach into that gutter, which shows the page's own background (the
+   html's, see html): it takes the colour the backdrop makes of the page's,
+   fading to it as the backdrop fades in (its time and easing, see
+   .picker::backdrop), and back at once as it goes (the transition only
+   on the way in); the page itself painted by the body meanwhile, as tall
+   as the window at least, so nothing is darkened twice */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background-color: color-mix(in srgb, #000 calc(var(--backdrop-a) * 100%), var(--bg));
+  transition: background-color 170ms ease-out;
+}
+html:has(dialog[open]) body { min-height: 100vh; }
 /* The line under the tiles: the teal dot's legend (see .pick.fits) */
 .picker-note { display: flex; align-items: center; gap: 7px; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--muted); }
 .picker-note::before { flex: none; }
