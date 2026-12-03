@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://frettle.gruvw.com/">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
 
   <!-- Link previews (Facebook, Slack, Discord, X…) -->
   <meta property="og:type" content="website">
@@ -38,6 +38,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="accidentals.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <!-- The theme: the one chosen in Settings (kept, see THEME_KEY in app.js), else the system's; set before the page shows, so it never flashes the other -->
+  <script>(function () { var t; try { t = localStorage.getItem('frettle-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();</script>
   <!-- The page under the header hidden until the script has laid it out (init, in app.js), so nothing moves as it loads (see html.booting) -->
   <script>document.documentElement.classList.add('booting'); setTimeout(function () { document.documentElement.classList.remove('booting'); }, 3000);</script>
 
@@ -93,6 +95,8 @@
   <header class="top">
     <h1>Frettle <span class="h1-sub">Chord &amp; scale visualizer</span></h1>
     <button type="button" id="shareOpen" class="btn icon share-btn" title="Share a link to what is shown" aria-label="Share" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1 0)"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g></svg><span class="btn-label">Share</span></button>
+    <!-- Settings: the app's, set once (left-handed, the reference pitch, MIDI input): a gear on phones, with its word on wide screens -->
+    <button type="button" id="settingsOpen" class="btn icon settings-btn" title="Settings: left-handed, reference pitch, MIDI input" aria-label="Settings" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="btn-label">Settings</span></button>
     <button type="button" id="aboutOpen" class="btn about-btn" aria-haspopup="dialog"><span class="tx">About</span></button>
     <!-- Phones: the instrument menu sits here, centred above the neck -->
     <div id="instNarrowSlot" class="inst-slot"></div>
@@ -104,7 +108,7 @@
       <!-- Wide screens: the neck's title is the instrument menu (app.js
            moves it to the header on phones) -->
       <h2 id="instWideSlot" class="neck-title">
-        <button type="button" id="instrumentPicker" class="inst-btn" aria-haspopup="dialog" title="Change instrument, reference pitch or left-handed"></button>
+        <button type="button" id="instrumentPicker" class="inst-btn" aria-haspopup="dialog" title="Change instrument"></button>
         <!-- Reset: beside the instrument menu (app.js moves both; on
              phones it sits on the left, the menu centred) -->
         <button type="button" id="resetAll" class="btn icon reset-btn" aria-haspopup="dialog" aria-label="Reset"
@@ -565,8 +569,8 @@
   <dialog id="tuner" class="picker tuner" aria-labelledby="tunerTitle">
     <div class="picker-head">
       <h2 id="tunerTitle">Tuner</h2>
-      <!-- The reference pitch it measures against (set in the instrument menu), when not 440 -->
-      <span id="tunerPitch" class="tuner-pitch" title="Reference pitch: change it in the instrument menu" hidden></span>
+      <!-- The reference pitch it measures against (set in Settings), when not 440 -->
+      <span id="tunerPitch" class="tuner-pitch" title="Reference pitch: change it in Settings" hidden></span>
       <button type="button" id="tunerClose" class="btn icon" aria-label="Close">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -634,7 +638,7 @@
   </dialog>
 
   <!-- Picker popup for every menu: instrument, tuning, capo, roots, chord and scale types, inversion -->
-  <!-- Left-handed: a preference, in the instrument menu (moved there as it opens) -->
+  <!-- Left-handed: a setting, in the Settings popup (moved there as it opens) -->
   <div id="prefsHold" hidden>
     <button type="button" id="tglLefty" class="pill-toggle" aria-pressed="false" title="Mirror the neck for left-handed players">
       <span class="pill-dot" aria-hidden="true"></span><span class="pill-label">Left-handed</span>

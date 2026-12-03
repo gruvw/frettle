@@ -1085,7 +1085,35 @@ let pickerRemove = null;
    says so instead (`noteNone`), without a dot. */
 // (tools: a switch on the title row, as a panel's, which leaves the menu
 // open: its html, with data-toggle; onToggle, what a tap on it does)
-// (foot: more html under it all, a setting of its own: the instrument menu's reference pitch)
+// (foot: more html under it all, or in its place: the Settings popup's rows)
+/* The theme: the system's (light or dark, as it asks: prefers-color-scheme),
+   or one chosen in Settings, kept on this device (THEME_KEY: no key, the
+   system's). Shown as html[data-theme] (the light palette's, in
+   styles.css), set first by index.html, before the page shows; the
+   browser's bar colour (theme-color) with it */
+const THEME_KEY = 'frettle-theme';
+const THEMES = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']];
+const lightSystem = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+function themeChoice() {
+  try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'system'; } catch { return 'system'; }
+}
+function showTheme() {
+  const choice = themeChoice();
+  const theme = choice !== 'system' ? choice : lightSystem && lightSystem.matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = theme === 'light' ? '#f0f0f0' : '#121212';   // (the page's colour, --bg)
+  renderTheme();
+}
+function setTheme(choice) {
+  try { if (choice === 'system') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, choice); } catch { /* this visit only */ }
+  showTheme();
+}
+// Its buttons in Settings, if open: the one chosen pressed
+function renderTheme() {
+  const choice = themeChoice();
+  for (const b of document.querySelectorAll('#pitchRow .theme-pick')) b.setAttribute('aria-pressed', String(b.dataset.theme === choice));
+}
+
 function openPicker({ title, groups, value, layout = '', note = '', noteNone = '', onPick, onRemove = null, tools = '', onToggle = null, foot = '' }) {
   const dots = groups.some((g) => g.items.some((it) => it.cls === 'fits'));
   const legend = !note ? '' : dots || !noteNone ? `<p class="picker-note">${esc(note)}</p>` : `<p class="picker-note empty">${esc(noteNone)}</p>`;
@@ -1711,7 +1739,6 @@ function renderHeader() {
   els.instrumentPicker.innerHTML = `<span class="inst-label"><span class="inst-name">${esc(inst.name)}</span>` +
     (more ? ` <span class="inst-tuning">${more}</span>` : '') + '</span>';   // (the space: phones, where they wrap)
   els.instrumentPicker.setAttribute('aria-label', `Instrument: ${[inst.name, tuned, pitch && refText()].filter(Boolean).join(', ')}`);
-  els.instrumentPicker.title = inst.piano ? 'Change instrument or reference pitch' : 'Change instrument, reference pitch or left-handed';   // (as its menu has them: a keyboard, nothing to mirror)
   stackInstLabel();
   const c = capo();
   // (the neck's header: at most TUNING_CHARS of its name, "…" past them, all of it in its tooltip)
@@ -3139,7 +3166,7 @@ function init() {
     'dockRecent', 'dockRecentList', 'dockRecentClear', 'recentLine', 'recentList', 'recentClear',
     'settings', 'settingsWideSlot', 'settingsNarrowSlot', 'neckHead', 'tuningRow', 'setupHead', 'instWideSlot', 'instNarrowSlot', 'sheet', 'sheetBody', 'sheetClose',
     'dockShapeBar', 'tglScaleOnly', 'tglScaleGroups', 'picker', 'pickerTitle', 'pickerTools', 'pickerBody', 'tunerPitch', 'metroOpen', 'metroTool', 'metroStop', 'metroShown', 'metronome', 'metroClose', 'metroTap', 'metroSlower', 'metroFaster', 'metroBpm', 'metroMarking', 'metroTempo', 'metroMeters', 'metroBeats', 'metroGo', 'tunerOpen', 'tuner', 'tunerClose', 'tunerHead', 'tunerTuning', 'tunerFold', 'tunerStrings', 'tunerView', 'tunerStrip', 'tunerTape', 'tunerLeft', 'tunerRight', 'tunerFine', 'tunerFineTape', 'tunerHint', 'tunerClear', 'tunerMessage', 'tunerMessageTitle', 'tunerMessageText', 'tunerRetry', 'pickerClose', 'dockPrev', 'dockNext', 'dockStrum', 'dockShape', 'dockSymbol', 'dockTab',
-    'tabChordValue', 'tabScaleValue', 'tabNeckValue', 'about', 'aboutOpen', 'aboutClose', 'shareOpen', 'shareStatus', 'scalePlay',
+    'tabChordValue', 'tabScaleValue', 'tabNeckValue', 'about', 'aboutOpen', 'aboutClose', 'shareOpen', 'settingsOpen', 'shareStatus', 'scalePlay',
     'tuneEdit', 'tuneClose', 'tuneName', 'tuneList', 'tuneReset', 'tuneDone',
     'tuneActions', 'tuneSave', 'tuneNaming', 'tuneSaveName', 'tuneNameCancel', 'tuneNameSave',
     'tuneDelete', 'tuneDeleteClose', 'tuneDeleteName', 'tuneDeleteNotes', 'tuneDeleteCancel', 'tuneDeleteGo',
@@ -3217,13 +3244,19 @@ function init() {
       changeNeck(() => { state.instrument = v; });   // (the chord keeps its bass; else as last used on that instrument)
       render();
     },
-    // Under the instruments, your preferences, set once: left-handed (a switch
-    // as the others, on its label's line if there is room), the reference
-    // pitch (every instrument's: see setPitch), MIDI input (in a browser with
-    // MIDI: see connectMidi). Set apart from them (a rule, a label as a
-    // field's), not one more family
-    foot: `<div id="pitchRow" class="pitch-foot">
-        <div class="prefs-head"><div class="label">Preferences</div><div class="pref-slot"></div></div>
+  }));
+  // Settings (the header's gear): the app's, set once, a row each: the neck
+  // left-handed (the switch itself, moved in: its state, its click, see
+  // TOGGLES), the reference pitch (every instrument's: see setPitch), MIDI
+  // input (in a browser with MIDI: see connectMidi)
+  els.settingsOpen.addEventListener('click', () => {
+    openPicker({
+      title: 'Settings',
+      groups: [],
+      foot: `<div id="pitchRow" class="pitch-foot">
+        <div class="pref-row"><span class="pref-name">Theme</span><span class="theme-picks">${THEMES.map(([v, label]) =>
+          `<button type="button" class="btn small theme-pick" data-theme="${v}" aria-pressed="false"><span class="tx">${label}</span></button>`).join('')}</span></div>
+        <div class="pref-row"><span class="pref-name">Neck</span><span class="pref-slot"></span></div>
         <div class="pitch-grid"><span class="pref-name">Reference pitch</span>
           <button type="button" class="btn small pitch-reset" title="Back to A = ${PITCH_USUAL} Hz" hidden><span class="tx">Reset</span></button>
           <button type="button" class="btn icon" data-pitch="-1" aria-label="Lower" title="Lower by 1 Hz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
@@ -3234,12 +3267,11 @@ function init() {
           <button type="button" class="btn small midi-connect"><span class="tx">Connect MIDI</span></button>
         </div>` : ''}
       </div>`,
-  }));
-  els.instrumentPicker.addEventListener('click', () => {   // (its preferences: their buttons, as drawn)
+    });
     const row = document.querySelector('#pitchRow');
-    if (!row || row.dataset.wired) return;
-    row.querySelector('.pref-slot').append(els.tglLefty);   // (the switch itself: its state, its click, see TOGGLES)
-    row.dataset.wired = '1';
+    for (const b of row.querySelectorAll('.theme-pick')) b.addEventListener('click', () => setTheme(b.dataset.theme));
+    renderTheme();
+    row.querySelector('.pref-slot').append(els.tglLefty);
     holdStep(row.querySelector('[data-pitch="-1"]'), () => setPitch(pitchA - 1));
     holdStep(row.querySelector('[data-pitch="1"]'), () => setPitch(pitchA + 1));
     row.querySelector('.pitch-reset').addEventListener('click', () => { setPitch(PITCH_USUAL); row.querySelector('[data-pitch="1"]').focus({ preventScroll: true }); });
@@ -3339,6 +3371,8 @@ function init() {
   }
 
   setupNeckTaps();
+  showTheme();   // (the bar colour too; again whenever the system's changes)
+  if (lightSystem) lightSystem.addEventListener('change', showTheme);
   resumeMidi();   // (the MIDI device kept, if allowed for good: see there)
   startAudioEarly();
   onPress(els.chordTones, '[data-midi]', (card) => {

@@ -494,7 +494,7 @@ function setupNeckTaps() {
   els.neck.addEventListener('contextmenu', (e) => e.preventDefault());   // no long-press menu
 }
 
-/* MIDI input (the instrument menu's Preferences, see app.js). The browser
+/* MIDI input (in Settings, see app.js). The browser
    is asked for it only when Connect MIDI is clicked (its permission
    prompt), then a menu lists the devices; each note played on the one
    picked acts as a tap on the neck or the keys (playCell). The device
@@ -863,7 +863,7 @@ const FINE_PX = 5;          // the fine strip: px per cent
 /* The reference pitch: A4's, in Hz (440 as usual; 415 for Baroque
    players, 442 for some orchestras...). The tuner measures against it,
    every note plays at it (playNote: its speed); kept on this device (in
-   the instrument menu: see setPitch). Within PITCH_MIN and PITCH_MAX: every
+   Settings: see setPitch). Within PITCH_MIN and PITCH_MAX: every
    pitch in use (392, French Baroque, to 466, Venetian); past them, a
    transposition, as the capo is */
 const PITCH_USUAL = 440;
@@ -881,7 +881,7 @@ function setPitch(hz) {
   renderPitch();
 }
 const refText = () => `A = ${pitchA} Hz`;
-// (shown where it is: the instrument menu's row, if open; the tuner's title)
+// (shown where it is: its row in Settings, if open; the tuner's title)
 function renderPitch() {
   const row = document.querySelector('#pitchRow');
   if (row) {

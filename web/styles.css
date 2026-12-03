@@ -22,8 +22,8 @@
 :root {
   color-scheme: dark;
 
-  /* Colour: the whole palette, dark (the light one below, as the system
-     asks: prefers-color-scheme). Every colour on the site is one of these,
+  /* Colour: the whole palette, dark (the light one below: the system's,
+     or Settings', see data-theme). Every colour on the site is one of these,
      used as is: six hues (purple, pink, teal, green, red, amber) and greys,
      each hue's tints mixed from it and the panel by one rule (see Tints),
      and no shades worked out anywhere else (a note dimmed beside a scale
@@ -31,7 +31,7 @@
   /* Greys, from the page to the text (Material Design's) */
   --bg: #121212;          /* the page */
   --panel: #1c1c1c;       /* panels, popups; the neck's frets */
-  --fret-shade: #000000;  /* the neck's shaded frets (inlays; or every other octave): a step darker than the others, as much as in light */
+  --fret-shade: #070707;  /* the neck's shaded frets (inlays; or every other octave): a step darker than the others, as much as in light */
   --raised: #2c2c2c;      /* buttons, notes, fields: on a panel */
   --border: #494949;      /* outlines */
   --divider: #424242;     /* lines between sections, brighter than outlines; fret wires */
@@ -125,36 +125,36 @@
   --open-w: 54px;
   --scroll-gap: 10px;    /* space between scrolling content and its scrollbar */
 }
-/* The light palette: the same colours, for a light page (the tints follow, see Tints) */
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg: #f5f5f5;
-    --panel: #ffffff;
-    --fret-shade: #e8e8e8;
-    --raised: #eeeeee;
-    --border: #bdbdbd;
-    --divider: #bdbdbd;
-    --line: #757575;
-    --muted: #616161;
-    --text-soft: #424242;
-    --text: #212121;
-    --accent: #634fd6;
-    --chord: #dd2d68;
-    --scale: #008779;   /* (the most vivid teal dark enough for white text: 4.4:1) */
-    --ok: #007a44;
-    --danger: #c62828;
-    --warn: #f5a524;
-    --warn-text: var(--text);
-    --on-accent: #ffffff;
-    --on-chord: #ffffff;
-    --on-scale: #ffffff;
-    --key-white: #ffffff;
-    --key-black: #212121;
-    --hover: var(--hover-on-light);
-    --shadow: rgb(0 0 0 / 0.16);
-    --backdrop: rgb(0 0 0 / 0.36);
-  }
+/* The light palette: the same colours, for a light page (the tints follow,
+   see Tints): as the system asks (prefers-color-scheme), or as chosen in
+   Settings (data-theme, set before the page shows: see index.html) */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f0f0f0;
+  --panel: #fafafa;   /* (not pure white: softer, Material's grey 50) */
+  --fret-shade: #e7e7e7;
+  --raised: #e9e9e9;
+  --border: #bdbdbd;
+  --divider: #bdbdbd;
+  --line: #757575;
+  --muted: #616161;
+  --text-soft: #424242;
+  --text: #212121;
+  --accent: #634fd6;
+  --chord: #d92865;   /* (its text 4.5:1 on the panel) */
+  --scale: #068376;   /* (the most vivid teal dark enough for white text: 4.65:1; its text on the panel, 4.46:1, as on white before) */
+  --ok: #007a44;
+  --danger: #c62828;
+  --warn: #f5a524;
+  --warn-text: var(--text);
+  --on-accent: #ffffff;
+  --on-chord: #ffffff;
+  --on-scale: #ffffff;
+  --key-white: #fafafa;
+  --key-black: #212121;
+  --hover: var(--hover-on-light);
+  --shadow: rgb(0 0 0 / 0.16);
+  --backdrop: rgb(0 0 0 / 0.36);
 }
 
 /* ==========================================================================
@@ -262,8 +262,8 @@ kbd {
 .top {
   padding: var(--sp-4) var(--sp-4) var(--sp-2);   /* a little further in than the neck panel below */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "title share about" "inst inst inst";
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "title share settings about" "inst inst inst inst";
   gap: var(--sp-3);
   align-items: center;
 }
@@ -271,6 +271,7 @@ kbd {
 .h1-sub { display: none; margin-left: var(--sp-2); font-size: var(--fs-md); font-weight: 500; color: var(--muted); letter-spacing: 0; }   /* shown on wide screens */
 .about-btn { grid-area: about; justify-self: end; }
 .share-btn { grid-area: share; }
+.settings-btn { grid-area: settings; }
 .share-btn.done { color: var(--ok); border-color: var(--ok); }   /* link copied, for a moment */
 /* Read out by screen readers only */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2332,14 +2333,15 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
     width: calc(100% - 40px);
     margin: 0 auto;
     padding: 28px 0 var(--sp-2);
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "title share about";
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "title share settings about";
   }
   .inst-slot { display: none; }
   .h1-sub { display: inline; }
   .btn.deselect { width: auto; padding: 0 14px; }
   .btn-label { display: inline; }
   .btn.share-btn { width: auto; min-width: 112px; padding: 0 14px; }   /* icon and "Share", like Strum, Deselect, Play (wide enough for "Copied") */
+  .btn.settings-btn { width: auto; padding: 0 14px; }   /* the gear and "Settings" */
   .btn.side-action { width: auto; padding: 0 14px; }   /* the bookmark and "Save", the copy icon and "Text" */
   /* In the neck's header: the capo menu as wide as its widest choice
      (fitPills), so choosing one moves nothing; the tuning menu as wide as
@@ -2643,15 +2645,23 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 /* Its title row: the reference pitch in its middle, quiet */
 .picker.tuner .picker-head { position: relative; }
 .tuner-pitch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; cursor: default; }   /* (its tooltip: where to change it) */
-/* The instrument menu's foot: your preferences, set once, not one more
-   family of instruments: under a rule, a label as a field's, Left-handed a
-   switch as the others at its line's end (under it if there is no room).
-   The reference pitch, its name on the left: Reset always on its line; wide
-   enough (a computer's popup), − and + at that line's end, Reset just
-   before them; else − and + centred on a line of their own under it (Reset's
-   room kept: nothing moves as it comes and goes) */
-.pitch-foot { container-type: inline-size; display: grid; gap: var(--sp-3); margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--divider); }
-.prefs-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); }
+/* Settings (see settingsOpen): a row each, a thin line between them, its
+   name on the left. The neck: Left-handed, a switch as the others, at the
+   line's end. The reference pitch: Reset always on its line; wide enough
+   (a computer's popup), − and + at that line's end, Reset just before
+   them; else − and + centred on a line of their own under it (Reset's room
+   kept: nothing moves as it comes and goes) */
+.pitch-foot { container-type: inline-size; display: grid; }
+.pitch-foot > * { padding: var(--sp-3) 0; }
+.pitch-foot > :first-child { padding-top: var(--sp-1); }
+.pitch-foot > * + * { border-top: 1px solid var(--divider); }
+.pref-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); }
+/* The theme: three small buttons in a row, the one chosen ringed in purple
+   (as a switch that is on) */
+.theme-picks { display: flex; gap: var(--sp-2); }
+.theme-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+body.piano .pitch-foot > .pref-row { display: none; }   /* (a keyboard: nothing to mirror, see #tglLefty) */
+body.piano .pitch-foot > .pref-row + * { padding-top: var(--sp-1); border-top: 0; }
 .pref-name { font: 500 var(--fs-sm)/1.2 var(--font); color: var(--text-soft); white-space: nowrap; }
 .pitch-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-3); }
 .pitch-grid > .pref-name { grid-row: 1; grid-column: 1 / -1; justify-self: start; }
