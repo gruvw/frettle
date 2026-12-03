@@ -441,27 +441,30 @@ if (typeof document !== 'undefined') {   // (not in test/, which runs the script
   document.addEventListener('scroll', () => { if (performance.now() - lastSwipe < 3000) lastScroll = performance.now(); }, { capture: true, passive: true });
 }
 const stillScrolling = () => performance.now() - lastScroll < 120;
+// A cell (or a key) tapped, or played on a MIDI device (see onMidi): heard,
+// flashed; naming a chord, put in or taken out of it
+function playCell(cell) {
+  if (naming) { namerTap(cell); return; }
+  if (cell.dataset.key !== undefined) {   // a keyboard's key
+    const k = Number(cell.dataset.key);
+    playNote(instrument().low + k);
+    flashKey(k);
+    if (cell.querySelector('.note.chord, .note.ghost')) keepChord();
+    return;
+  }
+  const s = Number(cell.dataset.s);
+  const f = Number(cell.dataset.f);
+  playNote(fretPitch(instrument(), s, f));
+  flashCell(s, f);
+  if (cell.querySelector('.note.chord, .note.ghost')) keepChord();   // a note of the chord: it is being used
+}
 function setupNeckTaps() {
   const taps = new Map();   // pointerId → { cell, x, y, timer, done }
   const playable = (target) => {
     const cell = target.closest('.cell, .key');
     return cell && !cell.matches('.behind, .no-string, .waiting') ? cell : null;
   };
-  const play = (cell) => {
-    if (naming) { namerTap(cell); return; }
-    if (cell.dataset.key !== undefined) {   // a keyboard's key
-      const k = Number(cell.dataset.key);
-      playNote(instrument().low + k);
-      flashKey(k);
-      if (cell.querySelector('.note.chord, .note.ghost')) keepChord();
-      return;
-    }
-    const s = Number(cell.dataset.s);
-    const f = Number(cell.dataset.f);
-    playNote(fretPitch(instrument(), s, f));
-    flashCell(s, f);
-    if (cell.querySelector('.note.chord, .note.ghost')) keepChord();   // a note of the chord: it is being used
-  };
+  const play = playCell;
   const cancel = (e) => {
     const tap = taps.get(e.pointerId);
     if (tap) { clearTimeout(tap.timer); taps.delete(e.pointerId); }
@@ -489,6 +492,122 @@ function setupNeckTaps() {
   });
   els.neck.addEventListener('pointercancel', cancel);   // the browser started scrolling
   els.neck.addEventListener('contextmenu', (e) => e.preventDefault());   // no long-press menu
+}
+
+/* MIDI input (in Settings, see app.js). The browser
+   is asked for it only when Connect MIDI is clicked (its permission
+   prompt), then a menu lists the devices; each note played on the one
+   picked acts as a tap on the neck or the keys (playCell). The device
+   picked is kept on this device: on the next visit, if the browser was
+   allowed for good (its permission granted: no prompt), it is listened to
+   again at once (see resumeMidi); allowed only once, or not yet, Connect
+   MIDI again (the prompt), and the kept device is connected straight away. */
+const MIDI_KEY = 'frettle-midi';
+const midi = { access: null, id: null, refused: false };
+const savedMidi = () => { try { return JSON.parse(localStorage.getItem(MIDI_KEY)) || null; } catch { return null; } };
+function keepMidi(input) {
+  try { if (input) localStorage.setItem(MIDI_KEY, JSON.stringify({ id: input.id, name: input.name })); else localStorage.removeItem(MIDI_KEY); } catch { /* not kept */ }
+}
+const midiInput = () => {
+  const input = midi.access && midi.id ? midi.access.inputs.get(midi.id) : null;
+  return input && input.state === 'connected' ? input : null;   // (unplugged: back when it is, see listenMidi)
+};
+// The device kept, if it is plugged in (by its id, or else its name: a
+// browser may give it another id)
+const keptMidi = () => {
+  const kept = savedMidi();
+  if (!kept || !midi.access) return null;
+  const inputs = [...midi.access.inputs.values()].filter((i) => i.state === 'connected');
+  return inputs.find((i) => i.id === kept.id) || inputs.find((i) => i.name === kept.name) || null;
+};
+async function openMidi() {   // (the browser's access, once: may prompt)
+  if (midi.access) return;
+  midi.access = await navigator.requestMIDIAccess();
+  midi.access.addEventListener('statechange', listenMidi);   // (a device plugged in or out)
+}
+async function connectMidi() {
+  try {
+    await openMidi();
+  } catch (error) {
+    midi.refused = true;
+    renderMidi();
+    return;
+  }
+  midi.refused = false;
+  const kept = !midiInput() && keptMidi();
+  if (kept) { midi.id = kept.id; listenMidi(); return; }   // (the device kept: at once; clicked again, the menu)
+  openMidiMenu();
+}
+// A visit: the device kept listened to again, if the browser lets it be
+// without asking (granted for good); else nothing (asked from the menu only)
+async function resumeMidi() {
+  if (!navigator.requestMIDIAccess || !navigator.permissions || !savedMidi()) return;
+  try {
+    const status = await navigator.permissions.query({ name: 'midi' });
+    if (status.state !== 'granted') return;
+    await openMidi();
+  } catch (error) {
+    return;
+  }
+  const kept = keptMidi();
+  midi.id = kept ? kept.id : savedMidi().id;   // (not plugged in yet: once it is)
+  listenMidi();
+}
+function openMidiMenu() {
+  const inputs = [...midi.access.inputs.values()].filter((i) => i.state === 'connected');
+  openPicker({
+    title: 'MIDI input',
+    value: midiInput() ? midi.id : '',
+    groups: [{ items: [{ value: '', label: 'None', cls: 'none' },
+      ...inputs.map((i) => ({ value: i.id, label: i.name || 'MIDI device', sub: i.manufacturer || '' }))] }],
+    foot: inputs.length ? '' : '<p class="picker-note empty">No MIDI device found: plug one in, then open this menu again.</p>',
+    onPick: (id) => { midi.id = id || null; keepMidi(midiInput()); listenMidi(); },
+  });
+}
+// The device picked listened to, the others not (the one kept, plugged in
+// again under another id: picked again)
+function listenMidi() {
+  if (midi.id && !midiInput()) { const kept = keptMidi(); if (kept) midi.id = kept.id; }
+  for (const input of midi.access.inputs.values()) input.onmidimessage = input.id === midi.id ? onMidi : null;
+  renderMidi();
+}
+// Its button in the menu, if open: the device's name, or what to do
+function renderMidi() {
+  const button = document.querySelector('#midiRow .midi-connect');
+  if (!button) return;
+  const input = midiInput();
+  button.querySelector('.tx').textContent = input ? input.name || 'MIDI device' : midi.refused ? 'Not allowed' : 'Connect MIDI';
+  button.title = input ? 'Choose another MIDI device, or none'
+    : midi.refused ? 'The browser did not allow MIDI: allow it in the site\'s settings, then try again' : 'Play the neck from a MIDI device';
+}
+function onMidi(e) {
+  const [status, note, velocity] = e.data;
+  if ((status & 0xf0) !== 0x90 || !velocity) return;   // a note played (at velocity 0: one let go)
+  const cell = midiCell(note);
+  if (cell) playCell(cell);
+}
+/* Where a MIDI note is played: a keyboard's key; on a neck, of the places
+   it can be (on any string, not behind the capo), the one in what was last
+   acted on (the scale group or the chord's shape, see focusNotes: within
+   its frets on that string), else the one nearest it, else the one nearest
+   the nut (or the capo). Off the neck: nowhere. */
+function midiCell(m) {
+  const inst = instrument();
+  if (inst.piano) return els.neck.querySelector(`.key[data-key="${m - inst.low}"]`);
+  const cells = inst.strings.map((open, s) => els.neck.querySelector(`.cell[data-s="${s}"][data-f="${m - open + startFret(inst, s)}"]:not(.strip-cell)`))
+    .filter((c) => c && !c.matches('.behind, .no-string'));
+  if (cells.length < 2) return cells[0] || null;
+  const fret = (c) => Number(c.dataset.f);
+  const near = focusNotes().map((n) => n.closest('.cell')).filter(Boolean);
+  const span = new Map();   // string → its lowest and highest fret in it
+  for (const c of near) {
+    const [a, b] = span.get(c.dataset.s) || [fret(c), fret(c)];
+    span.set(c.dataset.s, [Math.min(a, fret(c)), Math.max(b, fret(c))]);
+  }
+  const inside = cells.find((c) => { const r = span.get(c.dataset.s); return r && fret(c) >= r[0] && fret(c) <= r[1]; });
+  if (inside) return inside;
+  const mid = near.length ? (Math.min(...near.map(fret)) + Math.max(...near.map(fret))) / 2 : capo();
+  return cells.reduce((best, c) => (Math.abs(fret(c) - mid) < Math.abs(fret(best) - mid) ? c : best));
 }
 
 /* Anything that sounds plays on press, like the neck: at once with a mouse
@@ -744,7 +863,7 @@ const FINE_PX = 5;          // the fine strip: px per cent
 /* The reference pitch: A4's, in Hz (440 as usual; 415 for Baroque
    players, 442 for some orchestras...). The tuner measures against it,
    every note plays at it (playNote: its speed); kept on this device (in
-   the instrument menu: see setPitch). Within PITCH_MIN and PITCH_MAX: every
+   Settings: see setPitch). Within PITCH_MIN and PITCH_MAX: every
    pitch in use (392, French Baroque, to 466, Venetian); past them, a
    transposition, as the capo is */
 const PITCH_USUAL = 440;
@@ -762,7 +881,7 @@ function setPitch(hz) {
   renderPitch();
 }
 const refText = () => `A = ${pitchA} Hz`;
-// (shown where it is: the instrument menu's row, if open; the tuner's title)
+// (shown where it is: its row in Settings, if open; the tuner's title)
 function renderPitch() {
   const row = document.querySelector('#pitchRow');
   if (row) {
@@ -989,7 +1108,7 @@ function openTuner() {
   // The strip: every note from C0 to C8, the strings' marked
   els.tunerTape.innerHTML = Array.from({ length: TUNER_HIGH - TUNER_LOW + 1 }, (_, i) => {
     const m = TUNER_LOW + i;
-    return `<span class="tn${plainNote(m, false).acc ? ' acc' : ''}" data-m="${m}">${tunerNoteHtml(m)}</span>`;
+    return `<span class="tn" data-m="${m}">${tunerNoteHtml(m)}</span>`;
   }).join('');
   if (els.tuner.showModal) els.tuner.showModal(); else els.tuner.setAttribute('open', '');
   renderTuner();
@@ -1301,8 +1420,9 @@ function tunerHint(pitch, near, cents, ok, target) {
   return say(by ? [near, `, ${by} cent${by === 1 ? '' : 's'} ${cents < 0 ? 'flat' : 'sharp'}`] : [near]);
 }
 // The fine strip around a note: its cents, a tick every 5, numbered every
-// 10, the note's name at 0, the band in tune around it (the strings'
-// purple, the target's outlined, as on the strip), the notes either side too
+// 10, the note's name at 0, the band in tune around it (filled as on the
+// strip: a string's grey, the target's tinted purple), the notes either
+// side too
 function drawFine(around, folded) {
   tuner.fineNote = around;
   const html = [];
