@@ -1510,6 +1510,34 @@ function renderDock(ch, sc) {
   els.sheet.classList.toggle('open', open);
   document.body.classList.toggle('sheet-open', open);   // extra scroll room under the neck
   els.sheet.setAttribute('aria-hidden', String(!isWide() && !open));
+  watchClose('sheet', open, () => openTab(null));
+  watchClose('namer', Boolean(naming), () => closeNamer(false));
+}
+/* Android's Back button (a close request, as Esc is): closes the sheet, or
+   leaves Name a chord, as Esc does, instead of leaving the page. The
+   popups (dialogs) already close so. One watcher each while it is open
+   (the browser's CloseWatcher, where it has one: else nothing changes);
+   Back closes the last opened first (a menu over the sheet, then it). Esc
+   is handled by the keys first, which cancel it (see init), so it does
+   not close twice. */
+const closeWatchers = {};
+function watchClose(key, open, close) {
+  if (typeof CloseWatcher !== 'function') return;
+  const w = closeWatchers[key];
+  if (open && !w) {
+    try {
+      const watcher = new CloseWatcher();
+      watcher.onclose = () => {   // (gone once it fires)
+        if (closeWatchers[key] !== watcher) return;
+        delete closeWatchers[key];
+        close();
+      };
+      closeWatchers[key] = watcher;
+    } catch { /* not allowed here: Back as before */ }
+  } else if (!open && w) {
+    delete closeWatchers[key];   // (closed another way: the ×, Esc, a pick)
+    w.destroy();
+  }
 }
 
 /* Phones: drag the sheet down by its handle or its title to close it. A
@@ -3792,7 +3820,7 @@ function init() {
       }
       return;
     }
-    if (e.key === 'Escape' && ui.tab) { openTab(null); return; }
+    if (e.key === 'Escape' && ui.tab) { e.preventDefault(); openTab(null); return; }   // (cancelled: not a close request too, see watchClose)
     if (e.target.closest('input, textarea')) return;
     if (spaceStrums(e)) {
       e.preventDefault();
