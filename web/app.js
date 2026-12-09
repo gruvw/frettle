@@ -262,21 +262,21 @@ function renderNamer() {
     const inverted = r.bassIndex ? `, ${INVERSION_NAMES[r.bassIndex].toLowerCase()}` : '';
     const meaning = `${noteText(spell.root)} ${r.def.name.toLowerCase()}${inverted}${missing}`;
     const count = readings.length > 1 ? `Name ${naming.pick + 1}/${readings.length}` : '';
-    els.namerSymbol.innerHTML = tx(readingSymbol(r));
+    setHtml(els.namerSymbol, tx(readingSymbol(r)));
     els.namerSymbol.title = readingSymbol(r);
     const frets = shapeShort({ piano: Boolean(instrument().piano), frets: naming.frets }, spell);   // (spelled as the name: B♭ D F)
     const main = wide ? meaning : frets;
     const counts = readings.length > 1 ? fitsAttr([count, `${naming.pick + 1}/${readings.length}`]) : '';
-    els.namerText.innerHTML = (count ? `<span class="dock-count" ${counts}>${esc(count)}</span>` : '')
-      + `<span class="dock-main namer-main${wide || instrument().piano ? '' : ' mono'}" title="${esc(wide ? meaning : `Shape: ${frets}`)}">${esc(main)}</span>`;
+    setHtml(els.namerText, (count ? `<span class="dock-count" ${counts}>${esc(count)}</span>` : '')
+      + `<span class="dock-main namer-main${wide || instrument().piano ? '' : ' mono'}" title="${esc(wide ? meaning : `Shape: ${frets}`)}">${esc(main)}</span>`);
     caption = wide ? '' : meaning;
   } else {
-    els.namerSymbol.innerHTML = '';
+    setHtml(els.namerSymbol, '');
     els.namerSymbol.title = '';
     const msg = notes.length ? 'Add a different note' : `Tap the ${instrument().piano ? 'keys' : 'neck'} to place notes`;
-    els.namerText.innerHTML = `<span class="dock-msg">${msg}</span>`;
+    setHtml(els.namerText, `<span class="dock-msg">${msg}</span>`);
   }
-  els.namerCaption.textContent = caption;
+  setText(els.namerCaption, caption);
   els.namerCaption.title = caption;
   if (!wide) fitText(els.namerCaption, 11);
   fitInfo(els.namerSymbol.parentElement);
@@ -419,6 +419,19 @@ const els = {};
 /* Text for a pill or circle, wrapped so its capital letters can be centred
    exactly (see .tx in styles.css) */
 const tx = (s) => `<span class="tx">${esc(s)}</span>`;
+/* Selectable text (the panels' heads, Name a chord's) rewritten only when
+   it changed: a press in a panel gives it the keys (see actOn), which
+   draws everything again; the same words written again would be new ones,
+   and the selection being made in them gone ("E major" not selected at a
+   first drag, the scale's name card at a first click). Html compared as
+   the page would write it back (&nbsp; for \u00a0, say). */
+const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+let htmlForm = null;
+function setHtml(el, html) {
+  htmlForm = htmlForm || document.createElement('template');
+  htmlForm.innerHTML = html;
+  if (el.innerHTML !== htmlForm.innerHTML) el.innerHTML = html;
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* A row redrawn from scratch drops the keyboard focus with its old buttons
@@ -1290,19 +1303,21 @@ function fitText(el, min = 0) {   // (min: no smaller than this, the rest cut wi
    where they let it be larger than one would. */
 const SYMBOL_SPLIT = 0.65;
 function fitSymbol(el, text, slashBass) {
-  el.textContent = text;
+  // (measured as it is: the card has its own size; its text written once
+  // known, if it changed: see setHtml)
+  const put = (html, fontSize = '', two = false) => { setHtml(el, html); el.classList.toggle('two', two); el.style.fontSize = fontSize; };
   el.classList.remove('two');
   el.style.fontSize = '';
   const cs = getComputedStyle(el);
   const room = parseFloat(cs.width) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const high = parseFloat(cs.height);
   const size = parseFloat(cs.fontSize);
-  if (!(room > 0)) return;
+  if (!(room > 0)) { put(esc(text)); return; }
   measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
   measureCtx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
   const width = (t) => measureCtx.measureText(t).width;   // (at the full size)
   const one = Math.min(size, (size * room) / width(text));
-  if (one >= size * SYMBOL_SPLIT) { if (one < size) el.style.fontSize = `${Math.floor(one)}px`; return; }
+  if (one >= size * SYMBOL_SPLIT) { put(esc(text), one < size ? `${Math.floor(one)}px` : ''); return; }
   // Where it can break: before "(", before its bass note's "/" (not the one
   // of 6/9), after a "," in the brackets
   const breaks = [];   // [where, how natural: the larger, the more]
@@ -1318,10 +1333,11 @@ function fitSymbol(el, text, slashBass) {
     const fit = Math.min(size * SYMBOL_SPLIT, (size * room) / wide, high / (2 * 1.1));   // (two lines of 1.1 high)
     if (!best || fit * natural > best.fit * best.natural) best = { lines, fit, natural };
   }
-  if (!best || best.fit <= one) { el.style.fontSize = `${Math.floor(one)}px`; return; }
-  el.innerHTML = best.lines.map(esc).join('<br>');
-  el.classList.add('two');
-  el.style.fontSize = `${Math.floor(best.fit)}px`;
+  if (!best || best.fit <= one) { put(esc(text), `${Math.floor(one)}px`); return; }
+  // (broken by styles.css, not a <br>: copied, it is one line, "B♯m(maj7)";
+  // in one box, as the card is a grid: two would be two rows, copied on
+  // two lines too)
+  put(`<span class="np-lines">${best.lines.map((line) => `<span>${esc(line)}</span>`).join('')}</span>`, `${Math.floor(best.fit)}px`, true);
 }
 
 /* The middle of a stepper, or of Name a chord: the name (a pill) beside
@@ -2783,13 +2799,13 @@ function renderChordPanel(ch, sc) {
   renderStrumButtons();   // (Strum or Play, or Stop: a chord arpeggiated)
 
   if (!ch) {
-    els.chordSymbol.textContent = '';
+    setText(els.chordSymbol, '');
     els.chordSymbol.classList.remove('on');
-    els.chordName.textContent = 'No chord selected';
-    els.chordMeta.textContent = 'Pick a chord type, or tap a triad in the Scale panel.';
-    els.chordShapeNote.textContent = '';
-    els.chordPosition.textContent = '';
-    els.chordAlt.textContent = '';
+    setText(els.chordName, 'No chord selected');
+    setText(els.chordMeta, 'Pick a chord type, or tap a triad in the Scale panel.');
+    setText(els.chordShapeNote, '');
+    setText(els.chordPosition, '');
+    setText(els.chordAlt, '');
     els.chordCapo.hidden = true;
     els.chordKey.hidden = true;
     els.chordTones.innerHTML = '<li class="np-placeholder">The notes of the selected shape appear here.</li>';
@@ -2803,7 +2819,7 @@ function renderChordPanel(ch, sc) {
   const rootName = ch.rootName;
   els.chordSymbol.classList.add('on');
   fitSymbol(els.chordSymbol, ch.symbol, ch.bassIndex > 0);
-  els.chordName.textContent = `${rootName} ${ch.def.name.toLowerCase()}`;
+  setText(els.chordName, `${rootName} ${ch.def.name.toLowerCase()}`);
   const optional = optionalTones(ch.def, String(ch.bassIndex), Boolean(instrument().piano));   // (in brackets, as in the Chord type menu; never the shape's bass)
   // (an octave: one note, the root and its octave, "1 8"; two octaves, "1 15")
   const octaves = ch.def.span && ch.def.steps.length === 1 ? ch.def.span / 12 : 0;
@@ -2818,19 +2834,19 @@ function renderChordPanel(ch, sc) {
   // (see .np-parts)
   const spelled = octaves ? `${noteText(ch.spell.root)} ${noteText(ch.spell.root)}`
     : ch.spell.notes.map((n, i) => (optional.has(i) ? `(${noteText(n)})` : noteText(n))).join(' ');
-  els.chordMeta.innerHTML = `<span class="np-parts"><span class="np-tail">Formula: ${esc(formula)}</span><span class="np-tail np-then">${esc(spelled)}</span></span>`;
+  setHtml(els.chordMeta, `<span class="np-parts"><span class="np-tail">Formula: ${esc(formula)}</span><span class="np-tail np-then">${esc(spelled)}</span></span>`);
   // Its inversion, on its own line (the shape's: with "Any bass note" too)
-  els.chordPosition.textContent = INVERSION_NAMES[ch.bassIndex];
+  setText(els.chordPosition, INVERSION_NAMES[ch.bassIndex]);
   // Phones: where the shape is and its frets, as the dock writes them ("Open:
   // x32010": the dock's line can be cut short by a long name; its number is
   // there and on the panel's arrows); a piano's, its keys. A custom shape:
   // a bookmark before it, as on its chip.
   const where = ch.shape && shapeWhere(ch.shape);
-  els.chordShapeNote.innerHTML = !ch.shape ? 'No playable shape'
-    : `${ch.shape.drawn ? BOOKMARK_ICON : ''}${esc(`${ch.shape.piano ? '' : `${where[0].toUpperCase()}${where.slice(1)}: `}${shapeShort(ch.shape)}`)}`;   // ("Fret 9: 11 12 9 11 9 9", the place apart from the frets)
+  setHtml(els.chordShapeNote, !ch.shape ? 'No playable shape'
+    : `${ch.shape.drawn ? BOOKMARK_ICON : ''}${esc(`${ch.shape.piano ? '' : `${where[0].toUpperCase()}${where.slice(1)}: `}${shapeShort(ch.shape)}`)}`);   // ("Fret 9: 11 12 9 11 9 9", the place apart from the frets)
   const slash = ch.bassIndex ? `/${noteText(ch.spell.notes[ch.bassIndex])}` : '';
   const aliases = (CHORD_ALIASES[ch.def.id] || []).map((a) => rootName + a + slash);
-  els.chordAlt.textContent = aliases.length ? `=\u00a0${aliases.join(', ')}` : '';   // (the = never alone at a line's end)
+  setText(els.chordAlt, aliases.length ? `=\u00a0${aliases.join(', ')}` : '');   // (the = never alone at a line's end)
   // With a capo, name the shape to play: the chord moved down by the capo
   // (no shape: nothing to play); named from the capo (see nameShift), the
   // name is the shape's, so what it sounds like instead, as named with no
@@ -2842,8 +2858,8 @@ function renderChordPanel(ch, sc) {
   const shapeName = moved ? noteText(moved.root) + ch.def.symbol + (ch.bassIndex ? `/${noteText(moved.notes[ch.bassIndex])}` : '') : '';
   const sounds = fromCapo ? atShift(0, () => chordName(ch.root, ch.def, ch.bassIndex, letterOf(state.chord))) : '';
   // (one idea: wrapped, the comma stays and the second half moves whole)
-  els.chordCapo.innerHTML = !c ? '' : fromCapo ? soundsAs(sounds)
-    : `With capo ${c}, <span class="np-tail">play the ${esc(shapeName)} shape</span>`;
+  setHtml(els.chordCapo, !c ? '' : fromCapo ? soundsAs(sounds)
+    : `With capo ${c}, <span class="np-tail">play the ${esc(shapeName)} shape</span>`);
   els.tonesLabel.textContent = 'Shape notes, bass to top';
 
   // With a scale shown: does the chord fit it, and if not, which notes do not
@@ -2855,9 +2871,9 @@ function renderChordPanel(ch, sc) {
     const keyNum = `${esc(key)}${num ? ` (${esc(num)})` : ''}`;
     els.chordKey.classList.toggle('out', outside.length > 0);
     // (the notes kept together: on two lines, the break comes after the colon)
-    els.chordKey.innerHTML = outside.length
+    setHtml(els.chordKey, outside.length
       ? `<span>Outside ${keyNum}: <span class="np-tail">${esc(outside.map((t) => noteText(ch.spell.names.get(t.pc))).join(', '))}</span></span>`
-      : `<span>Every note is in ${keyNum}</span>`;
+      : `<span>Every note is in ${keyNum}</span>`);
   }
 
   els.shapeCount.hidden = false;
@@ -2967,11 +2983,11 @@ function renderScalePanel(sc, ch) {
   if (playingNow('scale') && playingNow('scale').key !== scaleKey(sc)) stopScale();   // another scale (or none): stop playing the old one
   els.scalePlay.disabled = !sc;
   if (!sc) {
-    els.scaleSymbol.textContent = '';
+    setText(els.scaleSymbol, '');
     els.scaleSymbol.classList.remove('on');
-    els.scaleName.textContent = 'No scale selected';
-    els.scaleMeta.textContent = 'Pick a scale type to see its notes.';
-    els.scaleAlt.textContent = '';
+    setText(els.scaleName, 'No scale selected');
+    setText(els.scaleMeta, 'Pick a scale type to see its notes.');
+    setText(els.scaleAlt, '');
     els.scaleCapo.hidden = true;
     els.scaleNotes.innerHTML = '<li class="empty-text" style="grid-row:1">The notes of the scale appear here.</li>';
     els.scaleTriads.innerHTML = '<span class="empty-text">The triads that fit the scale appear here.</span>';
@@ -2981,18 +2997,18 @@ function renderScalePanel(sc, ch) {
   // Description, like the Chord panel's: name, formula and the common
   // scales with the same notes
   const degrees = scaleDegrees(sc);
-  els.scaleSymbol.textContent = sc.rootName;
+  setText(els.scaleSymbol, sc.rootName);
   els.scaleSymbol.classList.add('on');
   fitText(els.scaleSymbol);
-  els.scaleName.textContent = `${sc.rootName} ${scaleTitle(sc.def)}`;
-  els.scaleMeta.textContent = `Formula: ${degrees.join(' ')}`;   // (as the chord's)
+  setText(els.scaleName, `${sc.rootName} ${scaleTitle(sc.def)}`);
+  setText(els.scaleMeta, `Formula: ${degrees.join(' ')}`);   // (as the chord's)
   const relatives = relativeScales(sc);
   // ("♪ = A natural minor": the same notes, as the chord's "= CM, Cmaj"; ♪ and = kept together, never alone at a line's end)
-  els.scaleAlt.innerHTML = relatives.length ? `♪\u00a0=\u00a0<span class="np-tail">${relatives.map((r) => `<span class="np-item">${esc(r)}</span>`).join(', ')}</span>` : '';
+  setHtml(els.scaleAlt, relatives.length ? `♪\u00a0=\u00a0<span class="np-tail">${relatives.map((r) => `<span class="np-item">${esc(r)}</span>`).join(', ')}</span>` : '');
   // Named from a capo (see nameShift): what it sounds like, as the chord's
   const sounds = nameShift() ? atShift(0, () => `${noteText(scaleSpelling(sc.root, sc.def).root)} ${scaleTitle(sc.def)}`) : '';
   els.scaleCapo.hidden = !sounds;
-  els.scaleCapo.innerHTML = sounds ? soundsAs(sounds) : '';
+  setHtml(els.scaleCapo, sounds ? soundsAs(sounds) : '');
 
   // Notes with their interval on top, and the step to the next note below
   const pill = (deg) => `<span class="scale-deg" aria-hidden="true">${tx(deg === '1' ? 'R' : deg)}</span>`;

@@ -214,6 +214,11 @@ dialog, button { -webkit-user-select: none; user-select: none; }
 #chordStrum, #dockStrum, #namerPlay { -webkit-touch-callout: none; }   /* (held: the chord arpeggiated, no phone's menu for it) */
 .hold-step { -webkit-touch-callout: none; }   /* (− and + held, faster and faster: no menu; a swipe from one still scrolls, see holdStep) */
 .np-head, .about-body { -webkit-user-select: text; user-select: text; }
+/* Name a chord: what it found too (to copy) */
+.namer-name, .namer-caption { -webkit-user-select: text; user-select: text; }
+/* A name card (the chord's, the scale's, Name a chord's): selected whole,
+   at a long press or a click (not "B♯m" out of "B♯m(maj7)") */
+#chordSymbol, #scaleSymbol, #namerSymbol { -webkit-user-select: all; user-select: all; }
 input { -webkit-user-select: text; user-select: text; }   /* (a field you could not type in, on iPhones, otherwise) */
 
 body:has(#dockShapeBar[hidden]) { --dock-shape-h: 0px; }   /* no chord, nor scale groups: no shape bar */
@@ -1417,6 +1422,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 }
 .np-symbol.on { background: var(--chord); color: var(--on-chord); }
 .np-symbol.two { line-height: 1.1; text-align: center; }   /* a long name on two lines (fitSymbol) */
+.np-lines > span:first-child::after { content: '\A'; white-space: pre; }   /* (the line break: not copied with the name, as a <br> would be) */
 
 .np-desc { display: grid; gap: 2px; min-width: 0; }
 .np-desc > div { min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; }

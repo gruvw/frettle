@@ -1087,7 +1087,11 @@ function clearLink() {
      Guitar (Drop D, capo 2) E♭dim over A♭ major scale
      Chords: C, C/E, B, E♭7sus4
    ("Guitar A♭ major scale", "Guitar E♭dim chord"); no chord or scale, the
-   list after the setup: "Guitar: C, C/E, B", or alone: "C, C/E, B" */
+   list after the setup: "Guitar: C, C/E, B", or alone: "C, C/E, B".
+   The chord alone with its instrument: its frets too, as on the neck
+   shared ("Guitar (Standard) C chord: x32010"); with the scale or the
+   chord list, without the instrument, or on a piano: its name alone.
+   (The share sheet's words beside the link, and Copy text's: the same.) */
 function linkSummary({ neck = true, chord = true, scale = true, recent = false } = {}) {
   const inst = instrument();
   const ch = chord ? currentChord() : null;
@@ -1098,8 +1102,9 @@ function linkSummary({ neck = true, chord = true, scale = true, recent = false }
   const setup = neck ? `${inst.name}${tuned ? ` (${tuned})` : ''}` : '';
   const lead = !neck && nameShift() ? `Capo ${nameShift()}: ` : '';
   const scaleText = sc && `${sc.rootName} ${scaleTitle(sc.def)}${/ scale$/.test(scaleTitle(sc.def)) ? '' : ' scale'}`;   // (not "whole tone scale scale")
-  const what = ch && sc ? `${ch.symbol} over ${scaleText}` : sc ? scaleText : ch ? `${ch.symbol} chord` : '';
   const chords = (recent ? listNames() : []).join(', ');
+  const shape = setup && ch && ch.shape && !ch.shape.piano && !sc && !chords ? `: ${shapeShort(ch.shape)}` : '';
+  const what = ch && sc ? `${ch.symbol} over ${scaleText}` : sc ? scaleText : ch ? `${ch.symbol} chord${shape}` : '';
   if (!what) return setup && chords ? `${setup}: ${chords}` : setup || (chords && lead + chords);
   return lead + [[setup, what].filter(Boolean).join(' '), chords && `Chords: ${chords}`].filter(Boolean).join('\n');
 }
