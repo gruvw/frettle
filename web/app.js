@@ -3309,7 +3309,7 @@ function init() {
       foot: `<div id="pitchRow" class="pitch-foot">
         <div class="pref-row"><span class="pref-name">Theme</span><span class="theme-picks">${THEMES.map(([v, label]) =>
           `<button type="button" class="btn small theme-pick" data-theme="${v}" aria-pressed="false"><span class="tx">${label}</span></button>`).join('')}</span></div>
-        <div class="pref-row"><span class="pref-name">Neck</span><span class="pref-slot"></span></div>
+        <div class="pref-row neck-row"><span class="pref-name">Neck</span><span class="pref-slot"></span></div>
         <div class="pitch-grid"><span class="pref-name">Reference pitch</span>
           <button type="button" class="btn small pitch-reset" title="Back to A = ${PITCH_USUAL} Hz" hidden><span class="tx">Reset</span></button>
           <button type="button" class="btn icon" data-pitch="-1" aria-label="Lower" title="Lower by 1 Hz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>

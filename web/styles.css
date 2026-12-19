@@ -2678,8 +2678,7 @@ html:has(dialog[open]) body { min-height: 100vh; }
    (as a switch that is on) */
 .theme-picks { display: flex; gap: var(--sp-2); }
 .theme-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-body.piano .pitch-foot > .pref-row { display: none; }   /* (a keyboard: nothing to mirror, see #tglLefty) */
-body.piano .pitch-foot > .pref-row + * { padding-top: var(--sp-1); border-top: 0; }
+body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing to mirror, see #tglLefty; the theme stays) */
 .pref-name { font: 500 var(--fs-sm)/1.2 var(--font); color: var(--text-soft); white-space: nowrap; }
 .pitch-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-3); }
 .pitch-grid > .pref-name { grid-row: 1; grid-column: 1 / -1; justify-self: start; }
