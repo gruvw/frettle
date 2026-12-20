@@ -1180,7 +1180,10 @@ async function shareLink() {
   const opts = shareChoice();
   const url = new URL(`?${linkParams(opts)}`, location.href).href;
   if (shareSheet()) {
-    try { await navigator.share({ title: 'Frettle', text: linkSummary(opts), url }); closeShare(); } catch { /* closed */ }
+    // (the link under the words, in them: given apart, as url, the target
+    // joins them as it likes, on one line on Android)
+    const text = [linkSummary(opts), url].filter(Boolean).join('\n');
+    try { await navigator.share({ title: 'Frettle', text }); closeShare(); } catch { /* closed */ }
     return;
   }
   shareDone(await copyText(url));
@@ -2090,6 +2093,12 @@ function setupChipDrag(row) {
     window.addEventListener(type, (e) => { if (drag && !drag.on && e.pointerId === drag.id) stop(); }, true);
   }
   row.addEventListener('lostpointercapture', (e) => { if (drag && drag.on && !drag.touch && e.target === drag.li && e.pointerId === drag.id) stop(); });
+  // The chips changed under a drag (another chord's chip added, say): the
+  // one held is gone, and the pointer's capture with it; its release would
+  // never reach the row, the copy would stay, and a drag begun after would
+  // move the wrong chip (it is no longer in the row). The drag is over, the
+  // row as drawn. (The same chips drawn again are not rewritten: renderRecent)
+  new MutationObserver(() => { if (drag && !row.contains(drag.li)) stop(); }).observe(row, { childList: true });
   // While dragging, a finger does not scroll the page or the row
   row.addEventListener('touchmove', (e) => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
   row.addEventListener('contextmenu', (e) => { if (drag) e.preventDefault(); });   // a long press is a drag here

@@ -441,6 +441,10 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
    is no longer needed), to the nearest button of the same item, after it
    first; else to the row's selected chip, or its first button. */
 const FOCUS_ROWS = '#tuneList, #shapeList, #groupList, #recentList, #dockRecentList, #scaleTriads, #scaleNotes';
+// (while it puts the focus back: not the keyboard moving it, whatever key
+// redrew the row, see the focusin in init; else a shape clicked, then →,
+// would be a button reached with the keys, and Space would press it again)
+let focusRestoring = false;
 function keepFocus(redraw) {
   const el = document.activeElement;
   const row = el && el.closest ? el.closest(FOCUS_ROWS) : null;
@@ -457,7 +461,9 @@ function keepFocus(redraw) {
     next = buttons.slice(at[1]).find(usable) || buttons.slice(0, at[1]).reverse().find(usable);
   }
   if (!usable(next)) next = row.querySelector('button.selected:not(:disabled)') || row.querySelector('button:not(:disabled)');
-  if (next) next.focus({ preventScroll: true });
+  if (!next) return;
+  focusRestoring = true;
+  try { next.focus({ preventScroll: true }); } finally { focusRestoring = false; }
 }
 
 function render() { keepFocus(draw); }
@@ -614,12 +620,21 @@ const X_CHIP_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fil
 const TRAIL_EDGE = '<svg class="trail-edge" aria-hidden="true"><rect width="100%" height="100%" rx="15" ry="15"/></svg>';   // (rx: half of --recent-h)
 const TRAIL_CHIP_EDGE = TRAIL_EDGE.replace(/r([xy])="15"/g, 'r$1="11"');   // (a popup's chip, 22px high)
 const PLUS_CHIP_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+/* A chip row written only when its chips change: drawn again for anything
+   else (a shape stepped with →), a chip being dragged stays the one the
+   pointer holds, and the drag goes on (see setupChipDrag) */
+const chipRows = new WeakMap();   // row: the html it holds
+function setChips(row, html) {
+  if (chipRows.get(row) === html) return;
+  chipRows.set(row, html);
+  row.innerHTML = html;
+}
 function renderRecent() {
   const show = state.list.length + state.recent.length > 0;   // (some recent chord is always shown when any is kept)
   els.dockRecent.hidden = !show;
   els.recentLine.hidden = !show;
   updateQuickBar();
-  if (!show) { els.dockRecentList.innerHTML = els.recentList.innerHTML = ''; ui.chipKey = ''; return; }
+  if (!show) { setChips(els.dockRecentList, ''); setChips(els.recentList, ''); ui.chipKey = ''; return; }
   const full = state.list.length >= LIST_MAX;
   const shown = recentEntry();
   const sc = currentScale();
@@ -646,8 +661,8 @@ function renderRecent() {
   const html = state.list.map((r, i) => chip(r, i, true)).join('')
     + (state.list.length && recent.length ? '<li class="recent-sep" aria-hidden="true"></li>' : '')
     + recent.map((r) => chip(r, state.recent.indexOf(r), false)).join('');
-  els.dockRecentList.innerHTML = html;
-  els.recentList.innerHTML = html;
+  setChips(els.dockRecentList, html);
+  setChips(els.recentList, html);
   scrollHint(els.dockRecentList);
   scrollHint(els.recentList);
   fitDashes(els.dockRecentList);
@@ -1717,7 +1732,11 @@ function renderFolds(ch, sc) {
   for (const [key, panel, value] of [['chord', els.panelChord, ch ? ch.symbol : 'None'],
     ['scale', els.panelScale, sc ? `${sc.rootName} ${scaleTitle(sc.def)}` : 'None']]) {
     const folded = wide && state.folded[key];
+    const unfolding = folded !== panel.classList.contains('folded') && !folded;
     panel.classList.toggle('folded', folded);
+    // (its row of chips, scrolled to the selected one while folded: hidden,
+    // nothing measured, the row left at its start; now it has its size)
+    if (unfolding) keepChipVisible(key === 'chord' ? els.shapeList : els.groupList);
     const btn = panel.querySelector('.panel-fold');
     btn.setAttribute('aria-expanded', String(!folded));
     btn.setAttribute('aria-label', `${folded ? 'Unfold' : 'Fold'} the ${key} panel`);
@@ -3309,7 +3328,7 @@ function init() {
       foot: `<div id="pitchRow" class="pitch-foot">
         <div class="pref-row"><span class="pref-name">Theme</span><span class="theme-picks">${THEMES.map(([v, label]) =>
           `<button type="button" class="btn small theme-pick" data-theme="${v}" aria-pressed="false"><span class="tx">${label}</span></button>`).join('')}</span></div>
-        <div class="pref-row"><span class="pref-name">Neck</span><span class="pref-slot"></span></div>
+        <div class="pref-row neck-row"><span class="pref-name">Neck</span><span class="pref-slot"></span></div>
         <div class="pitch-grid"><span class="pref-name">Reference pitch</span>
           <button type="button" class="btn small pitch-reset" title="Back to A = ${PITCH_USUAL} Hz" hidden><span class="tx">Reset</span></button>
           <button type="button" class="btn icon" data-pitch="-1" aria-label="Lower" title="Lower by 1 Hz"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
@@ -3547,10 +3566,14 @@ function init() {
   };
   let pressed = null;   // the kind of what a pointer is pressing on
   const watchUse = (box, kind) => {
-    box.addEventListener('pointerdown', (e) => { if (e.button <= 0) pressed = kind(); }, true);
-    box.addEventListener('click', (e) => { if (e.detail === 0) actOn(kind()); }, true);
+    box.addEventListener('pointerdown', (e) => { if (e.button <= 0) pressed = kind(e); }, true);
+    box.addEventListener('click', (e) => { if (e.detail === 0) actOn(kind(e)); }, true);
   };
-  for (const [box, kind] of [[els.panelChord, 'chord'], [els.dockRecent, 'chord'], [els.panelScale, 'group'], [els.quickGroupBar, 'group']]) watchUse(box, () => kind);
+  for (const [box, kind] of [[els.panelChord, 'chord'], [els.dockRecent, 'chord'], [els.quickGroupBar, 'group']]) watchUse(box, () => kind);
+  // (the scale's triads pick a chord: the chord's, as a chord picked
+  // anywhere; else, once it is picked, the groups would take the keys back
+  // only when they had not had them: → a shape or a group by chance)
+  watchUse(els.panelScale, (e) => (e.target.closest('#scaleTriads') ? 'chord' : 'group'));
   watchUse(els.dockShapeBar, () => (dockGroups() ? 'group' : 'chord'));   // (on phones, either: as it shows)
   window.addEventListener('pointerup', () => { if (pressed) actOn(pressed); pressed = null; }, true);
   window.addEventListener('pointercancel', () => { pressed = null; }, true);   // (the browser scrolling instead)
@@ -3795,7 +3818,7 @@ function init() {
     if (e.key === 'Tab') setKeyboardFocus(true);
   }, true);
   document.addEventListener('focusin', (e) => {
-    if (performance.now() - moveKeyAt < 250) setKeyboardFocus(true);   // (an arrow, a moment ago: it moved the focus)
+    if (!focusRestoring && performance.now() - moveKeyAt < 250) setKeyboardFocus(true);   // (an arrow, a moment ago: it moved the focus; not one that only redrew its row, see keepFocus)
     if (keyboardFocus && e.target.matches && e.target.matches(':focus-visible')) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, true);
   const popupOpen = () => !!document.querySelector('dialog[open]');
