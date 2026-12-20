@@ -11,15 +11,12 @@
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
 
-  <!-- Link previews (Facebook, Slack, Discord, X…) -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Frettle">
   <meta property="og:url" content="https://frettle.gruvw.com/">
   <meta property="og:title" content="Frettle: Chord &amp; Scale Visualizer for Guitar, Bass, Ukulele, Banjo &amp; Piano">
   <meta property="og:description" content="Free chord and scale visualizer for guitar, bass, ukulele, mandolin, banjo and piano. See every note, chord shape and scale on the neck or the keys, in any tuning, with or without a capo, hear them played, and use the built-in tuner and metronome.">
-  <!-- The app icon as the preview picture, as a small thumbnail beside the
-       title: 256px, under the 300px wide from which WhatsApp shows it as a
-       big picture above it, at least the 200px Facebook asks for -->
+  <!-- 256px: below WhatsApp's 300px (it would show a big picture), at least Facebook's 200px -->
   <meta property="og:image" content="https://frettle.gruvw.com/icon-256.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="256">
@@ -31,19 +28,17 @@
   <meta name="twitter:image" content="https://frettle.gruvw.com/icon-256.png">
   <meta name="twitter:image:alt" content="Frettle icon: a pink note on three strings">
 
-  <!-- Icons: the SVG where the browser takes one (Chrome, Firefox, Edge),
-       else the .ico (16 to 96px inside, also for search engines: Google wants
-       a square of 48px or more). sizes="32x32" keeps Chrome on the SVG. -->
+  <!-- The SVG where supported, else the .ico (16-96px; Google wants a square
+       of 48px or more). sizes="32x32" keeps Chrome on the SVG. -->
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="accidentals.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
-  <!-- The theme: the one chosen in Settings (kept, see THEME_KEY in app.js), else the system's; set before the page shows, so it never flashes the other -->
+  <!-- Set before the page shows, so the other theme never flashes (saved under THEME_KEY, app.js) -->
   <script>(function () { var t; try { t = localStorage.getItem('frettle-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.theme = t; })();</script>
-  <!-- The page under the header hidden until the script has laid it out (init, in app.js), so nothing moves as it loads (see html.booting) -->
+  <!-- Hidden until init lays the page out (html.booting), or after 3s if the script never runs -->
   <script>document.documentElement.classList.add('booting'); setTimeout(function () { document.documentElement.classList.remove('booting'); }, 3000);</script>
 
-  <!-- Installable app (home screen, full screen, works offline) -->
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="mobile-web-app-capable" content="yes">
@@ -51,7 +46,6 @@
   <meta name="apple-mobile-web-app-title" content="Frettle">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-  <!-- Tells search engines what this page is (free music web app) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -83,7 +77,7 @@
   <!-- Mobile first: on phones the neck is vertical and the controls live in a
        dock at the bottom (tabs open a sheet). On wide screens the neck is
        horizontal and the panels sit below it. -->
-  <!-- Suggests installing the app, once it has been used a while (app.js: setupInstallTip) -->
+  <!-- Shown once the app has been used a while (setupInstallTip) -->
   <aside id="installTip" class="install-tip" aria-label="Install Frettle" hidden>
     <span class="install-icon"><img src="icon-192.png" alt="" width="44" height="44"></span>
     <p class="install-text" id="installText"><strong>Frettle works better as an app</strong><span>Full screen, and it works offline.</span></p>
@@ -95,33 +89,28 @@
   <header class="top">
     <h1>Frettle <span class="h1-sub">Chord &amp; scale visualizer</span></h1>
     <button type="button" id="shareOpen" class="btn icon share-btn" title="Share a link to what is shown" aria-label="Share" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-1 0)"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g></svg><span class="btn-label">Share</span></button>
-    <!-- Settings: the app's, set once (left-handed, the reference pitch, MIDI input): a gear on phones, with its word on wide screens -->
     <button type="button" id="settingsOpen" class="btn icon settings-btn" title="Settings: theme, left-handed, reference pitch, MIDI input" aria-label="Settings" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="btn-label">Settings</span></button>
     <button type="button" id="aboutOpen" class="btn about-btn" aria-haspopup="dialog"><span class="tx">About</span></button>
-    <!-- Phones: the instrument menu sits here, centred above the neck -->
+    <!-- Phones: the instrument menu and Reset go here (placeSettings) -->
     <div id="instNarrowSlot" class="inst-slot"></div>
   </header>
 
   <main>
   <section class="panel neck-panel" aria-label="Fretboard">
     <div id="neckHead" class="panel-head neck-head">
-      <!-- Wide screens: the neck's title is the instrument menu (app.js
-           moves it to the header on phones) -->
+      <!-- Wide screens: the instrument menu is the neck's title -->
       <h2 id="instWideSlot" class="neck-title">
         <button type="button" id="instrumentPicker" class="inst-btn" aria-haspopup="dialog" title="Change instrument"></button>
-        <!-- Reset: beside the instrument menu (app.js moves both; on
-             phones it sits on the left, the menu centred) -->
         <button type="button" id="resetAll" class="btn icon reset-btn" aria-haspopup="dialog" aria-label="Reset"
                 title="Reset: no chord, no scale, no capo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3"/><path d="M3 3.5v4.8h4.8"/></svg></button>
       </h2>
-      <!-- Neck settings: here on wide screens, in the "Setup" tab of the dock
-           on phones (app.js moves them). They start here, so the page is
-           in place before the script runs: on phones this header is hidden. -->
+      <!-- Neck settings: here on wide screens, in the dock's Setup tab on phones
+           (placeSettings). They start here so the page is laid out before the
+           script runs (on phones this header is hidden). -->
       <div id="settingsWideSlot" class="settings-slot">
         <div id="settings" class="settings">
-          <!-- The tuning menu; on wide screens, the metronome and the tuner instead (phones: the two side by side under the capo; see placeSettings, fitNeckHead) -->
+          <!-- Wide screens: metronome, tuner, tuning menu; on phones the two tools follow the capo (placeSettings) -->
           <div id="tuningRow" class="tuning-row">
-            <!-- The metronome; while it plays, its tempo in place of its name and a stop at its end (as a list chip's ×) -->
             <span id="metroTool" class="tool-wrap">
               <button type="button" id="metroOpen" class="btn icon tool-btn" aria-haspopup="dialog" aria-label="Metronome"
                     title="Metronome: keep time"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3h5.6l4.2 18H5z"/><path d="M12 16L18.5 4.5"/></svg><span class="btn-label"><span class="tool-swap"><span class="tool-name">Metronome</span><span class="tool-bpm"><span id="metroShown" class="tool-num"></span><span class="tool-unit">bpm</span></span></span></span></button>
@@ -148,10 +137,9 @@
     <div class="neck-scroll">
       <div id="neck" class="neck" role="group" aria-label="Fretboard notes"></div>
     </div>
-    <!-- Wide screens: the quick bar, along the bottom of the neck: the chord
-         list, the chord's shapes and the scale's groups, without scrolling
-         down to their panels. app.js moves the phone dock's chord list and
-         shape bar here, and adds the groups' own bar. -->
+    <!-- Wide screens: the quick bar along the bottom of the neck panel, with the
+         chord list and shape stepper (moved from the phone dock) and the
+         groups' own bar. -->
     <div id="quickBar" class="quick-bar" hidden>
       <div id="quickInner" class="quick-inner">
         <div id="quickGroupBar" class="dock-shape groups" hidden>
@@ -172,17 +160,14 @@
       <button type="button" id="sheetClose" class="sheet-close" aria-label="Close panel">
         <span aria-hidden="true"></span>
       </button>
-      <!-- The panels scroll under the handle, so the scrollbar stays clear
-           of the sheet's rounded corners -->
       <div id="sheetBody" class="sheet-body">
 
         <section class="panel" id="panelChord" data-tab="chord" aria-label="Chord">
           <div class="panel-head">
             <h2 class="theory-title"><button type="button" class="panel-fold wide-only" aria-expanded="true" aria-controls="panelChord"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><i class="swatch swatch-chord" aria-hidden="true"></i><span class="tx">Chord</span><span class="fold-value" hidden></span></h2>
             <span id="shapeCount" class="status chord-count" hidden></span>
-            <!-- The panel's switches: at the end of its title row on wide
-                 screens, under the menus on phones (app.js moves them).
-                 They start here: on phones the panel is closed at first. -->
+            <!-- At the end of the title row on wide screens, under the menus on phones
+                 (placeSettings). They start here: on phones the panel is closed at first. -->
             <div class="switch-row">
               <button type="button" id="tglChordAlt" class="pill-toggle" aria-pressed="false"
                       title="Write the chord's root with its other name (C♯ for D♭)">
@@ -316,9 +301,8 @@
       </div>
     </div>
 
-    <!-- Phones only, always in view: the chord list, the shape (or group) stepper and the tab bar -->
+    <!-- Phones only: the chord list, the shape (or group) stepper and the tabs -->
     <div class="dock-bar narrow-only">
-      <!-- The chord list (built with the + on a recent chord), then the last few chords used: one tap to switch -->
       <div id="dockRecent" class="dock-recent" hidden>
         <div class="recent-scroll"><ol id="dockRecentList" class="recent-chips" aria-label="Chord list"></ol><span class="scroll-hint" aria-hidden="true"><i></i></span></div>
         <button type="button" id="dockRecentClear" class="recent-clear" aria-label="Clear all chords" title="Clear all chords"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M6.5 7l.8 11.6A2.5 2.5 0 0 0 9.8 21h4.4a2.5 2.5 0 0 0 2.5-2.4L17.5 7"/></svg></button>
@@ -332,10 +316,9 @@
         <button type="button" id="dockNext" class="btn icon" aria-label="Next shape"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <button type="button" id="dockStrum" class="btn primary" aria-label="Strum"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.8-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg><span class="strum-label">Strum</span></button>
       </div>
-      <!-- Name a chord (app.js): while it is on, this takes the place of
-           the chord list, the shape bar and the tabs, at the same heights
-           (phones); on wide screens it is moved under the neck, in place of
-           the quick bar -->
+      <!-- Name a chord: replaces the chord list, stepper and tabs at the same
+           heights on phones; on wide screens moved under the neck in place
+           of the quick bar -->
       <div id="namer" class="namer" role="group" aria-label="Name a chord" tabindex="-1" hidden>
         <div class="namer-head">
           <span class="namer-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h4l11-11-4-4-11 11v4z"/><path d="M14 6l4 4"/></svg><span class="tx">Name<span class="tx-more"> a chord</span></span></span>
@@ -382,7 +365,6 @@
   </div>
   </main>
 
-  <!-- About: one line on the app and the link to its code -->
   <dialog id="about" class="picker about" aria-labelledby="aboutTitle">
     <div class="picker-head">
       <h2 id="aboutTitle">About</h2>
@@ -437,7 +419,6 @@
       </button>
     </div>
     <div class="about-links share-actions">
-      <!-- Copy text: the text alone, no link (an icon on phones) -->
       <button type="button" id="shareText" class="btn icon side-action" aria-label="Copy text" title="Copy the text without the link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg><span class="btn-label">Text</span></button>
       <button type="button" id="shareGo" class="btn primary"><span class="tx">Copy link</span></button>
     </div>
@@ -493,11 +474,9 @@
       <ol id="tuneList" class="tune-list" aria-label="Strings"></ol>
     </div>
     <div id="tuneActions" class="about-links share-actions">
-      <!-- Save: keep the tuning under a name, in the tuning menu (a bookmark on phones) -->
       <button type="button" id="tuneSave" class="btn icon side-action" aria-label="Save" title="Save this tuning under a name"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4h11a1 1 0 0 1 1 1v15.2l-6.5-4.4-6.5 4.4V5a1 1 0 0 1 1-1z"/></svg><span class="btn-label">Save</span></button>
       <button type="button" id="tuneDone" class="btn primary"><span class="tx">Select</span></button>
     </div>
-    <!-- Its name, asked once Save is pressed (in place of the buttons above) -->
     <form id="tuneNaming" class="about-links tune-naming" hidden>
       <input type="text" id="tuneSaveName" class="text-input" maxlength="24" placeholder="Name" aria-label="Name of the tuning"
              autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done">
@@ -508,7 +487,6 @@
     </form>
   </dialog>
 
-  <!-- Deleting a saved tuning: asked first (over the tuning menu) -->
   <dialog id="tuneDelete" class="picker share" aria-labelledby="tuneDeleteTitle">
     <div class="picker-head">
       <h2 id="tuneDeleteTitle">Delete tuning</h2>
@@ -525,7 +503,6 @@
     </div>
   </dialog>
 
-  <!-- Reset: what goes (the chord, the scale, the capo), asked first -->
   <dialog id="resetAsk" class="picker share" aria-labelledby="resetAskTitle">
     <div class="picker-head">
       <h2 id="resetAskTitle">Reset</h2>
@@ -542,7 +519,6 @@
     </div>
   </dialog>
 
-  <!-- Clearing the chords, when some are saved: asked first -->
   <dialog id="listClear" class="picker share" aria-labelledby="listClearTitle">
     <div class="picker-head">
       <h2 id="listClearTitle">Clear chords</h2>
@@ -565,11 +541,9 @@
     </div>
   </dialog>
 
-  <!-- Tuner: listens with the microphone (sound.js: openTuner) -->
   <dialog id="tuner" class="picker tuner" aria-labelledby="tunerTitle">
     <div class="picker-head">
       <h2 id="tunerTitle">Tuner</h2>
-      <!-- The reference pitch it measures against (set in Settings), when not 440 -->
       <span id="tunerPitch" class="tuner-pitch" title="Reference pitch: change it in Settings" hidden></span>
       <button type="button" id="tunerClose" class="btn icon" aria-label="Close">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -578,7 +552,7 @@
     <div class="picker-body tuner-body">
       <div id="tunerHead" class="tuner-head">
         <span id="tunerTuning" class="inst-label tuner-tuning"></span>
-        <!-- No string to tune to any more (shown with one picked; its room always kept) -->
+        <!-- Hidden with visibility, so its room is kept -->
         <button type="button" id="tunerClear" class="tuner-clear" style="visibility: hidden" title="Stop tuning to this string: tune to any note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Clear</span></button>
         <button type="button" id="tunerFold" class="tuner-fold" aria-expanded="true" aria-controls="tunerStrings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
@@ -604,7 +578,6 @@
     </div>
   </dialog>
 
-  <!-- Metronome: ticks until stopped or closed (sound.js: openMetronome) -->
   <dialog id="metronome" class="picker metronome" aria-labelledby="metroTitle">
     <div class="picker-head">
       <h2 id="metroTitle">Metronome</h2>
@@ -613,8 +586,8 @@
       </button>
     </div>
     <div class="picker-body metro-body">
-      <!-- Each beat of the bar, the first bigger, the one sounding lit (no time signature: one, lit at every beat); tapped, another grouping.
-           On top, over the tempo: in view while it changes, on landscape phones too (their popup scrolls) -->
+      <!-- On top, over the tempo, so it stays in view while the tempo changes
+           (landscape phones scroll this popup) -->
       <button type="button" id="metroBeats" class="metro-beats"></button>
       <div class="metro-head">
         <span id="metroTempoLabel" class="label">Tempo (BPM)</span>
@@ -637,8 +610,7 @@
     </div>
   </dialog>
 
-  <!-- Picker popup for every menu: instrument, tuning, capo, roots, chord and scale types, inversion -->
-  <!-- Left-handed: a setting, in the Settings popup (moved there as it opens) -->
+  <!-- Moved into the Settings popup when it opens -->
   <div id="prefsHold" hidden>
     <button type="button" id="tglLefty" class="pill-toggle" aria-pressed="false" title="Mirror the neck for left-handed players">
       <span class="pill-dot" aria-hidden="true"></span><span class="pill-label">Left-handed</span>
@@ -656,7 +628,7 @@
     <div id="pickerBody" class="picker-body"></div>
   </dialog>
 
-  <!-- The script, in four parts run in this order, as one (see music.js) -->
+  <!-- Run in this order, sharing one scope (see music.js) -->
   <script src="music.js" defer></script>
   <script src="state.js" defer></script>
   <script src="sound.js" defer></script>

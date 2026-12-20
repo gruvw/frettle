@@ -1,17 +1,10 @@
-/* ==========================================================================
-   Frettle: design tokens
-   Everything below is built from these values: one type scale, one spacing
-   scale, three radii and a few control heights.
-
-   Mobile first: the base styles are the phone layout (vertical neck, dock
-   with tabs at the bottom). The "wide" media query at the end turns it into
-   the desktop layout (horizontal neck, panels below it). The same query is
-   used in app.js (WIDE_QUERY), keep them in sync.
-   ========================================================================== */
-/* The accidentals, ♯ ♭ 𝄪 𝄫, drawn for Frettle to sit with the system font
-   (its weights 400 to 800, sized on its capitals), the same on every device:
-   system fonts draw ♯ and ♭ from whatever font has them, and few have 𝄪 or
-   𝄫. Only those four characters come from it (unicode-range). */
+/* Mobile first: the base styles are the phone layout (vertical neck, dock
+   with tabs); the wide media query near the end switches to the desktop
+   layout. */
+/* ♯ ♭ 𝄪 𝄫 drawn to match the system font (weights 400-800, sized on its
+   capitals), the same on every device: system fonts borrow ♯ and ♭ from
+   whatever font has them, and few have 𝄪 or 𝄫. Only those four characters
+   come from it (unicode-range). */
 @font-face {
   font-family: "Frettle Accidentals";
   src: url("accidentals.woff2") format("woff2");
@@ -22,117 +15,101 @@
 :root {
   color-scheme: dark;
 
-  /* Colour: the whole palette, dark (the light one below: the system's,
-     or Settings', see data-theme). Every colour on the site is one of these,
-     used as is: six hues (purple, pink, teal, green, red, amber) and greys,
-     each hue's tints mixed from it and the panel by one rule (see Tints),
-     and no shades worked out anywhere else (a note dimmed beside a scale
-     group aside, see --undim) */
-  /* Greys, from the page to the text (Material Design's) */
-  --bg: #121212;          /* the page */
+  /* The palette (dark; light below). Every colour on the site is one of
+     these: six hues (purple, pink, teal, green, red, amber) and greys, each
+     hue's tints mixed from it and the panel (see Tints). */
+  --bg: #121212;
   --panel: #1c1c1c;       /* panels, popups; the neck's frets */
-  --fret-shade: #070707;  /* the neck's shaded frets (inlays; or every other octave): a step darker than the others, as much as in light */
+  --fret-shade: #070707;  /* shaded frets (inlays, or every other octave) */
   --raised: #2c2c2c;      /* buttons, notes, fields: on a panel */
   --border: #494949;      /* outlines */
-  --divider: #424242;     /* lines between sections, brighter than outlines; fret wires */
-  --line: #757575;        /* strings (in front of the fret wires), stronger outlines, scrollbars (3:1 on a panel) */
-  --muted: #9e9e9e;       /* secondary text */
-  --text-soft: #bdbdbd;   /* switches and menus' labels; the nut */
+  --divider: #424242;     /* lines between sections; fret wires */
+  --line: #757575;        /* strings, stronger outlines, scrollbars (3:1 on a panel) */
+  --muted: #9e9e9e;
+  --text-soft: #bdbdbd;   /* switch and menu labels; the nut */
   --text: #e0e0e0;
   /* Purple: what you act on (selected, focused, primary) */
   --accent: #8c86f7;
   /* Pink: the chord. Teal: the scale */
-  --chord: #dd2d68;       /* (white text on it: 4.5:1) */
+  --chord: #dd2d68;       /* white text on it: 4.5:1 */
   --scale: #22b8a6;
-  /* Messages: done (and in tune), to delete, a warning */
   --ok: #5ccf8d;
   --danger: #f07272;
   --warn: #f0b75a;
-  /* Tints, for both themes: a hue at 50% over the panel for outlines (a
-     purple border on hover, a chord tone not in the shape), at 12% for
-     fills (selected, in tune, to delete): its text still 4.5:1 on them */
+  /* Tints, for both themes: a hue at 50% over the panel for outlines, at 12%
+     for fills, its text still 4.5:1 on them */
   --accent-line: color-mix(in srgb, var(--accent) 50%, var(--panel));
   --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--panel));
   --chord-line: color-mix(in srgb, var(--chord) 50%, var(--panel));
   --chord-soft: color-mix(in srgb, var(--chord) 12%, var(--panel));
   --ok-soft: color-mix(in srgb, var(--ok) 12%, var(--panel));
   --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--panel));
-  /* A slider's or a scroll bar's track: halfway from the raised grey to the outlines */
+  /* a slider's or scrollbar's track: halfway between raised and border */
   --track: color-mix(in srgb, var(--raised) 50%, var(--border));
-  /* Text on a colour: on the purple, the pink, the teal (dark here, white
-     on the light theme's deeper teal), the amber (dark in both) */
   --on-accent: #11101f;
   --on-chord: #ffffff;
   --on-scale: #11101f;
   --on-warn: #11101f;
-  /* A warning's words: amber here; the light theme's amber is too pale to
-     read on white, so its words take the text colour, beside an amber dot */
+  /* a warning's words: the light theme's amber is too pale for text, so it
+     uses the text colour beside an amber dot */
   --warn-text: var(--warn);
-  /* The piano's keys */
   --key-white: #e0e0e0;
   --key-black: #000000;
-  --key-marked: #9e9e9e;   /* (the Uniso's C and F: the same grey in both themes) */
-  /* Hover: a veil over what is under it, lighter on something dark,
-     darker on something light (the neck's frets: as the page, a key: as
-     the key); strong enough to tell from the octaves' shading */
+  --key-marked: #9e9e9e;   /* the Uniso's C and F keys: the same grey in both themes */
+  /* Hover: a veil, lighter on something dark, darker on something light;
+     strong enough to tell apart from the octave shading */
   --hover-on-dark: rgb(255 255 255 / 0.16);
   --hover-on-light: rgb(0 0 0 / 0.16);
   --hover: var(--hover-on-dark);
-  /* Shadows; a darker shade of what is under it (both themes); behind a popup */
   --shadow: rgb(0 0 0 / 0.5);
   --shade: rgb(0 0 0 / 0.35);
-  --backdrop-a: 0.62;   /* (the backdrop's strength: its shade over the page, see html:has(dialog[open])) */
+  --backdrop-a: 0.62;
   --backdrop: rgb(0 0 0 / var(--backdrop-a));
 
-  /* Type scale */
   --font: "Frettle Accidentals", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Frettle Accidentals", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --fs-tag: 0.625rem;    /* octave tags on the neck */
-  --fs-xs: 0.75rem;      /* uppercase labels, ruler numbers, note pills and badges */
-  --fs-sm: 0.86rem;      /* secondary text, chips, small buttons */
-  --fs-md: 0.92rem;      /* body, buttons */
-  --fs-lg: 1rem;         /* section titles, emphasised values */
+  --fs-tag: 0.625rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.86rem;
+  --fs-md: 0.92rem;
+  --fs-lg: 1rem;
   --fs-input: var(--fs-lg);   /* menus: 16px on phones so iOS does not zoom in */
-  --fs-xl: 1.35rem;      /* app title */
-  --fs-display: 1.6rem;  /* chord symbol */
+  --fs-xl: 1.35rem;
+  --fs-display: 1.6rem;
 
-  /* Spacing */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-5: 24px;
-  --gutter: 10px;        /* page side margin */
+  --gutter: 10px;
 
-  /* Shape */
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 12px;
   --r-xl: 18px;
   --r-pill: 999px;
-  --r-root: 4px;         /* a root's note: a rounded square, every other note a round pill */
-  --control-h: 42px;     /* touch-sized on phones */
-  --root-w: 84px;        /* the Root menus */
+  --r-root: 4px;         /* a root's note is a rounded square, other notes round pills */
+  --control-h: 42px;
+  --root-w: 84px;
   --chip-h: 32px;
   --pill-h: 22px;
-  --tab-h: 54px;         /* dock tabs (phones): a fixed height, see --dock-h */
-  --recent-h: 30px;      /* the dock's row of chords, the list and the recent ones (phones): slim, a fixed height */
+  --tab-h: 54px;         /* dock tabs (phones): fixed, see --dock-h */
+  --recent-h: 30px;      /* the dock's chord row (phones): fixed, see --dock-h */
 
-  /* Neck geometry (vertical on phones) */
-  --label-w: 28px;       /* fret numbers column */
+  --label-w: 28px;
   --row-h: 42px;         /* one fret: room for a root's ring inside a group outline */
-  --ruler-row: 24px;     /* string numbers row */
-  --cell-w: 51px;        /* a fret's least width, horizontal neck only (see fitScroll) */
+  --ruler-row: 24px;
+  --cell-w: 51px;        /* a fret's least width, horizontal neck only (fitScroll) */
   --open-w: 54px;
-  --scroll-gap: 10px;    /* space between scrolling content and its scrollbar */
+  --scroll-gap: 10px;
 }
-/* The light palette: the same colours, for a light page (the tints follow,
-   see Tints): as the system asks (prefers-color-scheme), or as chosen in
-   Settings (data-theme, set before the page shows: see index.html) */
+/* Light palette (tints follow): applied via data-theme, set before the
+   page shows (index.html) */
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f0f0f0;
-  --panel: #fafafa;   /* (not pure white: softer, Material's grey 50) */
+  --panel: #fafafa;
   --fret-shade: #e7e7e7;
   --raised: #e9e9e9;
   --border: #bdbdbd;
@@ -142,8 +119,8 @@
   --text-soft: #424242;
   --text: #212121;
   --accent: #634fd6;
-  --chord: #d92865;   /* (its text 4.5:1 on the panel) */
-  --scale: #068376;   /* (the most vivid teal dark enough for white text: 4.65:1; its text on the panel, 4.46:1, as on white before) */
+  --chord: #d92865;   /* its text 4.5:1 on the panel */
+  --scale: #068376;   /* the most vivid teal dark enough for white text (4.65:1) */
   --ok: #007a44;
   --danger: #c62828;
   --warn: #f5a524;
@@ -158,75 +135,62 @@
   --backdrop-a: 0.36;
 }
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
+/* --- Base --- */
 * {
   box-sizing: border-box;
-  /* Every scrollbar on the site: thin, a soft grey thumb, no track */
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
 
-html { -webkit-text-size-adjust: 100%; background-color: var(--bg); scrollbar-gutter: stable; }   /* (its own: the page's, under a popup's, see html:has(dialog[open]); a desktop scrollbar's room kept even with nothing to scroll: the page never moves as one comes or goes, a popup's taking it away included) */
-/* Phones (not the wide layout, see WIDE_QUERY): no page scrollbar, which
-   would run down over the dock too. The page still scrolls as a whole, so
-   the browser's bars can shrink away. */
+html { -webkit-text-size-adjust: 100%; background-color: var(--bg); scrollbar-gutter: stable; }   /* the background shows under a popup (html:has(dialog[open])); the gutter keeps the scrollbar's room even when nothing scrolls, so the page never shifts */
+/* Phones (not WIDE_QUERY): no page scrollbar, which would run over the
+   dock; the page still scrolls as a whole so browser bars can retract. */
 @media (max-width: 899.98px) and (orientation: portrait), (max-width: 639.98px) {
   html { scrollbar-width: none; }
   html::-webkit-scrollbar { display: none; }
 }
 
-/* Loading: the page under the header hidden until the script has laid it
-   out (the neck drawn, the settings in their place: see init, in app.js),
-   so nothing moves as it loads (all of it: the parts shown on their own,
-   the panels on wide screens, too); shown anyway after 3s, should it never
-   run (see index.html) */
+/* Loading: the page under the header stays hidden until the script has laid
+   it out (init in app.js), so nothing moves as it loads; index.html removes
+   the class after 3s should the script never run. */
 html.booting main, html.booting main * { visibility: hidden !important; }
 body {
-  /* Height of the phone dock, worked out from its fixed rows rather than
-     measured (measuring lagged behind and left a gap on some phones): top
-     border and padding, the recent chords and the shape bar (each only when
-     shown), the tabs, the bottom padding, and the phone's safe area, which
-     the browser keeps up to date by itself. It holds as long as these rows
-     are sized with the same variables: a new row or a fixed size in the dock
-     must be added here. */
+  /* The phone dock's height, computed from its fixed rows rather than
+     measured (measuring lagged and left gaps on some phones): border and
+     padding, the chord row and shape bar (when shown), the tabs, and the
+     safe area. A new row or fixed size in the dock must be added here. */
   --dock-shape-h: calc(var(--control-h) + var(--sp-1));
   --dock-recent-h: calc(var(--recent-h) + var(--sp-2));
   --dock-h: calc(1px + var(--sp-2) + var(--dock-recent-h) + var(--dock-shape-h) + var(--sp-1) + var(--tab-h) + var(--sp-2)
     + env(safe-area-inset-bottom, 0px));
   margin: 0;
-  padding-bottom: calc(var(--dock-h) + var(--sp-3));   /* room for the dock */
+  padding-bottom: calc(var(--dock-h) + var(--sp-3));
   background: var(--bg);
   color: var(--text);
   font: var(--fs-md)/1.5 var(--font);
   -webkit-tap-highlight-color: transparent;
-  /* An app, not a page of text: quick taps and long presses select nothing
-     (buttons, switches, chips, labels, titles). Only the text meant for
-     reading can be selected: the chord's and the scale's descriptions and
-     the About text. */
+  /* An app, not a page of text: taps and long presses select nothing.
+     Only text meant for reading is selectable (panel heads, About, Name a
+     chord's result), opted in where it is defined. */
   -webkit-user-select: none;
   user-select: none;
 }
-/* (popups and buttons are named too: browsers give them their own setting,
-   which would win over the page's) */
+/* named too: browsers give popups and buttons their own setting */
 dialog, button { -webkit-user-select: none; user-select: none; }
-#chordStrum, #dockStrum, #namerPlay { -webkit-touch-callout: none; }   /* (held: the chord arpeggiated, no phone's menu for it) */
-.hold-step { -webkit-touch-callout: none; }   /* (− and + held, faster and faster: no menu; a swipe from one still scrolls, see holdStep) */
+#chordStrum, #dockStrum, #namerPlay { -webkit-touch-callout: none; }   /* held: arpeggiates, so no long-press menu */
+.hold-step { -webkit-touch-callout: none; }   /* held: repeats, so no long-press menu (a swipe from one still scrolls) */
 .np-head, .about-body { -webkit-user-select: text; user-select: text; }
-/* Name a chord: what it found too (to copy) */
 .namer-name, .namer-caption { -webkit-user-select: text; user-select: text; }
-/* A name card (the chord's, the scale's, Name a chord's): selected whole,
-   at a long press or a click (not "B♯m" out of "B♯m(maj7)") */
+/* name cards select whole on a click or long press (not "B♯m" of "B♯m(maj7)") */
 #chordSymbol, #scaleSymbol, #namerSymbol { -webkit-user-select: all; user-select: all; }
-input { -webkit-user-select: text; user-select: text; }   /* (a field you could not type in, on iPhones, otherwise) */
+input { -webkit-user-select: text; user-select: text; }   /* otherwise fields cannot be typed in on iPhones */
 
-body:has(#dockShapeBar[hidden]) { --dock-shape-h: 0px; }   /* no chord, nor scale groups: no shape bar */
-body:has(#dockRecent[hidden]) { --dock-recent-h: 0px; }   /* no chord in the list or the recent ones: no row */
-/* Name a chord: its rows in their place, at their heights (see .namer) */
+body:has(#dockShapeBar[hidden]) { --dock-shape-h: 0px; }
+body:has(#dockRecent[hidden]) { --dock-recent-h: 0px; }
+/* Name a chord: its rows take those places and heights (.namer) */
 body.naming:has(#namer) { --dock-recent-h: calc(var(--recent-h) + var(--sp-2)); --dock-shape-h: calc(var(--control-h) + var(--sp-1)); }
 
-/* While a sheet is open, leave enough room to scroll the end of the neck above it */
+/* while a sheet is open, room to scroll the end of the neck above it */
 body.sheet-open { padding-bottom: calc(var(--dock-h) + 60vh); }
 
 button, a { touch-action: manipulation; }   /* no double-tap zoom delay */
@@ -239,7 +203,6 @@ h2 { font-size: var(--fs-lg); }
 .mono { font-family: var(--mono); }
 .wide-only { display: none !important; }
 
-/* The one label style: field labels and row labels */
 .label,
 .field > span {
   font-size: var(--fs-xs);
@@ -262,11 +225,9 @@ kbd {
   white-space: nowrap;
 }
 
-/* ==========================================================================
-   Header: title + About button
-   ========================================================================== */
+/* --- Header --- */
 .top {
-  padding: var(--sp-4) var(--sp-4) var(--sp-2);   /* a little further in than the neck panel below */
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   grid-template-areas: "title share settings about" "inst inst inst inst";
@@ -274,38 +235,34 @@ kbd {
   align-items: center;
 }
 .top h1 { grid-area: title; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h1-sub { display: none; margin-left: var(--sp-2); font-size: var(--fs-md); font-weight: 500; color: var(--muted); letter-spacing: 0; }   /* shown on wide screens */
+.h1-sub { display: none; margin-left: var(--sp-2); font-size: var(--fs-md); font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .about-btn { grid-area: about; justify-self: end; }
 .share-btn { grid-area: share; }
 .settings-btn { grid-area: settings; }
-.share-btn.done { color: var(--ok); border-color: var(--ok); }   /* link copied, for a moment */
-/* Read out by screen readers only */
+.share-btn.done { color: var(--ok); border-color: var(--ok); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.inst-slot { grid-area: inst; position: relative; display: flex; justify-content: center; min-width: 0; min-height: var(--control-h); }   /* keeps the menu's room before app.js places it: the neck does not jump */
-/* Reset: phones, on the left of the row, the instrument menu staying centred
-   (with room for it: the menu stops short of it); wide screens, after the
-   menu, in the neck's title */
+.inst-slot { grid-area: inst; position: relative; display: flex; justify-content: center; min-width: 0; min-height: var(--control-h); }   /* keeps the menu's room before app.js places it, so the neck does not jump */
+/* Reset: on phones at the row's left with the instrument menu centred; on
+   wide screens after the menu, in the neck's title */
 .inst-slot .reset-btn { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
-/* (phones: a long name wraps, the tuning on the next line, rather than be cut short) */
+/* phones: a long name wraps, the tuning on the next line, rather than be cut */
 .inst-slot .inst-btn { max-width: calc(100% - 2 * (var(--control-h) + var(--sp-2))); height: auto; min-height: var(--control-h); padding-block: 6px; white-space: normal; }
-.inst-slot .inst-label { flex-wrap: wrap; justify-content: center; row-gap: 10px; text-align: center; line-height: 1.25; }   /* (as the tuner's: its gap, wrapped under it if need be) */
+.inst-slot .inst-label { flex-wrap: wrap; justify-content: center; row-gap: 10px; text-align: center; line-height: 1.25; }
 .inst-slot .inst-name { overflow: visible; }
-.inst-slot .inst-tuning { display: inline-block; overflow: visible; }   /* (whole, on the next line if need be) */
-.inst-slot .inst-label.stacked { display: grid; justify-items: center; row-gap: 10px; }   /* (under the name: see stackInstLabel) */
-.inst-slot .inst-label.stacked .inst-tuning.split { display: contents; }   /* (the tuning, then the pitch: lines of the stack, see stackInstLabel) */
+.inst-slot .inst-tuning { display: inline-block; overflow: visible; }
+.inst-slot .inst-label.stacked { display: grid; justify-items: center; row-gap: 10px; }
+.inst-slot .inst-label.stacked .inst-tuning.split { display: contents; }
 .inst-tuning.split .inst-pitch::before { content: none; }
-.inst-slot .inst-btn:has(.inst-label.stacked) { padding-block: 14px; }   /* (as much room above and below its text as on one line: the stacked lines are trimmed to their letters) */
+.inst-slot .inst-btn:has(.inst-label.stacked) { padding-block: 14px; }   /* same room around the text as on one line: stacked lines are trimmed to their letters */
 .neck-title .reset-btn { flex: none; background: var(--raised); }
-/* Reset's popup: what goes, a line each ("CHORD Dm") */
-body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
-.reset-what { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3) var(--sp-4); }   /* (a label in the middle of its name's line) */
-.reset-what > * { text-box: trim-both cap alphabetic; }   /* (centred by their capitals, not their line boxes) */
+body.naming .reset-btn { display: none; }
+.reset-what { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3) var(--sp-4); }
+.reset-what > * { text-box: trim-both cap alphabetic; }   /* centred by their capitals, not their line boxes */
 
-/* About popup: the picker's look, sized to its one line */
 .picker-body.about-body { gap: var(--sp-4); }
 .about-body p { margin: 0; color: var(--text-soft); }
-/* The links stay in view under the text (which scrolls on short screens):
-   side by side, one under the other only if they do not fit (a narrow phone) */
+/* The links stay in view under the text (which scrolls on short screens),
+   side by side unless they do not fit */
 .about-links {
   flex: none;
   display: flex;
@@ -315,21 +272,17 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   padding: var(--sp-3) var(--sp-4);
   border-top: 1px solid var(--divider);
 }
-#about .about-links { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 6px; }   /* (6: side by side on a 390px phone too) */
+#about .about-links { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 6px; }   /* 6px: side by side on a 390px phone too */
 .about-link { text-decoration: none; display: inline-flex; align-items: center; gap: var(--sp-2); }
-.about-link.support { border-color: var(--chord); }   /* Support Frettle: a pink outline and heart */
+.about-link.support { border-color: var(--chord); }
 .about-link .heart { color: var(--chord); }
 
-/* Custom tuning popup: the tuning's name (a preset's when it lands on
-   one) and Reset, then the strings laid out as on the neck, by the screen's
-   width like the neck itself. Phones: one column per string, the lowest on
-   the left (mirrored left-handed), + above the note and − below it. Wide
-   screens: one row per string, the highest on top, − note +. A note away
-   from standard is in the accent colour, and its number becomes a small
-   button that puts the string back. Tapping a note plays it. */
-.tune-body { gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }   /* a long name is cut short, it does not widen the popup */
+/* Custom tuning popup: strings laid out like the neck. Phones: a column per
+   string, lowest on the left (mirrored left-handed), + above the note and −
+   below. Wide screens: a row per string, highest on top, − note +. */
+.tune-body { gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }
 .tune-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-.tune-name { min-width: 0; padding: 2px 0; margin: -2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--fs-lg)/1.2 var(--font); color: var(--text); }   /* a long saved name: cut short */
+.tune-name { min-width: 0; padding: 2px 0; margin: -2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--fs-lg)/1.2 var(--font); color: var(--text); }
 .tune-name.custom { color: var(--accent); }
 .tune-reset { flex: none; }
 .tune-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
@@ -337,7 +290,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .tune-string {
   display: grid;
   grid-template-areas: "num" "up" "note" "down";
-  grid-template-columns: minmax(0, 1fr);   /* never wider than its column */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 28px 40px 48px 40px;
   justify-items: stretch;
   align-items: center;
@@ -366,9 +319,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 }
 .tune-step.up { grid-area: up; }
 .tune-step.down { grid-area: down; }
-.tune-step[aria-disabled="true"] { opacity: 0.3; cursor: default; }   /* the end of the string's range */
-/* The note: just its name, large (the octave small beside it), in the
-   accent colour when tuned away from standard */
+.tune-step[aria-disabled="true"] { opacity: 0.3; cursor: default; }
 .tune-note {
   grid-area: note;
   position: relative;
@@ -378,7 +329,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   background: transparent;
   color: var(--text);
   font: 700 var(--fs-xl)/1 var(--font);
-  font-size: min(var(--fs-xl), calc((100vw - 80px) / var(--n) / 2.5));   /* 7 strings on a phone: a little smaller */
+  font-size: min(var(--fs-xl), calc((100vw - 80px) / var(--n) / 2.5));
   white-space: nowrap;
   cursor: pointer;
   direction: ltr;
@@ -386,10 +337,10 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .tune-note.changed { color: var(--accent); }
 .tune-oct { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); margin-left: 1px; }
 @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
-  .tune-list, .tune-list.lefty { grid-template-columns: none; display: flex; flex-direction: column-reverse; direction: ltr; }   /* the highest string on top */
+  .tune-list, .tune-list.lefty { grid-template-columns: none; display: flex; flex-direction: column-reverse; direction: ltr; }
   .tune-note { font-size: var(--fs-xl); }
-  .tune-num { justify-self: end; }   /* the numbers in a column; a reset pops out to their left */
-  .tune-num:not(.reset) { padding-right: 10px; }   /* lined up with the numbers in reset pills */
+  .tune-num { justify-self: end; }
+  .tune-num:not(.reset) { padding-right: 10px; }   /* lined up with the numbers inside reset pills */
   .tune-string { grid-template-areas: "num down note up"; grid-template-columns: 64px 44px 88px 44px; grid-template-rows: 44px; justify-content: center; column-gap: var(--sp-2); }
   .tune-step { height: 44px; }
 }
@@ -398,18 +349,13 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   .tune-note:hover { background: var(--raised); }
 }
 
-/* Share and Load link popups: a little wider than the menus, their
-   buttons side by side (in Share, Copy text before Copy link: a
-   .side-action, as the tuning popup's Save; closed by ×, Escape, outside) */
 .picker.share { width: min(440px, calc(100vw - 24px)); }
 .about-links.share-actions { flex-direction: row; justify-content: center; gap: var(--sp-3); }
-.share-actions .btn:not(.icon) { flex: 0 1 120px; }   /* 120px wide, narrower if there is no room (never than its words) */
+.share-actions .btn:not(.icon) { flex: 0 1 120px; }
 #shareText.failed { color: var(--warn-text); }
-/* Its side action (Copy text, Save) with its word too, phones included,
-   whenever the row has room for it beside the main button at its widest
-   (in ems: a larger text needing more). Share: "Share link" and its icon,
-   on phones with a share sheet, 221px (from 320px phones); the tuning
-   popup: Select, 179px (all). A link not copied: its words the whole row */
+/* A side action (Copy text, Save) shows its word too whenever the row has
+   room beside the main button at its widest (in ems, so larger text needs
+   more). A failed copy's message takes the whole row. */
 .about-links.share-actions:has(> .side-action) { container: actions / inline-size; }
 @container actions (min-width: 12.6em) {
   #tuneActions > .btn.side-action { width: auto; padding: 0 14px; }
@@ -422,11 +368,9 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .share-actions.failing > .side-action { display: none; }
 .about-links[hidden] { display: none; }
 
-/* Tuning popup: Save (a .side-action: a bookmark on phones, with its word
-   on wide screens), and the field for its name that takes the buttons' place */
-.about-links.tune-naming { flex-direction: column; align-items: stretch; gap: var(--sp-3); }   /* the field on its own line, the buttons under it (all screens) */
+.about-links.tune-naming { flex-direction: column; align-items: stretch; gap: var(--sp-3); }
 .tune-naming .share-actions { display: flex; justify-content: center; gap: var(--sp-3); }
-@media (max-width: 359px) {   /* the narrowest phones: action rows a little tighter */
+@media (max-width: 359px) {
   .about-links.share-actions, .tune-naming .share-actions { column-gap: var(--sp-2); }
   .share-actions .btn:not(.icon) { padding-inline: 10px; }
 }
@@ -443,26 +387,19 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .text-input::placeholder { color: var(--muted); opacity: 1; }
 .text-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
 
-/* Delete a saved tuning: its name and notes, Delete in red */
 .delete-what { display: grid; gap: var(--sp-1); margin: 0; }
 .delete-name { font: 700 var(--fs-lg)/1.3 var(--font); overflow-wrap: anywhere; }
 .delete-notes { font-size: var(--fs-sm); color: var(--muted); }
 .delete-notes[hidden] { display: none; }
-.delete-chips { font-size: var(--fs-sm); margin: 2px 0; }   /* chord chips, as in the share popup (.lk-val) */
+.delete-chips { font-size: var(--fs-sm); margin: 2px 0; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .delete-chips[hidden], .delete-name[hidden] { display: none; }
-.delete-chips + .delete-name { margin-top: var(--sp-2); }   /* Clear chords: the recent ones, after the saved ones */
-/* ... quieter than the saved ones: a small grey line, dashed chips (as in
-   the chord list) */
+.delete-chips + .delete-name { margin-top: var(--sp-2); }
 #listClearRecentCount { font: 500 var(--fs-sm)/1.3 var(--font); color: var(--muted); }
 .lk-val.recent .lk-chip { position: relative; background: transparent; color: var(--muted); font-weight: 500; }
-/* Clear chords with its three buttons (Clear recent shown): sharing the row */
 #listClear .share-actions .btn[hidden] { display: none; }
-#listClear { container: clear-chords / inline-size; }   /* (its width set: min(440px, the screen's less 24px)) */
+#listClear { container: clear-chords / inline-size; }
 #listClear .share-actions:has(#listClearRecentGo:not([hidden])) .btn { flex: 1 1 0; min-width: 0; }
-/* too narrow for three in a row with a button's own padding (Clear recent
-   the widest): Clear recent on a line of its own, Cancel and Clear all
-   under it */
 @container clear-chords (max-width: 409.98px) {
   #listClear .share-actions:has(#listClearRecentGo:not([hidden])) {
     display: grid;
@@ -474,12 +411,10 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   #listClearGo { grid-area: all; }
 }
 
-/* Share and Load link popups: one row per part of the neck (the neck
-   itself, the chord, the chord list, the scale): a switch, the name, a tag
-   (Share: Included or not; Load: what Load does), then the value (Load:
-   now → the link's (the one you end up with bright, the
-   other struck through; the link's goes under when both do not fit).
-   Chords are small chips, so a long list wraps chip by chip. */
+/* Share and Load link popups: one row per part (neck, chord, list, scale):
+   a switch, the name, a tag (Share: included or not; Load: what it does),
+   then the value (Load: now → the link's, the outcome bright and the other
+   struck through). Chords are small chips, so long lists wrap chip by chip. */
 .lk-body { gap: var(--sp-2); }
 .lk-row {
   --tone: var(--accent);
@@ -506,7 +441,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .lk-row[aria-pressed="true"] .pill-dot::after { transform: translateX(12px); }
 .lk-row .pill-dot, .lk-row .lk-icon { grid-row: 1; grid-column: 1; }
 .lk-row.same { cursor: default; }
-.lk-row.same .pill-dot { display: none; }   /* nothing to switch: no switch */
+.lk-row.same .pill-dot { display: none; }
 .lk-icon { display: none; justify-self: center; color: var(--muted); }
 .lk-icon .ico { width: 16px; height: 16px; }
 .lk-row.same .lk-icon { display: block; }
@@ -516,34 +451,32 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .lk-tag.gain { color: var(--tone); }
 .lk-change { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; font-size: var(--fs-sm); }
 .lk-to { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-.lk-arrow { flex: none; line-height: 22px; color: var(--muted); }   /* by the first line of chips */
+.lk-arrow { flex: none; line-height: 22px; color: var(--muted); }
 .lk-val:not(.chips) { line-height: 22px; }
 .lk-val { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .lk-val.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-/* (a long name wraps inside its chip rather than run out of the popup,
-   at its break points, see chipText: its corners as a one-line chip's) */
+/* a long name wraps inside its chip (at chipText's break points) rather than overflow */
 .lk-chip { max-width: 100%; padding: 0 8px; line-height: 22px; border-radius: 11px; background: var(--raised); overflow-wrap: anywhere; }
 .lk-val.win { color: var(--text); }
 .lk-val.lose { color: var(--muted); font-weight: 500; }
 .lk-val.lose:not(.chips), .lk-val.lose .lk-chip { text-decoration: line-through; text-decoration-color: var(--line); }
 .lk-val.lose .lk-chip { background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
 .lk-val.none { font-style: italic; font-weight: 500; }
-.lk-val.off { color: var(--muted); font-weight: 500; }   /* Share: left out of the link */
+.lk-val.off { color: var(--muted); font-weight: 500; }
 .lk-val.off .lk-chip { color: var(--muted); }
-/* A custom tuning the link replaces, off the neck: a second line */
+/* a custom tuning the link replaces while off the neck: a second line */
 .lk-extra { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-/* Changes shown in place: the neck's tuning or capo, a list's chords */
 .lk-val.diff { color: var(--text-soft); font-weight: 500; }
 .lk-val.diff .lk-new { color: var(--text); font-weight: 700; }
 .lk-val.diff .lk-old { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
 .lk-chip.added { color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--tone); }
 .lk-chip.gone { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); font-weight: 500; text-decoration: line-through; text-decoration-color: var(--line); }
-.lk-row.same .lk-val.win { color: var(--text-soft); font-weight: 500; }   /* nothing changes: quieter */
+.lk-row.same .lk-val.win { color: var(--text-soft); font-weight: 500; }
 
-/* Instrument: a button that opens the picker popup (the neck's title on wide
-   screens). The tuning (when not the standard one) follows in grey, then a
-   small purple arrow that says "this opens a menu". */
-.neck-title { display: flex; align-items: center; gap: var(--sp-2); margin: 0; min-width: 0; font-size: inherit; }   /* (the instrument menu, then Reset) */
+/* Instrument: a button opening the picker (the neck's title on wide
+   screens); a non-standard tuning follows in grey, then a small purple arrow
+   meaning "opens a menu". */
+.neck-title { display: flex; align-items: center; gap: var(--sp-2); margin: 0; min-width: 0; font-size: inherit; }
 .inst-btn {
   display: inline-flex;
   align-items: center;
@@ -551,7 +484,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   max-width: 100%;
   height: var(--control-h);
   padding: 0 18px 0 20px;
-  border: 1px solid var(--border);   /* the same quiet edge as the other buttons */
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--panel);
   color: var(--text);
@@ -559,7 +492,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   white-space: nowrap;
   cursor: pointer;
 }
-.inst-btn::after {   /* the arrow */
+.inst-btn::after {
   content: "";
   flex: none;
   margin-left: 2px;
@@ -567,26 +500,23 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   border-bottom: 0;
   border-top-color: var(--accent);
 }
-.inst-label { display: flex; align-items: center; column-gap: var(--sp-2); min-width: 0; }   /* the name, then any tuning */
+.inst-label { display: flex; align-items: center; column-gap: var(--sp-2); min-width: 0; }
 .inst-name, .inst-tuning { overflow: hidden; text-overflow: ellipsis; }
-.inst-name { flex: none; }   /* a long tuning name (a saved one) gives way, not the instrument's */
+.inst-name { flex: none; }   /* a long tuning name gives way, not the instrument's */
 .inst-tuning { min-width: 0; }
-/* Wide screens: it sits on the neck panel, which shares its colour, so its
-   fill is a touch lighter */
+/* wide screens: on the neck panel (same colour), so a touch lighter */
 .neck-title .inst-btn { background: var(--raised); }
 .inst-tuning { font-weight: 500; color: var(--muted); }
-/* The reference pitch, when not 440, after the tuning: "Drop D · A = 432";
-   whole, on the next line if need be; a long tuning name cut short first */
+/* a non-440 reference pitch after the tuning ("Drop D · A = 432"), whole,
+   on the next line if need be; a long tuning name is cut first */
 .inst-tuning:has(.inst-pitch) { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: var(--sp-1); }
 .inst-tname { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .inst-pitch { flex: none; white-space: nowrap; }
-.inst-tname + .inst-pitch::before { content: "·"; margin-right: var(--sp-1); font-weight: 800; }   /* (bold: plainer, between two muted names) */
+.inst-tname + .inst-pitch::before { content: "·"; margin-right: var(--sp-1); font-weight: 800; }
 .inst-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .inst-btn:hover { border-color: var(--accent-line); } }
 
-/* ==========================================================================
-   Panels
-   ========================================================================== */
+/* --- Panels --- */
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -610,37 +540,32 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 
 .push-right { margin-left: auto; }
 
-/* ==========================================================================
-   Controls
-   ========================================================================== */
+/* --- Controls --- */
 .bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
 .field { display: grid; gap: 7px; min-width: 0; }
 .field > span { margin-left: -2px; } /* optical alignment with the rounded box */
 .field.root { flex: none; }
-.field.root .select-btn { width: auto; min-width: var(--root-w); white-space: nowrap; }   /* grows for C♯ (D♭) */
+.field.root .select-btn { width: auto; min-width: var(--root-w); white-space: nowrap; }
 .field.grow { flex: 1 1 150px; }
 .field.grow .select-btn, .field.scale-type .select-btn { width: 100%; min-width: 0; }
 .field.scale-type { flex: 1 1 120px; }
-/* Phones: Root, Chord and ✕ on the first row (like the scale's; Chord
-   gives way), Inversion on a row of its own */
+/* phones: Root, Chord and ✕ on the first row (Chord gives way), Inversion on its own row */
 .chord-bar .field.grow { flex-basis: 0; }
 .chord-bar .field.grow.inversion { order: 2; flex-basis: 100%; }
 .bar .push-right { margin-left: 0; }
-/* Scale bar. Phones: Root, Type and ✕ on the first row, the two
-   switches as equal buttons on a row of their own. Wide screens: Root,
-   Type, Play and Deselect on one row, the switches on the panel's title
-   row (see there). */
+/* Scale bar. Phones: Root, Type and ✕, then the two switches as equal
+   buttons on their own row. Wide: Root, Type, Play and Deselect on one row,
+   the switches on the panel's title row. */
 .scale-bar .field.root { order: 1; }
 .scale-bar .field.scale-type { order: 2; }
 .scale-bar .deselect { order: 3; }
 .switch-row { order: 4; flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
-.chord-bar .switch-row, .scale-bar .switch-row { grid-template-columns: 1fr 1fr; }   /* phones: Alternative root and All chord tones (Only scale notes), side by side (Name a chord, Groups: on the title row) */
+.chord-bar .switch-row, .scale-bar .switch-row { grid-template-columns: 1fr 1fr; }
 @media (max-width: 359px) { .chord-bar .switch-row, .scale-bar .switch-row { grid-template-columns: 1fr; } }
-.pill-toggle.namer-open { color: var(--text); }   /* (a button, not a switch: never dimmed like one that is off) */
+.pill-toggle.namer-open { color: var(--text); }   /* a button, not a switch: never dimmed like one that is off */
 .namer-open .ico { flex: none; width: 16px; height: 16px; color: var(--accent); }
 .switch-row .pill-toggle, .panel-head > .pill-toggle, .picker-tools > .pill-toggle, .pref-slot > .pill-toggle { justify-content: flex-start; gap: 10px; padding: 0 12px; font-size: var(--fs-sm); white-space: nowrap; }
 
-/* Buttons that open a picker popup, styled as menus */
 .select-btn {
   height: var(--control-h);
   min-width: 0;
@@ -665,16 +590,15 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.select-btn:disabled { opacity: 0.45; cursor: default; }   /* switched off, like the buttons and switches */
+.select-btn:disabled { opacity: 0.45; cursor: default; }
 
-/* The suggestion to install the app: a small card at the top of the
-   screen, until it is answered (app.js: setupInstallTip). Icon, text,
-   buttons in a row; on narrow phones the buttons under the text. */
+/* The install suggestion: a small card at the top until answered
+   (setupInstallTip); its buttons go under the text on narrow phones. */
 .install-tip {
   position: fixed;
   top: calc(env(safe-area-inset-top) + var(--sp-2));
   left: 50%;
-  z-index: 40;   /* (over the page and the dock; under the menus' popups) */
+  z-index: 40;
   width: min(560px, calc(100vw - 2 * var(--gutter)));
   transform: translateX(-50%);
   display: grid;
@@ -691,7 +615,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 }
 .install-tip[hidden] { display: none; }
 @keyframes tip-in { from { opacity: 0; transform: translate(-50%, -8px); } }
-.install-icon {   /* the app's icon, as on a home screen: a rounded square, outlined */
+.install-icon {
   grid-area: icon;
   width: 44px;
   height: 44px;
@@ -704,13 +628,12 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .install-text strong { color: var(--text); font-size: var(--fs-md); font-weight: 600; }
 .install-text .ico { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; color: var(--text); }
 .install-actions { grid-area: actions; display: flex; gap: var(--sp-2); }
-.install-actions [hidden] { display: none; }   /* ("Not now" once the steps show: "Done" answers) */
+.install-actions [hidden] { display: none; }   /* "Not now" is hidden once the steps show: "Done" answers */
 @media (max-width: 479.98px) {
   .install-tip { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon text" "actions actions"; }
   .install-actions { justify-content: flex-end; }
 }
 
-/* Buttons: outlined by default, .primary filled, .small compact, .icon square */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -727,8 +650,7 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   transition: border-color 100ms, background-color 100ms;
 }
 .btn:disabled { opacity: 0.45; cursor: default; }
-/* Icons are drawn as SVG (not text characters such as ▶ or ←), so they look
-   the same in every browser: some phones show ▶ as a coloured emoji */
+/* icons are SVG, not characters like ▶ (some phones draw those as emoji) */
 .btn { gap: 6px; }
 .ico { flex: none; width: 18px; height: 18px; }
 .btn.small .ico { width: 16px; height: 16px; }
@@ -736,13 +658,13 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.small { height: var(--chip-h); padding: 0 12px; font-size: var(--fs-sm); border-radius: var(--r-sm); }
 .btn.icon { width: var(--control-h); padding: 0; flex: none; font-size: var(--fs-lg); }
-.btn.deselect { width: var(--control-h); padding: 0; flex: none; }   /* phones: just ✕ */
+.btn.deselect { width: var(--control-h); padding: 0; flex: none; }
 .btn-label { display: none; }
 .btn:not(:disabled):active { filter: brightness(1.15); }
 
-/* The keyboard focus: one ring for every control, 2px wide and 2px away, so
-   4px outside the control. A row that scrolls clips what sticks out of it:
-   those rows keep at least that much room around their controls. */
+/* The keyboard focus: one ring for every control, 2px wide and 2px away.
+   Scrolling rows clip what sticks out, so they keep that much room around
+   their controls. */
 .select-btn:focus-visible, .pick:focus-visible, .btn:focus-visible, .pill-toggle:focus-visible, .chip:focus-visible,
 .tab:focus-visible, .dock-shape-info:focus-visible, .np-note:focus-visible, .scale-note:focus-visible, a:focus-visible,
 .lk-row:focus-visible, .tune-step:focus-visible, .tune-note:focus-visible, .tune-num.reset:focus-visible, .recent-clear:focus-visible,
@@ -750,38 +672,32 @@ body.naming .reset-btn { display: none; }   /* (not while naming a chord) */
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-/* No ring unless the keyboard is moving the focus (html.keyboard, see
-   app.js: Tab, the arrows): not after a click, a tap or a shortcut key
-   (Space, Escape: the focus put back on a button would show one). A text
-   field keeps its own (.text-input: where the typing goes) */
+/* No ring unless the keyboard is moving focus (html.keyboard, see app.js),
+   not after a click, tap or shortcut key. Text fields keep theirs. */
 html:not(.keyboard) :focus-visible:not(.text-input) { outline: none; }
 html:not(.keyboard) .sheet-close:focus-visible span { outline: none; }
 html:not(.keyboard) .scale-note.root:focus-visible::before { content: none; }
-/* A control that takes the keyboard focus is scrolled into view with its
-   ring (app.js), this far from the edge of the row, popup or page */
+/* keyboard-focused controls are scrolled into view this far from the edge (app.js) */
 button, a { scroll-margin: 6px; }
-.scale-note { scroll-margin: 10px; }   /* the root's two rings */
+.scale-note { scroll-margin: 10px; }
 
-/* Switch-style toggles and the capo button (the neck settings) */
-.settings { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }   /* phones: two switches a row */
-.settings .select-btn { grid-column: 1 / -1; }   /* menus full width */
-/* The tuning menu, and on wide screens the tools before it (the metronome,
-   the tuner), pills as tall as the others (see there); on phones the tools
-   are two tiles side by side under the capo, as the switches are
-   (placeSettings), the metronome after Flats on a keyboard */
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.settings .select-btn { grid-column: 1 / -1; }
+/* The tuning menu, and on wide screens the tools before it (metronome,
+   tuner) as pills; on phones the tools are two tiles under the capo
+   (placeSettings). */
 .tuning-row { grid-column: 1 / -1; display: flex; gap: var(--sp-2); min-width: 0; }
 .tuning-row .select-btn { flex: 1; min-width: 0; }
 .tool-btn { color: var(--text); }
-.tool-btn .ico { color: var(--accent); }   /* (as Name a chord: a button, its icon purple, its words never dimmed) */
-.tool-btn.on, .tuning-row .tool-btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }   /* (the metronome, on: as a switch that is on) */
+.tool-btn .ico { color: var(--accent); }
+.tool-btn.on, .tuning-row .tool-btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .settings > .tool-btn, .settings > .tool-wrap > .tool-btn { width: auto; justify-content: flex-start; gap: var(--sp-3); padding: 0 14px; font-size: var(--fs-md); }
-.settings > .tool-btn .ico, .settings > .tool-wrap > .tool-btn .ico { width: 26px; height: 18px; }   /* (as wide as a switch's dot: the words in line with the switches') */
+.settings > .tool-btn .ico, .settings > .tool-wrap > .tool-btn .ico { width: 26px; height: 18px; }   /* as wide as a switch's dot, so the words line up with the switches' */
 .settings > .tool-btn .btn-label, .settings > .tool-wrap > .tool-btn .btn-label { display: inline; text-box: trim-both cap alphabetic; }
 body.piano .settings > #metroTool { order: 1; }
-/* The metronome and, while it plays, its tempo in place of its name and a
-   stop inside its end (a round button, as the chord list's ×). Its name
-   kept, unseen, under the tempo: the button as wide either way (wide
-   screens; on phones, its tile's own width, the name gone) */
+/* The metronome's button: while playing, the tempo replaces its name (the
+   name kept invisibly underneath so the width stays) and a round stop sits
+   inside its end. */
 .tool-wrap { position: relative; display: flex; min-width: 0; }
 .tool-wrap > .tool-btn { flex: 1; min-width: 0; }
 .tool-stop {
@@ -808,22 +724,17 @@ body.piano .settings > #metroTool { order: 1; }
 .tool-swap > span { grid-area: 1 / 1; text-align: start; }
 .tool-bpm { visibility: hidden; }
 .tool-wrap.on .tool-name { visibility: hidden; }
-/* The tempo, and "bpm" after it while there is room (on one line: with no
-   room, the unit wraps to the line under it, unseen, the tempo alone), in
-   the middle between the icon and the stop */
-.tool-wrap.on .tool-bpm { visibility: visible; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 4px; height: 1em; line-height: 1; overflow: hidden; overflow: visible clip; }   /* (only the line under it hidden: the tempo never cut, at worst a little into the gaps) */
+/* the tempo, with "bpm" while there is room (otherwise the unit wraps out of view) */
+.tool-wrap.on .tool-bpm { visibility: visible; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 4px; height: 1em; line-height: 1; overflow: hidden; overflow: visible clip; }   /* only the wrapped line is clipped: the tempo is never cut */
 .tool-num { font-variant-numeric: tabular-nums; }
 .tool-unit { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
 .settings > .tool-wrap.on .tool-name { display: none; }
-/* Phones: a name with no room (the narrowest phones) cut short with "…"
-   rather than run out of its tile: one plain line (the tempo there only
-   while it plays) */
 .settings > .tool-btn .btn-label, .settings > .tool-wrap > .tool-btn .btn-label, .settings > .tool-wrap .tool-swap { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings > .tool-wrap:not(.on) .tool-bpm { display: none; }
-.settings > .tool-wrap.on > .tool-btn .btn-label, .settings > .tool-wrap.on .tool-swap { overflow: visible; }   /* (the tempo never cut: at worst a little into the gap before the stop) */
-.settings > .tool-wrap.on > .tool-btn { padding-right: 46px; }   /* (8 + 26 + 12: the stop's room, as far from the tempo as the icon) */
+.settings > .tool-wrap.on > .tool-btn .btn-label, .settings > .tool-wrap.on .tool-swap { overflow: visible; }
+.settings > .tool-wrap.on > .tool-btn { padding-right: 46px; }   /* 8 + 26 + 12: the stop's room, as far from the tempo as the icon */
 .settings > .tool-wrap.on > .tool-btn .btn-label { flex: 1; text-align: center; }
-.settings .whole, .switch-row .whole { grid-column: 1 / -1; }   /* phones: an odd last switch, the whole row (fitSwitches) */
+.settings .whole, .switch-row .whole { grid-column: 1 / -1; }   /* phones: an odd last switch takes the whole row (fitSwitches) */
 .settings-slot:empty { display: none; }
 .pill-toggle {
   display: inline-flex;
@@ -840,14 +751,13 @@ body.piano .settings > #metroTool { order: 1; }
   cursor: pointer;
 }
 .pill-toggle[hidden], .select-btn[hidden] { display: none; }
-/* A switch's label (and a settings menu's text) has its box trimmed to its
-   capitals and baseline, so it sits in the middle whatever the font (system fonts leave more room
-   above or below their letters); browsers without text-box keep the usual box */
+/* A switch's label is trimmed to its capitals and baseline so it centres
+   whatever the font; browsers without text-box keep the usual box. */
 .pill-label, .pill-select { text-box: trim-both cap alphabetic; }
 .pill-label { white-space: nowrap; }
 .pill-toggle:disabled { opacity: 0.45; cursor: default; }
 .pill-select { width: 100%; }
-.pill-select.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }   /* (a 2px ring, as a switch that is on) */
+.pill-select.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
 .pill-dot {
   position: relative;
   flex: none;
@@ -868,11 +778,10 @@ body.piano .settings > #metroTool { order: 1; }
   background: var(--panel);
   transition: transform 120ms;
 }
-.pill-toggle[aria-pressed="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }   /* (on: a 2px ring, as the tuner's string picked) */
+.pill-toggle[aria-pressed="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .pill-toggle[aria-pressed="true"] .pill-dot { background: var(--accent); }
 .pill-toggle[aria-pressed="true"] .pill-dot::after { transform: translateX(12px); }
 
-/* Status pill (the shape count, the group count) */
 .status {
   display: inline-flex;
   align-items: center;
@@ -892,7 +801,7 @@ body.piano .settings > #metroTool { order: 1; }
 .status.warn { color: var(--warn-text); border-color: var(--warn); }
 .status.warn::before { background: var(--warn); }
 
-/* Chips: shapes, groups, triads, the chord list and recent chords (one style, pink when selected) */
+/* chips: shapes, groups, triads, the chord list and recent chords (pink when selected) */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -908,41 +817,36 @@ body.piano .settings > #metroTool { order: 1; }
   cursor: pointer;
 }
 .chip-num { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
-.tx > .chip-num { margin-inline-end: 6px; font-family: var(--font); }   /* a numeral (triads, the chord list) or a shape's place, in the line of its name or tab: on its baseline, a chip's gap before it */
-/* A piano shape's chip: its lowest note (where it sits) in the label's
-   colour, the same size as the other notes, all one line of text */
+.tx > .chip-num { margin-inline-end: 6px; font-family: var(--font); }
 .chip-lead { color: var(--muted); }
 .chip .mono { font-weight: 600; }
 .chip.selected { background: var(--chord); color: var(--on-chord); }
 .chip.selected .chip-num, .chip.selected .chip-lead { color: var(--on-chord); opacity: 0.8; }
-.group-chip.selected { background: var(--scale); color: var(--on-scale); }   /* scale groups: the scale's colour */
+.group-chip.selected { background: var(--scale); color: var(--on-scale); }
 
-/* ==========================================================================
-   Neck. Phones: vertical (nut on top, low string on the left, frets going
-   down). Wide screens: horizontal (nut on the left, high string on top).
-   app.js places the cells; the .vertical class switches the drawing.
-   ========================================================================== */
+/* --- Neck ---
+   Phones: vertical (nut on top, low string on the left). Wide screens:
+   horizontal (nut on the left, high string on top). app.js places the
+   cells; .vertical switches the drawing. */
 .neck-panel { margin: var(--sp-2) var(--gutter) 0; padding: var(--sp-3) var(--sp-3) var(--sp-2); }
 .neck-head { display: none; }   /* phones: the instrument menu is above the neck, the settings in the Setup tab */
 .neck-panel h2 { font-size: var(--fs-md); }
 .neck-scroll { overflow-x: auto; overflow-y: hidden; }
 /* Left-handed: the neck's grid is laid out right to left, which mirrors it
-   (and starts the scroll at the nut). Sides that depend on direction (fret
-   wires, the capo, labels) use start / end rather than left / right below,
-   so they follow. Note names stay left to right. */
+   (and starts the scroll at the nut). Direction-dependent sides use
+   start/end so they follow. Note names stay left to right. */
 .neck-scroll.lefty { direction: rtl; }
 .note { direction: ltr; }
 
 .neck {
-  position: relative;   /* for the scale group outlines */
+  position: relative;
   display: grid;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;   /* scroll and pinch, but no double-tap zoom */
-  -webkit-touch-callout: none;  /* no long-press menu on iPhone */
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
 }
 
-/* Fret numbers (beside or above the neck), inlay frets get dots */
 .ruler {
   display: flex;
   align-items: center;
@@ -953,9 +857,9 @@ body.piano .settings > #metroTool { order: 1; }
   color: var(--muted);
 }
 .ruler.mark { color: var(--text); }
-.ruler i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }   /* same colour as the number */
+.ruler i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .ruler.capo { color: var(--accent); font-weight: 800; }
-.ruler.behind { opacity: 0.3; }   /* behind the capo: no number (frets count from the capo), its inlay dots faded like the frets */
+.ruler.behind { opacity: 0.3; }   /* behind the capo (frets count from the capo): no number, dots faded */
 
 .slabel {
   display: grid;
@@ -970,9 +874,8 @@ body.piano .settings > #metroTool { order: 1; }
   display: grid;
   place-items: center;
   min-width: 0;
-  cursor: pointer;   /* tap a note to hear it */
+  cursor: pointer;
 }
-/* The string runs through every cell */
 .cell::before {
   content: "";
   position: absolute;
@@ -980,64 +883,60 @@ body.piano .settings > #metroTool { order: 1; }
 }
 .cell.open::before { opacity: 0.45; }
 .cell.fret { background: var(--panel); }
-.neck:not(.octaves) .cell.fret.mark:not(.capo) { background: var(--fret-shade); }   /* (the capo's fret: where the strings start, as the nut's, not an inlay; Octaves on: their shading instead, see there) */
+.neck:not(.octaves) .cell.fret.mark:not(.capo) { background: var(--fret-shade); }   /* the capo's fret is where strings start, like the nut, not an inlay; with Octaves, their shading instead */
 
-/* Vertical: strings go down, fret wires and the nut run across */
 .neck.vertical .cell::before { top: 0; bottom: 0; left: 50%; width: var(--sw, 1px); transform: translateX(-50%); }
 .neck.vertical .cell.fret:not(.string-start)::before { bottom: -2px; }   /* over its fret wire: strings in front of the frets */
-.neck.vertical .cell.fret.end:not(.string-start)::before { bottom: 0; }   /* (the last fret: ending at its wire, as across) */
+.neck.vertical .cell.fret.end:not(.string-start)::before { bottom: 0; }
 .neck.vertical .cell.fret { border-bottom: 2px solid var(--divider); }
 .neck.vertical .cell.open { border-bottom: 5px solid var(--text-soft); }
 .neck.vertical .ruler { justify-content: flex-end; padding-inline-end: 8px; }
-.neck.vertical .ruler i { display: none; }   /* bright numbers mark the inlays */
+.neck.vertical .ruler i { display: none; }
 .neck.vertical .slabel { align-self: end; padding-bottom: 4px; }
 
-/* Horizontal: strings go across, fret wires and the nut run down */
 .neck.horizontal .cell::before { left: 0; right: 0; top: 50%; height: var(--sw, 1px); transform: translateY(-50%); }
-.neck.horizontal .cell.fret:not(.string-start)::before { inset-inline-end: -2px; }   /* (as across) */
-.neck.horizontal .cell.fret.end:not(.string-start)::before { inset-inline-end: 0; }   /* (the last fret: the string ends at its wire, not past the neck's end, which would scroll it a pixel or two) */
+.neck.horizontal .cell.fret:not(.string-start)::before { inset-inline-end: -2px; }
+.neck.horizontal .cell.fret.end:not(.string-start)::before { inset-inline-end: 0; }   /* the last fret: the string ends at its wire, not past the neck (which would add a pixel or two of scroll) */
 .neck.horizontal .cell.fret { border-inline-end: 2px solid var(--divider); }
 .neck.horizontal .cell.open { border-inline-end: 5px solid var(--text-soft); }
 .neck.horizontal .ruler { align-self: start; height: 24px; }
-.neck.horizontal .slabel { padding-inline-end: 2px; }   /* a little clear of the open strings */
+.neck.horizontal .slabel { padding-inline-end: 2px; }
 
-/* Octaves: alternate octaves are shaded, open strings included (replacing
-   the inlay tint), and each octave's first cell shows its number in a small
-   tag drawn over the scale group outlines. C starts an octave. */
+/* Octaves: alternate octaves shaded (open strings included, replacing the
+   inlay tint); each octave's first cell shows its number in a tag drawn
+   over the group outlines. C starts an octave. */
 .neck.octaves .cell.fret, .neck.octaves .cell.open { background: var(--panel); }
 .neck.octaves .cell.fret.o-alt, .neck.octaves .cell.open.o-alt { background: var(--fret-shade); }
 .oct {
   position: absolute;
-  z-index: 5;   /* (over the notes, those at the capo too, see .cell.capo .note) */
+  z-index: 5;
   top: 2px;
-  left: 2px;   /* clear of the interval badge (top-right) and the capo (bottom, or the right end) */
-  display: inline-flex;   /* (its number centred by its capitals, see .tx) */
+  left: 2px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
   border-radius: var(--r-pill);
-  background: var(--divider);   /* (as the neck's fret wires: clear on a fret, shaded or not) */
+  background: var(--divider);
   color: var(--text);
   font: 700 var(--fs-tag)/1 var(--font);
   pointer-events: none;
 }
-/* Left-handed and across, the capo sits at the cell's left end */
 .lefty .neck.horizontal .oct { top: auto; bottom: 2px; left: auto; right: 2px; }
 
-/* Barre: a pink band behind the notes one finger lies across, from the
-   middle of the first note to the middle of the last (--k strings) */
+/* barre: a pink band behind the notes one finger covers (--k strings), centre to centre */
 .barre { z-index: 1; display: grid; place-items: center; pointer-events: none; }
 .barre i { display: block; border-radius: var(--r-pill); background: var(--chord); }
-.neck.vertical .barre { padding-bottom: 2px; }    /* the fret wire: centre on the notes */
+.neck.vertical .barre { padding-bottom: 2px; }
 .neck.vertical .barre i { width: calc(100% * (var(--k) - 1) / var(--k)); height: 10px; }
 .neck.horizontal .barre { padding-inline-end: 2px; }
 .neck.horizontal .barre i { width: 10px; height: calc(100% * (var(--k) - 1) / var(--k)); }
 
-/* Capo: a bar in the fret space just behind its wire; frets behind it fade.
-   Under the scale group outline (drawn after it: same layer) and the notes;
-   those in its own cells over it (.cell.capo .note) */
+/* Capo: a bar just behind its fret wire; frets behind it fade. Under the
+   group outline and the notes; its own cells' notes go over it
+   (.cell.capo .note). */
 .capo-bar {
   z-index: 1;
   border-radius: var(--r-pill);
@@ -1046,14 +945,12 @@ body.piano .settings > #metroTool { order: 1; }
 }
 .neck.vertical .capo-bar { align-self: end; height: 8px; margin: 0 3px 6px; }
 .neck.horizontal .capo-bar { justify-self: end; width: 8px; margin-block: 3px; margin-inline: 0 6px; }
-.neck.vertical .cell.capo { padding-bottom: 14px; }    /* keep the notes clear of the capo */
+.neck.vertical .cell.capo { padding-bottom: 14px; }
 .neck.horizontal .cell.capo { padding-inline-end: 14px; }
-.cell.capo .note { z-index: 4; }   /* its badge (an interval, or the ✕ of a string not played) over the capo bar */
+.cell.capo .note { z-index: 4; }
 .cell.behind { cursor: default; }
 .cell.behind::before, .cell.behind .oct { opacity: 0.3; }
-/* Its notes as faded, but solid: their colours mixed toward the fret's, as
-   the notes outside a scale group are (see .ungrouped), so the faded string
-   does not show through them */
+/* faded but opaque (mixed toward the fret colour, like .ungrouped) so the faded string does not show through */
 .cell.behind .note {
   --undim: 30%;
   background: color-mix(in srgb, var(--raised) var(--undim), var(--panel));
@@ -1061,23 +958,20 @@ body.piano .settings > #metroTool { order: 1; }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) var(--undim), var(--panel));
 }
 
-/* A banjo's drone starts at the 5th fret: no fingerboard or string before
-   it, a short nut where it starts (its open note sits just before that nut,
-   like the other strings' open notes before theirs) with the string number
-   beside it, and with a capo a spike: a capo bar across that one string */
+/* The banjo drone starts at fret 5: no fingerboard or string before it, a
+   short nut where it starts (its open note just before it, its number
+   beside), and with a capo a spike: a capo bar across that string only. */
 .cell.no-string { cursor: default; }
 .cell.no-string::before { display: none; }
 .neck.horizontal .slabel.short { justify-self: end; padding-inline-end: 8px; }
 .cell.string-start::before { opacity: 0.45; }
-.neck.vertical .cell.string-start { border-bottom: 5px solid var(--text-soft); }   /* (drawn as the nut is, to the same width) */
+.neck.vertical .cell.string-start { border-bottom: 5px solid var(--text-soft); }
 .neck.horizontal .cell.string-start { border-inline-end: 5px solid var(--text-soft); }
-/* Its open note sits off the fingerboard, like the other open notes */
 .neck:not(.octaves) .cell.fret.string-start { background: transparent; }
 
-/* Note pills. Every note is shown at full strength. Scale notes are teal,
-   chord-shape notes pink with their interval, other chord tones (optional)
-   pink outlines. A rounded square with a ring around it always means
-   "root" (on the neck, the piano, the chord's notes and the scale's). */
+/* Note pills: scale notes teal, shape notes pink with their interval,
+   other chord tones (optional) pink outlines. A rounded square with a ring
+   always means "root". */
 .note {
   position: relative;
   z-index: 2;
@@ -1099,13 +993,12 @@ body.piano .settings > #metroTool { order: 1; }
 .note.ghost { background: var(--panel); color: var(--chord); box-shadow: inset 0 0 0 1px var(--chord-line); }
 .note.chord { background: var(--chord); color: var(--on-chord); box-shadow: none; font-weight: 800; }
 .note.chord.root { border-radius: var(--r-root); outline: 2px solid var(--chord); outline-offset: 2px; }
-.note.ghost.root { border-radius: var(--r-root); }   /* (another chord tone: square too, without the ring of the shape's own) */
-/* Chord notes show their name; the interval (R, 3, 5, ♭7…) sits in a small
-   badge on the pill's top-right corner, held by its left end: a longer one
-   (♭♭7, ♯11) grows away from the note rather than over it */
+.note.ghost.root { border-radius: var(--r-root); }   /* another chord tone's root: square too, without the shape's ring */
+/* the interval badge sits on the pill's top-right corner, anchored by its
+   left end so a long one (♭♭7, ♯11) grows away from the note */
 .deg-badge {
   position: absolute;
-  z-index: 1;   /* (over the note's amber splash, see .ping) */
+  z-index: 1;
   top: -9px;
   left: calc(100% - 7px);
   display: inline-flex;
@@ -1124,31 +1017,25 @@ body.piano .settings > #metroTool { order: 1; }
   white-space: nowrap;
 }
 .note.ghost .deg-badge { border-color: var(--chord-line); }
-/* Chord notes that are not in the shown scale: an amber interval badge (the
-   amber of the chord panel's "Outside D Major" line) */
+/* chord notes outside the shown scale: an amber badge, like the panel's "Outside" line */
 .note.off-key .deg-badge { border-color: var(--warn); background: var(--warn); color: var(--on-warn); }
 .note.mute { background: transparent; box-shadow: none; color: var(--chord); }
 .mute-ico { width: 15px; height: 15px; }
-/* A string the shape does not play: its open note, looking as any other
-   note there would (plain; with a scale shown, darker outside it, see .off,
-   or a scale note), with a pink × in the interval badge's place */
-.note.mute.named { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }   /* (the note's own look, which .mute drops) */
+/* a string the shape does not play: its open note, styled like any note
+   there, with a pink × in the badge's place */
+.note.mute.named { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
 .deg-badge.mute-badge { width: 18px; padding: 0; }
 .mute-badge .mute-ico { width: 10px; height: 10px; }
 
-/* Notes outside the shown scale are a little darker; with "Only scale
-   notes" they are hidden, but still sound when tapped: the note shows for a
-   moment, darker, as it rings */
+/* notes outside the shown scale are darker; with Only scale notes they are
+   hidden but still play when tapped, showing briefly */
 .note.off, .note.out, .note.mute.named.off { background: var(--bg); color: var(--muted); }
-.note.mute.named.scale { background: var(--scale); color: var(--on-scale); box-shadow: none; }   /* (a string not played, its open note in the scale: a scale note, with its ×) */
-.note.mute.named.ghost { background: var(--panel); color: var(--chord); box-shadow: inset 0 0 0 1px var(--chord-line); }   /* (... a chord tone, All chord tones on: as the others, see .note.ghost) */
+.note.mute.named.scale { background: var(--scale); color: var(--on-scale); box-shadow: none; }
+.note.mute.named.ghost { background: var(--panel); color: var(--chord); box-shadow: inset 0 0 0 1px var(--chord-line); }
 .note.out { visibility: hidden; }
-/* With a scale group shown: every note not in it a little dimmer (the
-   scale's past it, and those not in the scale), so the group stands out;
-   the chord's notes stay as they are. Dimmer: its colours mixed toward the
-   frets' (the panel's: --undim of them), not see-through (nothing behind it shows,
-   a string, a fret); a string the shape does not play: its note, its pink
-   × as it is */
+/* With a scale group shown, every note not in it is dimmer so the group
+   stands out (the chord's notes stay). Dimmed by mixing toward the panel
+   colour (--undim), not transparency, so nothing behind shows through. */
 @property --undim { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
 .note.off.ungrouped, .note.mute.named.ungrouped {
   background: color-mix(in srgb, var(--bg) var(--undim), var(--panel));
@@ -1161,15 +1048,13 @@ body.piano .settings > #metroTool { order: 1; }
   box-shadow: none;
   outline-color: color-mix(in srgb, var(--scale) var(--undim), var(--panel));
 }
-/* Tapped, or played: at full strength while it sounds (as long as a note
-   peeks, see .peek), then back to dim */
+/* tapped or played: full strength while it sounds, then dim again */
 .note.ungrouped.ping { animation: ping-pop 450ms ease-out, undim 1400ms ease-out; }
-/* Phones, naming a chord: the group's outline hidden (see body.naming), so
-   no note dimmer either */
+/* phones, naming a chord: the group outline is hidden, so no dimming either */
 body.naming .neck.vertical .note.ungrouped { --undim: 100%; }
 body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease-out; }
 @keyframes undim { 0%, 70% { --undim: 100%; } 100% { --undim: 70%; } }
-.note.out.peek { visibility: visible; animation: peek 1400ms ease-out forwards; }   /* shown a moment, then a short fade */
+.note.out.peek { visibility: visible; animation: peek 1400ms ease-out forwards; }
 @keyframes peek {
   0% { opacity: 1; transform: scale(1.18); }
   25% { opacity: 1; transform: scale(1); }
@@ -1177,41 +1062,31 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
   100% { opacity: 0; transform: scale(1); }
 }
 
-/* Piano (app.js): 88 keys, placed from each key's place among the white
-   keys (--i; 52 white keys, --whites). The Uniso (.whole-tone): 97 keys,
-   49 white, the same shapes (a little wider across: see below), a black
-   key between each two white keys, its C and F keys grey (.marked). Wide screens: from left to right,
-   the octave numbers above the keys' far ends, the keys as wide as the
-   panel allows but never narrower than --wk; phones: the same keyboard
-   turned a quarter turn, from the top down, the keys' near ends on the left
-   and the numbers on the right, at their far ends. On both, a key's note is
-   a pill as on the neck, near the key's near end (a white key's in the
-   part in front of the black keys), its interval badge touching it as on
-   the neck, just behind it along the key (centred on it), where nothing
-   else is. */
+/* Keyboards (app.js): keys placed by --i, their index among the white keys
+   (--whites in all). The Uniso (.whole-tone) has a black key between each
+   two whites and grey C and F keys (.marked). Wide: left to right, octave
+   numbers above. Phones: rotated, top down, fronts on the left, numbers on
+   the right. A key's note sits near its front, its badge just behind it. */
 .neck.piano {
-  --bl: 0.6;          /* a black key's length, of a white key's */
-  --black-note: 20px;  /* a note on a black key: this far from the key's front */
-  --badge-gap: -3px;   /* (negative: over the note's edge, touching it, as on the neck) */
+  --bl: 0.6;
+  --black-note: 20px;
+  --badge-gap: -3px;
   --badge-room: calc(18px + var(--badge-gap));
   position: relative;
   display: block;
   isolation: isolate;
 }
-/* The keys in page order (a black key comes after both its white keys, so
-   it lies over them); every note over every key (as it pops when played,
-   too), its badge with it */
+/* keys in DOM order (a black key after both its whites, so it lies over
+   them); notes above all keys, badges with them */
 .key { position: absolute; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.neck.piano .note { z-index: 1; flex-shrink: 0; }   /* (as wide as its name, past a narrow black key's sides: B♭♭♭) */
-/* A key's colour (--key-fill), also round a root's note on it (below) */
+.neck.piano .note { z-index: 1; flex-shrink: 0; }   /* as wide as its name, past a narrow black key's sides (B♭♭♭) */
 .key { background: var(--key-fill); }
 .key.white { --key-fill: var(--key-white); box-shadow: inset 0 0 0 0.5px var(--line); }
-.key.black { --key-fill: var(--key-black); }   /* (no edge: dark on the white keys it lies over, and a lighter one would show as a gap beside the group's bar) */
-.key.marked { --key-fill: var(--key-marked); box-shadow: none; }   /* (no edge, as a black key: the grey stands out from the keys round it on its own) */
-/* A plain note on a black key: the pill's outline brighter, to stand out
-   from the key as it does from the neck */
+.key.black { --key-fill: var(--key-black); }   /* no edge: dark already, and a lighter one would show as a gap beside the group bar */
+.key.marked { --key-fill: var(--key-marked); box-shadow: none; }
+/* a plain note on a black key: a brighter outline, to stand out as on the neck */
 .key.black .note.plain { box-shadow: inset 0 0 0 1px var(--line); }
-.key .note.chord.root, .key .note.scale-root { box-shadow: 0 0 0 2px var(--key-fill); }   /* (a root's ring, the chord's or the scale's: its gap as the key, where the note is wider than it too, so the ring shows clearly) */
+.key .note.chord.root, .key .note.scale-root { box-shadow: 0 0 0 2px var(--key-fill); }
 .oct-label {
   position: absolute;
   display: flex;
@@ -1221,21 +1096,17 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
   font-weight: 600;
   color: var(--muted);
 }
-.oct-label.mid { color: var(--text); gap: 4px; }   /* middle C's octave */
-.oct-label i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }   /* middle C's dot, as an inlay fret's (see .ruler i) */
-/* Wide screens: the keys across */
+.oct-label.mid { color: var(--text); gap: 4px; }
+.oct-label i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .neck.piano.horizontal {
-  --wk: max(var(--wk-min, 36px), calc(100cqw / var(--whites)));   /* a white key's width: 36px (room for two neighbours' notes, a root's ring round one), more only where the panel is wider than the 52 keys need (or a little more to scroll more than a few pixels: --wk-min, see fitScroll) */
+  --wk: max(var(--wk-min, 36px), calc(100cqw / var(--whites)));   /* 36px (room for two neighbours' notes and a root's ring), wider only when the panel allows, or --wk-min (fitScroll) */
   --bk: calc(var(--wk) * 0.6);
-  --kl: 170px;  /* a white key's length */
+  --kl: 170px;
   width: calc(var(--whites) * var(--wk));
   height: calc(var(--ruler-row) + var(--kl));
 }
-/* The Uniso across: a black key between each two white keys, every one
-   can hold a note. Its keys as the piano's in shape (a black key 0.6 of a
-   white one's width), a little wider (40px a white key) for a note on a
-   black key to fit about inside it (a sharp's a little wider), with room
-   between two black keys */
+/* The Uniso across: the piano's key shapes, a little wider (40px) so a
+   note fits inside a black key with room between two black keys. */
 .neck.piano.whole-tone.horizontal { --wk: max(var(--wk-min, 40px), calc(100cqw / var(--whites))); }
 .neck.piano.horizontal .key { top: var(--ruler-row); }
 .neck.piano.horizontal .key.white {
@@ -1243,7 +1114,7 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
   width: var(--wk);
   height: var(--kl);
   border-radius: 0 0 var(--r-sm) var(--r-sm);
-  padding-top: calc(var(--kl) * var(--bl) + var(--badge-room));   /* the note in the front part, room behind it for the badge */
+  padding-top: calc(var(--kl) * var(--bl) + var(--badge-room));
 }
 .neck.piano.horizontal .key.black {
   left: calc(var(--i) * var(--wk) - var(--bk) / 2);
@@ -1254,45 +1125,40 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
   border-radius: 0 0 4px 4px;
 }
 .neck.piano.horizontal .deg-badge { top: auto; bottom: calc(100% + var(--badge-gap)); left: 50%; transform: translateX(-50%); }
-/* A C's number over the part of the key not under its black key (the last
-   C has none) */
 .neck.piano.horizontal .oct-label { top: 0; height: var(--ruler-row); left: calc(var(--i) * var(--wk)); width: calc(var(--wk) - var(--bk) / 2); }
 .neck.piano.horizontal .oct-label.last { width: var(--wk); }
-/* The Uniso's C: a black key on each side (its first C none below, its
-   last none above): its number over the part between them */
+/* the Uniso's C has a black key each side (none past the ends): its number between them */
 .neck.piano.whole-tone.horizontal .oct-label { left: calc(var(--i) * var(--wk) + var(--bk) / 2); width: calc(var(--wk) - var(--bk)); }
 .neck.piano.whole-tone.horizontal .oct-label.first { left: calc(var(--i) * var(--wk)); width: calc(var(--wk) - var(--bk) / 2); }
 .neck.piano.whole-tone.horizontal .oct-label.last { width: calc(var(--wk) - var(--bk) / 2); }
-/* Phones: a neck's strings no further apart than --col-max however wide the
-   screen, the panel no wider than they need (the page shows round it).
-   --strings: set by app.js. */
+/* Phones: strings no further apart than --col-max, the panel no wider than
+   they need. --strings is set by app.js. */
 .neck-panel:has(> .neck-scroll > .neck.vertical:not(.piano)) {
   --col-max: 80px;
   width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--label-w) + var(--strings, 6) * var(--col-max) + 2 * var(--sp-3) + 2px);   /* (its padding and border) */
+  max-width: calc(var(--label-w) + var(--strings, 6) * var(--col-max) + 2 * var(--sp-3) + 2px);
   margin-inline: auto;
 }
-/* Phones: the keys down the page, as long as the panel allows, which goes
-   no wider than keys --kl long need (the page shows round it) */
+/* phones: keys down the page, the panel no wider than keys --kl long need */
 .neck-panel:has(> .neck-scroll > .neck.piano.vertical) {
-  --kl: 340px;     /* the longest a white key gets (a phone fills its width) */
-  --oct-w: 18px;   /* the octave numbers' column */
+  --kl: 340px;
+  --oct-w: 18px;
   width: calc(100% - 2 * var(--gutter));
-  max-width: calc(var(--kl) + var(--oct-w) + var(--sp-3) + var(--sp-2) + 2px);   /* (its padding and border) */
+  max-width: calc(var(--kl) + var(--oct-w) + var(--sp-3) + var(--sp-2) + 2px);
   margin-inline: auto;
   padding-right: var(--sp-2);
 }
 .neck.piano.vertical {
-  --wk: 36px;   /* a white key's height */
-  --bk: calc(var(--pill-h) + 4px);   /* a black key's (room round a note: --pill-h and 2px each side) */
+  --wk: 36px;
+  --bk: calc(var(--pill-h) + 4px);
   height: calc(var(--whites) * var(--wk));
 }
 .neck.piano.vertical .key { left: 0; right: var(--oct-w); }
 .neck.piano.vertical .key.white {
   top: calc(var(--i) * var(--wk));
   height: var(--wk);
-  border-radius: var(--r-sm) 0 0 var(--r-sm);   /* the near end */
-  padding-right: calc((100% - var(--oct-w)) * var(--bl) + var(--badge-room));   /* (as across: 100% is the keyboard's width here) */
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+  padding-right: calc((100% - var(--oct-w)) * var(--bl) + var(--badge-room));
 }
 .neck.piano.vertical .key.black {
   top: calc(var(--i) * var(--wk) - var(--bk) / 2);
@@ -1303,40 +1169,32 @@ body.naming .neck.vertical .note.ungrouped.ping { animation: ping-pop 450ms ease
   border-radius: 4px 0 0 4px;
 }
 .neck.piano.vertical .deg-badge { top: 50%; left: calc(100% + var(--badge-gap)); transform: translateY(-50%); }
-/* As across: beside the part of the C not under its black key */
-.neck.piano.vertical .oct-label {   /* centred between the keys and the panel's edge */
+.neck.piano.vertical .oct-label {
   right: calc(-1 * var(--sp-2));
   width: calc(var(--oct-w) + var(--sp-2));
   top: calc(var(--i) * var(--wk));
   height: calc(var(--wk) - var(--bk) / 2);
 }
 .neck.piano.vertical .oct-label.last { height: var(--wk); }
-.neck.piano.vertical .oct-label i { display: none; }   /* as a neck's: the bright number marks middle C (see .neck.vertical .ruler i) */
+.neck.piano.vertical .oct-label i { display: none; }
 .neck.piano.whole-tone.vertical .oct-label { top: calc(var(--i) * var(--wk) + var(--bk) / 2); height: calc(var(--wk) - var(--bk)); }
 .neck.piano.whole-tone.vertical .oct-label.first { top: calc(var(--i) * var(--wk)); height: calc(var(--wk) - var(--bk) / 2); }
 .neck.piano.whole-tone.vertical .oct-label.last { height: calc(var(--wk) - var(--bk) / 2); }
-/* A keyboard's scale group (an octave): a bar in the scale's colour over
-   its keys' far ends, over the group's keys only, not a black key just
-   past either end (--from, --to: set by app.js), clear of the octave
-   numbers and the
-   notes; taps go to the keys under it */
+/* a keyboard's scale group: a scale-coloured bar over its keys' far ends
+   (--from, --to set by app.js), clear of the numbers and notes; taps pass
+   through */
 .group-bar { position: absolute; z-index: 1; background: var(--scale); pointer-events: none; }
 .neck.piano.horizontal .group-bar { top: var(--ruler-row); height: 8px; left: var(--from); width: calc(var(--to) - var(--from)); border-radius: 0 0 2px 2px; }
 .neck.piano.vertical .group-bar { right: var(--oct-w); width: 8px; top: var(--from); height: calc(var(--to) - var(--from)); border-radius: 2px 0 0 2px; }
-/* A keyboard has no tuning, capo, mirror image or octave shading: their
-   controls go (its octave numbers always show; its groups, an octave each:
-   see keyboardGroups) */
-body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano #tuningSelect, body.piano #capoSelect, body.piano #tglOctaves, body.piano #tglLefty { display: none; }   /* (a keyboard: no tuner either; the metronome stays, and its row with it) */
+/* keyboards have no tuning, capo, mirroring or octave shading */
+body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano #tuningSelect, body.piano #capoSelect, body.piano #tglOctaves, body.piano #tglLefty { display: none; }   /* no tuner either; the metronome stays, and its row with it */
 
 /* The strip (app.js): each string's first cell, held at the edge of the
-   view once the neck has scrolled past it, over everything on the neck.
-   Phones: a row stuck to the top of the screen (the neck's scroller lets
-   the page do the scrolling), with room above it for the badges, lifted by
-   that room so its cells sit where the neck's first cells are; wide
-   screens: the string numbers and the first cells, stuck to the nut's end
-   of the neck's scroller. Hidden until a string's first cell gets there
-   (.on); its background is under each string's place, so a place still
-   waiting is see-through, and taps go to the neck under it. */
+   view once the neck scrolls past it, above everything on the neck.
+   Phones: stuck to the top of the screen (the page does the scrolling),
+   lifted by --room so its cells align with the neck's. Wide: stuck to the
+   nut's end of the neck's scroller. A string's place shows only once its
+   cell arrives (.on); taps go to the neck under it. */
 .neck-scroll:has(> .neck.vertical) { overflow: visible; }
 .neck-strip {
   --room: 14px;
@@ -1346,7 +1204,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   visibility: hidden;
   pointer-events: none;
 }
-.neck-strip > :not(.capo-bar) { pointer-events: auto; }   /* (a tap on its capo goes to the note above it, as on the neck) */
+.neck-strip > :not(.capo-bar) { pointer-events: auto; }   /* a tap on its capo goes to the note above, as on the neck */
 .neck-strip.on { visibility: visible; }
 .strip-under { background: var(--panel); }
 .neck.vertical .neck-strip {
@@ -1363,24 +1221,22 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 }
 .neck-strip .waiting { visibility: hidden; }
 
-/* Scale groups: rounded outlines (an SVG drawn by app.js), above the
-   strings, fret wires and the capo, below the note pills: one at a time,
-   the group picked, in the scale's colour */
+/* scale groups: rounded SVG outlines (drawGroups) above strings, wires and
+   capo, below the notes */
 .group-layer {
   position: absolute;
   left: 0;
   top: 0;
-  width: 100%;    /* the neck's size (its viewBox: the same, in pixels, see drawGroups) */
+  width: 100%;
   height: 100%;
   z-index: 1;
   overflow: visible;
   pointer-events: none;
 }
 .group-layer path { fill: none; stroke-width: 2; stroke-linejoin: round; }
-.group-layer .g-a { stroke: var(--scale); }   /* the group picked */
-/* A note that sounds pops, and an amber ring spreads from it. The ring is
-   its own layer on top (::after), so the note keeps its look (its border,
-   ring, colours) all along. */
+.group-layer .g-a { stroke: var(--scale); }
+/* A sounding note pops and an amber ring spreads from it; the ring is its
+   own layer (::after) so the note keeps its look. */
 .note.ping, .scale-note.ping, .np-deg.ping, .tune-note.ping, .tuner-string.ping { animation: ping-pop 450ms ease-out; }
 .note.ping::after, .scale-note.ping::after, .np-deg.ping::after, .tune-note.ping::after, .tuner-string.ping::after, .note.out.peek::after {
   content: '';
@@ -1393,9 +1249,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 @keyframes ping-pop { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes ping-ring { 0% { box-shadow: 0 0 0 0 var(--warn); } 100% { box-shadow: 0 0 0 10px transparent; } }
 
-/* ==========================================================================
-   Chords panel
-   ========================================================================== */
+/* --- Chord panel --- */
 .np-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1421,37 +1275,35 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   overflow: hidden;
 }
 .np-symbol.on { background: var(--chord); color: var(--on-chord); }
-.np-symbol.two { line-height: 1.1; text-align: center; }   /* a long name on two lines (fitSymbol) */
-.np-lines > span:first-child::after { content: '\A'; white-space: pre; }   /* (the line break: not copied with the name, as a <br> would be) */
+.np-symbol.two { line-height: 1.1; text-align: center; }
+.np-lines > span:first-child::after { content: '\A'; white-space: pre; }   /* the line break: generated content is not copied, as a <br> would be */
 
 .np-desc { display: grid; gap: 2px; min-width: 0; }
 .np-desc > div { min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; }
-.np-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }   /* long names wrap */
+.np-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }
 .np-meta { font-size: var(--fs-sm); }
 .np-alt { font-size: var(--fs-sm); color: var(--muted); }
-.np-alt:empty { display: none; }   /* (no other way to write it: no empty line) */
+.np-alt:empty { display: none; }
 .np-capo { color: var(--accent); font-weight: 600; }
-/* Whether the chord fits the shown scale: teal dot if it does, amber if not */
+/* whether the chord fits the shown scale: teal dot if it does, amber if not */
 .np-key { display: flex; align-items: flex-start; gap: 7px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.4; color: var(--text); }
 .np-key[hidden] { display: none; }
-.np-key::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: calc(0.7em - 4px); border-radius: 50%; background: var(--scale); }   /* (centred on the first line: on two, by its start) */
+.np-key::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: calc(0.7em - 4px); border-radius: 50%; background: var(--scale); }
 .np-key.out { color: var(--warn-text); }
 .np-key.out::before { background: var(--warn); }
-/* A description line that wraps breaks where it reads best: its tail
-   (after a colon or a comma: the notes outside the scale, the formula) all
-   on the next line, never cut in two; an item of a list (A (perfect 5th),
-   D Dorian) never split */
+/* A wrapped description line breaks where it reads best: its tail (after
+   a colon or comma) moves whole to the next line, and list items are never
+   split. */
 .np-tail { display: inline-block; }
 .np-item { white-space: nowrap; }
-/* The chord's formula, a bar, its notes ("Formula 1 3 5 | D♭ F A♭"); on two
-   lines, the notes start the second one, with no bar: each part has the
-   bar's room before it, and the line starts that much to the left, out of
-   sight (the line clips), so a bar at a line's start does not show */
+/* Formula, a bar, the notes ("Formula 1 3 5 | D♭ F A♭"). Wrapped, the
+   notes start the second line without the bar: each part has the bar's
+   room before it and the line starts that far left, clipped, so a bar at a
+   line's start is hidden. */
 .np-parts { display: flex; flex-wrap: wrap; margin-inline-start: -1.3em; }
 .np-parts > * { padding-inline-start: 1.3em; }
 .np-then { position: relative; }
 .np-then::before { content: "|"; position: absolute; inset-inline-start: 0; width: 1.3em; text-align: center; color: var(--muted); }
-/* Scale panel: the same description block, in the scale's teal */
 .scale-body .np-symbol.on { background: var(--scale); color: var(--on-scale); }
 
 .np-tones { display: grid; gap: var(--sp-2); min-width: 0; }
@@ -1466,12 +1318,11 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   overflow-x: auto;
   overflow-y: hidden;
 }
-.np-notes.fits { height: 104px; padding-bottom: 4px; }   /* every card shown: no scrollbar to leave room for (fitNotesRow), only a focus ring's */
+.np-notes.fits { height: 104px; padding-bottom: 4px; }   /* every card fits: no room for a scrollbar (fitNotesRow), only a focus ring's */
 .np-placeholder { align-self: center; color: var(--muted); font-size: var(--fs-sm); }
 .np-missing { margin: 0; color: var(--muted); font-size: var(--fs-sm); }   /* the chord's notes the shape leaves out */
 .np-missing[hidden] { display: none; }
 
-/* Note card: name + interval badge, role, where to play it (tap to hear) */
 .np-note {
   flex: 1 1 0;
   min-width: 96px;
@@ -1514,9 +1365,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .np-note.off-key .np-deg { background: var(--warn); color: var(--on-warn); }
 .np-note.root.off-key .np-deg { outline-color: var(--warn); }
 
-/* ==========================================================================
-   Rows with a label (shapes, scale notes, triads)
-   ========================================================================== */
+/* --- Rows with a label (shapes, scale notes, triads) --- */
 .line {
   display: flex;
   flex-wrap: wrap;
@@ -1526,9 +1375,8 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding-top: var(--sp-4);
   border-top: 1px solid var(--divider);
 }
-.line > .label { flex: 1 0 100%; }   /* phones: label on its own line */
-/* Phones: the dock's shape bar shows and cycles the shapes (and the
-   groups), so the panels leave out their own shape row and counts */
+.line > .label { flex: 1 0 100%; }
+/* phones: the dock's stepper cycles shapes and groups, so the panels omit their own rows and counts */
 .shapes-line, .chord-count, .group-count { display: none; }
 .line .btn.small { flex: none; }
 .group-line[hidden] { display: none; }
@@ -1536,10 +1384,9 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .chip-list {
   position: relative;
   list-style: none;
-  /* The row clips what sticks out: 4px of room around the chips for the
-     focus ring (taken back by the margins), and below them for the scrollbar */
-  margin: -4px -4px calc(-1 * var(--scroll-gap));   /* keeps the row centred */
-  padding: 4px 4px var(--scroll-gap);               /* keeps the scrollbar off the chips */
+  /* the row clips overflow: 4px around the chips for the focus ring (taken back by margins), more below for the scrollbar */
+  margin: -4px -4px calc(-1 * var(--scroll-gap));
+  padding: 4px 4px var(--scroll-gap);
   display: flex;
   gap: 6px;
   flex: 1;
@@ -1551,12 +1398,10 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .chip-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: var(--chip-h); }
 .empty-text { color: var(--muted); font-size: var(--fs-sm); }
 
-/* Scale notes on the top line, each step under the gap it describes */
 .scale-chain {
   list-style: none;
-  /* Room around the notes for the root's ring and a note's glow while it
-     sounds (the row clips what sticks out), taken back by the margins; and
-     for the scrollbar below */
+  /* room for the root's ring and a sounding note's glow (the row clips), taken
+     back by the margins; and for the scrollbar below */
   margin: -10px 0 calc(-1 * var(--scroll-gap)) -10px;
   padding: 14px 14px var(--scroll-gap) 14px;
   display: grid;
@@ -1569,17 +1414,17 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   overflow-x: auto;
   overflow-y: hidden;
 }
-/* (a note's glow and pop, its badge with it, paint past it but don't widen
-   the row: the scrollbar would grow and shrink back as the last note
-   sounds. Clipped round padding its margins take back, not a clip margin:
-   Safari has none; the padding lets taps through to what is under it) */
+/* A note's glow and pop paint past it without widening the row (the
+   scrollbar would grow and shrink). Clipped with padding that margins take
+   back, not overflow-clip-margin (Safari lacks it); the padding lets taps
+   through. */
 .scale-chain > li { grid-row: 1; display: flex; }
 .scale-chain > li:not(.scale-gap) { overflow: clip; padding: 18px; margin: -18px; pointer-events: none; }
 .scale-chain > li:not(.scale-gap) > * { pointer-events: auto; }
 .scale-chain > .scale-gap { grid-row: 1 / 3; }
-.scale-note {   /* a button: tap to hear it */
+.scale-note {
   position: relative;
-  isolation: isolate;   /* (its badge over its splash, and no further: see .scale-deg) */
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1594,9 +1439,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   cursor: pointer;
 }
 .scale-note.root { border-radius: var(--r-root); outline: 2px solid var(--scale); outline-offset: 2px; margin-right: 2px; }
-/* The root keeps its own teal ring when it has the focus: the focus ring is
-   drawn around it, as one more ring (as square: its corners as rounded as
-   the ring's, 8px out) */
+/* a focused root keeps its teal ring: the focus ring goes around it as one more ring, square like it */
 .scale-note.root:focus-visible::before {
   content: "";
   position: absolute;
@@ -1605,11 +1448,10 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   border-radius: calc(var(--r-root) + 8px);
   pointer-events: none;
 }
-.scale-note.octave { border-radius: var(--r-root); background: transparent; color: var(--scale); box-shadow: inset 0 0 0 2px var(--scale); }   /* (the root again: square too) */
-/* Each note's interval, a badge on its corner like the chord's on the neck */
+.scale-note.octave { border-radius: var(--r-root); background: transparent; color: var(--scale); box-shadow: inset 0 0 0 2px var(--scale); }
 .scale-deg {
   position: absolute;
-  z-index: 1;   /* (over the note's amber splash, see .ping) */
+  z-index: 1;
   top: -9px;
   right: -11px;
   display: inline-flex;
@@ -1628,85 +1470,70 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   white-space: nowrap;
 }
 .scale-gap { grid-row: 1 / 3; align-self: end; width: 22px; display: flex; justify-content: center; }
-/* The notes sit under the scale's description (beside it on wide
-   screens), like the chord's shape notes. Play the scale, styled like
-   Strum: on phones a compact button on the "Notes" label's line, so the
-   notes keep the whole width below; on wide screens in the bar above. */
+/* Play (styled like Strum): on phones a compact button on the Notes label's
+   line, so the notes keep the full width; on wide screens in the bar above. */
 .notes-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .notes-line > .label { flex: 1 0 auto; }
 .notes-line .scale-play { order: 1; position: relative; z-index: 1; flex: none; height: var(--chip-h); padding: 0 12px; font-size: var(--fs-sm); }
 .notes-line .scale-play .btn-label { display: inline; }
 .notes-line .scale-play .ico { width: 14px; height: 14px; }
-.notes-line .scale-chain { order: 2; flex: 1 0 100%; margin-top: -4px; }   /* the interval pills keep clear of Play and the label */
+.notes-line .scale-chain { order: 2; flex: 1 0 100%; margin-top: -4px; }
 
 .scale-gap > span { font-size: var(--fs-xs); font-weight: 800; line-height: 18px; color: var(--muted); white-space: nowrap; }
 
-/* Optical centring of pill text where supported. Trimming only works on a
-   block of text, not on the flex pills themselves, so the text of the note
-   pills, chips and circles sits in a .tx block cut to its capital letters (cap
-   height to baseline): the pill then centres the letters exactly, whatever
-   the font. Browsers without trimming centre the whole line, as before. */
+/* Optical centring: text-box trimming works on a text block, not on flex
+   pills, so pill text sits in a .tx block cut to cap height and baseline,
+   and the pill centres the letters exactly. Without support, the line box
+   is centred as usual. */
 .tx { display: block; text-box: trim-both cap alphabetic; }
 .chip, .status, kbd { text-box: trim-both cap alphabetic; }
-/* The same for the buttons' words (in a .tx, or their label spans) and the
-   menus (blocks themselves) */
 .btn-label, .strum-label, .select-btn { text-box: trim-both cap alphabetic; }
-/* Play / Stop: both words in one place, the one not said hidden, so the
-   button is as wide either way (playStopLabel) */
+/* Play / Stop: both words stacked, the other hidden, so the width stays (playStopLabel) */
 .swap { display: inline-grid; }
 .swap > span { grid-area: 1 / 1; text-align: center; }
 .swap > .off { visibility: hidden; }
-/* The instrument button's two names are cut short with "…", so they clip
-   at their edges: cut to the capitals, they keep room around them for
-   accents and tails (padding, taken back by the margins) */
+/* the instrument button's names are cut with "…", so they clip at their
+   edges: padding (taken back by margins) keeps accents and descenders */
 .inst-name, .inst-tuning, .inst-tuning.split > * { text-box: trim-both cap alphabetic; padding: 0.35em 0; margin: -0.35em 0; }
 
-/* ==========================================================================
-   Dock (phones): shape bar + tabs fixed at the bottom; a tab opens its panel
-   as a sheet above the dock. On wide screens the dock is just the page body.
-   The sheet is placed against the top of the bar itself (not at a measured
-   height), so the two always touch, whatever the browser's bars or the
-   phone's safe area do to the bar's height.
-   ========================================================================== */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; }   /* (a swipe on it does not scroll the page under it: setupDockTouch) */
+/* --- Dock (phones) ---
+   Stepper and tabs fixed at the bottom; a tab opens its panel as a sheet
+   above. The sheet is placed against the bar's top (not a measured height),
+   so they always touch. On wide screens the dock is just page content. */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; }   /* a swipe on it does not scroll the page under it (setupDockTouch) */
 .dock-bar {
   position: relative;
-  z-index: 2;   /* in front of the sheet as it slides down behind it */
+  z-index: 2;   /* in front of the sheet as it slides behind */
   padding: var(--sp-2) var(--gutter) env(safe-area-inset-bottom);
   background: var(--panel);
   border-top: 1px solid var(--divider);
 }
 
-/* The chord list and the recent chords: a slim row of chips that scrolls sideways if it must */
-.dock-recent { display: flex; align-items: center; gap: 6px; height: var(--recent-h); margin-bottom: var(--sp-2); }   /* clear of the buttons below */
+.dock-recent { display: flex; align-items: center; gap: 6px; height: var(--recent-h); margin-bottom: var(--sp-2); }
 .dock-recent[hidden] { display: none; }
 .recent-chips {
   flex: 1;
   min-width: 0;
   display: flex;
   gap: 6px;
-  /* Room inside the scrolling edge (taken back by the margin), so the clip
-     never shaves the round ends of a chip, nor its focus ring */
+  /* room inside the scrolling edge (taken back by the margin) so chip ends and focus rings are not clipped */
   margin: -4px;
   padding: 4px;
   list-style: none;
   overflow-x: auto;
 }
-/* The dock's (and the quick bar's) list: no scrollbar of its own, a thin
-   bar under it instead (below); the chord panel's, wide screens: a row like
-   the shapes' and the groups', with the site's scrollbar */
+/* the dock's (and quick bar's) list: no scrollbar, a thin bar under it
+   instead; the chord panel's (wide): the native scrollbar */
 #dockRecentList { scrollbar-width: none; }
 #dockRecentList::-webkit-scrollbar { display: none; }
 #recentList { margin: -4px -4px calc(-1 * var(--scroll-gap)); padding: 4px 4px var(--scroll-gap); overflow-y: hidden; }
-/* Phones: in the dock, the list only scrolls sideways; a swipe on it never
-   scrolls the page behind (the browser could otherwise pan both ways once
-   a swipe starts sideways, past setupDockTouch). Wide screens: in the quick
-   bar, part of the page, which scrolls from it as from anywhere. */
+/* Phones: in the dock, the list only pans sideways, so a swipe never
+   scrolls the page behind (the browser could pan both ways once a swipe
+   starts). Wide: in the quick bar, part of the page. */
 #dock .recent-chips { touch-action: pan-x; }
-.recent-chips li { -webkit-touch-callout: none; }   /* (held: a chip dragged, no iPhone menu for it) */
-/* The dock's row: its scrollbar is hidden (it would push the chips around);
-   when the chips do not all fit, a thin bar under them shows how far along
-   the row is and that it scrolls (app.js sizes and moves its thumb) */
+.recent-chips li { -webkit-touch-callout: none; }   /* held: a chip is dragged, no iPhone menu */
+/* the dock row's scrollbar is hidden (it would push the chips around); when
+   the chips overflow, a thin bar under them shows position (app.js moves its thumb) */
 .recent-scroll { position: relative; flex: 1; min-width: 0; }
 .scroll-hint {
   position: absolute;
@@ -1720,13 +1547,10 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   visibility: hidden;
 }
 .recent-scroll.scrolls .scroll-hint { visibility: visible; }
-/* With the bar shown, the chips and the bin go up to the middle of the
-   room above it (--row-lift: from the edge above the row, through its
-   padding, to the bar, 3px under the row), the bar staying where it is:
-   the phone's dock, and the quick bar when the list has a row of its own
-   above the steppers (set there). When the list shares one row with the
-   steppers, the bar goes a little lower instead (and the chips stay). */
-.dock-recent { --row-lift: calc((var(--sp-2) - 3px) / 2); }   /* (the dock's padding) */
+/* With the bar shown, the chips and bin rise to the middle of the room
+   above it (--row-lift) while the bar stays put; when the list shares a
+   row with the steppers, the bar goes a little lower instead. */
+.dock-recent { --row-lift: calc((var(--sp-2) - 3px) / 2); }
 .dock-recent:has(.recent-scroll.scrolls) :is(.recent-chips, .recent-clear) { position: relative; top: calc(-1 * var(--row-lift)); }
 .scroll-hint i {
   position: absolute;
@@ -1740,17 +1564,15 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 }
 .chip.recent { height: var(--recent-h); padding: 0 14px; }
 .chip.recent.selected { background: var(--chord); color: var(--on-chord); }
-/* Phones: a little tighter, so eight short chords fit on most screens */
+/* phones: a little tighter, so eight short chords fit on most screens */
 .dock-recent .recent-chips { gap: 5px; }
-.dock-recent .recent-clear { margin-left: var(--sp-2); }   /* (a little apart from the chips: not taken for one more of them) */
+.dock-recent .recent-clear { margin-left: var(--sp-2); }   /* a little apart, so it is not taken for another chip */
 .dock-recent .chip.recent { padding: 0 10px; }
 .dock-recent li.on .chip.recent, .dock-recent li.trail .chip.recent { padding-right: 6px; }
-/* The chord on screen: its chip and an × to remove it, as one pink pill
-   (the ×, and the recent chords' +: 24px, a finger's least, 3 to 4px in
-   from the chip's edges; 22px with a pointer, in a 28px chip, see the wide
-   screens' rules) */
+/* The shown chord's list chip and its × form one pink pill. The × and the
+   + are 24px (a finger's minimum), 22px in a 28px chip with a pointer. */
 .recent-chips li.on { display: flex; align-items: center; border-radius: var(--r-pill); background: var(--chord); }
-.recent-chips li.on .chip { padding-right: 6px; background: transparent; }   /* the pill paints it: a short chip's own, tighter rounding would show at the left end */
+.recent-chips li.on .chip { padding-right: 6px; background: transparent; }   /* the pill paints it: the chip's own tighter rounding would show at the left end */
 .recent-remove {
   flex: none;
   display: grid;
@@ -1761,28 +1583,26 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--shade);   /* a darker pink: the white × stands out */
+  background: var(--shade);
   color: var(--on-chord);
   cursor: pointer;
 }
 .recent-remove .ico { width: 12px; height: 12px; }
-.recent-remove:focus-visible { outline: 2px solid var(--on-chord); outline-offset: 1px; }   /* inside the pink pill: a white ring */
-/* The recent chords, after a thin line: dashed outlines (they come and go
-   by themselves), each with a + to put it in the list; the chord on screen
-   in pink */
+.recent-remove:focus-visible { outline: 2px solid var(--on-chord); outline-offset: 1px; }
+/* recent chords, after a thin line: dashed outlines (they come and go by
+   themselves), each with a + to add it; the shown one in pink */
 .recent-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 3px; background: var(--divider); }
 .recent-chips li.trail { position: relative; display: flex; align-items: center; border-radius: var(--r-pill); }
-/* Its dashed edge: drawn (a browser's dashed line has short dashes, close
-   to dots), along the pill's edge */
+/* the dashed edge is drawn: CSS dashed lines have short dashes, near dots */
 .trail-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .trail-edge rect { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: var(--dash, 6 4); }
 .recent-chips li.trail .chip { padding-right: 6px; background: transparent; color: var(--muted); }
-.recent-chips li.trail.bare .chip { padding-right: 14px; }   /* no + (the list is full) */
+.recent-chips li.trail.bare .chip { padding-right: 14px; }
 .dock-recent .recent-chips li.trail.bare .chip { padding-right: 10px; }
-.recent-chips li.trail.on { background: transparent; }   /* (not the list's pink pill) */
-.recent-chips li.trail.on .trail-edge rect { stroke: var(--chord); stroke-dasharray: none; }   /* the chord on screen: a solid pink edge (hovering one: dashed pink) */
+.recent-chips li.trail.on { background: transparent; }
+.recent-chips li.trail.on .trail-edge rect { stroke: var(--chord); stroke-dasharray: none; }
 .recent-chips li.trail.on .chip { color: var(--chord); }
-.recent-chips li.trail.on .chip-num { color: var(--text); }   /* (its numeral: not the white of a pink chip's, on no pink here) */
+.recent-chips li.trail.on .chip-num { color: var(--text); }
 .recent-pin {
   flex: none;
   display: grid;
@@ -1800,10 +1620,9 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .recent-pin .ico { width: 12px; height: 12px; }
 .recent-chips li.trail.on .recent-pin { background: var(--chord-soft); color: var(--chord); }
 .recent-pin:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-/* Reordering: hold a chip (or drag it with a mouse). It lifts out of the
-   row, bigger and with a shadow, and follows the pointer (a copy above
-   everything, so the row does not clip it); a dashed slot shows where it
-   will land, and the other chips slide aside. */
+/* Reordering: hold a chip (or drag with a mouse). A copy lifts above
+   everything (so the row does not clip it), follows the pointer, and a
+   dashed slot shows where it lands while the others slide aside. */
 .recent-chips li { transition: transform 150ms ease; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .recent-chips.reordering li { cursor: grabbing; }
 .recent-chips li.dragging { border-radius: var(--r-pill); background: transparent; box-shadow: inset 0 0 0 1.5px var(--chord-line); }
@@ -1817,14 +1636,13 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   margin: 0;
   pointer-events: none;
   cursor: grabbing;
-  /* (app.js: its top is the row's, moved along it under the pointer,
-     grown around the point it is held by) */
+  /* app.js sets its position: along the row under the pointer, scaled around the point held */
 }
 .chip-lift .recent-chips { display: block; margin: 0; padding: 0; overflow: visible; }
 .chip-lift .recent-chips li { display: flex; align-items: center; width: max-content; border-radius: var(--r-pill); box-shadow: 0 10px 24px var(--shadow); transition: none; }
-.chip-lift .recent-chips li.pinned { box-shadow: 0 10px 24px var(--shadow), 0 0 0 2px var(--chord); }   /* a list chip: a pink ring too (a recent one has its own edge) */
-.chip-lift .recent-chips li.trail, .chip-lift .recent-chips li.trail.on { background: var(--panel); }   /* a recent one: filled, nothing showing through it */
-.recent-clear {   /* a bin: start the list over (not an ×, which removes one chord) */
+.chip-lift .recent-chips li.pinned { box-shadow: 0 10px 24px var(--shadow), 0 0 0 2px var(--chord); }
+.chip-lift .recent-chips li.trail, .chip-lift .recent-chips li.trail.on { background: var(--panel); }   /* a recent chip: filled, so nothing shows through */
+.recent-clear {   /* a bin: clears the list (not an ×, which removes one chord) */
   flex: none;
   display: grid;
   place-items: center;
@@ -1832,17 +1650,17 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   height: var(--recent-h);
   margin-left: 2px;
   padding: 0;
-  border: 1px solid var(--border);   /* outlined, like the other buttons */
+  border: 1px solid var(--border);
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 .recent-clear .ico { width: 15px; height: 15px; }
-.recent-line { display: none; }   /* (the chord list and the recent chords: the dock's on phones, the quick bar's on wide screens) */
-.quick-bar { display: none; }   /* phones: the dock is the quick bar */
+.recent-line { display: none; }   /* phones show the dock's list; wide screens the quick bar's */
+.quick-bar { display: none; }
 .dock-shape { display: flex; align-items: center; gap: 6px; margin-bottom: var(--sp-1); }
-.dock-shape[hidden] { display: none; }   /* no chord selected, nor scale groups: only the tabs */
+.dock-shape[hidden] { display: none; }
 .dock-shape-info {
   flex: 1;
   min-width: 0;
@@ -1860,7 +1678,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   cursor: pointer;
 }
 .dock-symbol {
-  flex: 0 1 auto;   /* (its whole width first; less only past the room there is: fitInfo then shrinks its font) */
+  flex: 0 1 auto;   /* full width first; past the room, fitInfo shrinks its font */
   min-width: 0;
   display: inline-flex;
   align-items: center;
@@ -1872,62 +1690,54 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   font: 800 var(--fs-md)/1 var(--font);
   max-width: 100%;
   overflow: hidden;
-  white-space: nowrap;   /* one line, whole: the name takes the room it needs (the lines beside it make do); a smaller font only past the room there is (fitInfo) */
+  white-space: nowrap;
 }
 .dock-symbol:empty { display: none; }
-.dock-symbol .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0.35em 0; margin: -0.35em 0; }   /* (the padding keeps j and brackets whole, as .inst-name) */   /* (past the smallest size: cut short, the whole name in its tooltip) */
-.dock-shape.groups .dock-symbol { background: var(--scale); color: var(--on-scale); }   /* stepping the scale's groups */
+.dock-symbol .tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0.35em 0; margin: -0.35em 0; }   /* the padding keeps descenders and brackets whole */   /* past the smallest size: cut, the whole name in the tooltip */
+.dock-shape.groups .dock-symbol { background: var(--scale); color: var(--on-scale); }
 .dock-tab { flex: 1 1 0; display: grid; min-width: 2.6em; line-height: 1.2; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
 .dock-tab > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Its lines trimmed to their capitals and baseline (as .pill-label), so
-   they sit in the middle of the name beside them whatever the font; the
-   padding keeps g and y whole within the cut */
+/* lines trimmed to cap height and baseline so they centre on the name beside them; padding keeps descenders */
 @supports (text-box: trim-both cap alphabetic) {
   .dock-tab { row-gap: 5px; }
   .dock-tab > * { text-box: trim-both cap alphabetic; padding: 0.35em 0; margin: -0.35em 0; }
 }
-.dock-count { font: 600 var(--fs-xs)/1.3 var(--font); color: var(--muted); }   /* the shape's (or group's) number above the tab */
+.dock-count { font: 600 var(--fs-xs)/1.3 var(--font); color: var(--muted); }
 .dock-msg { font: 500 var(--fs-sm)/1.3 var(--font); color: var(--muted); }
 .dock-words { font-family: var(--font); }   /* a group's frets, a keyboard shape's notes: words, not tab */
 
-/* Name a chord. Phones: its bar takes the place of the chord list, the
-   shape bar and the tabs, each row at the height of the one it replaces
-   (so --dock-h holds): its title, Mute and Clear; the name with its arrows
-   (other names for the same notes) and Play; then Cancel and Select where
-   the tabs were. What cannot be used meanwhile is hidden (on wide screens,
-   less: see there); the instrument menu stays as plain text (the neck the
-   notes are on) and the neck panel is outlined in the accent colour, so
-   the mode shows. */
+/* Name a chord. Phones: its bar replaces the chord list, the stepper and
+   the tabs, each row at the height of the one it replaces (so --dock-h
+   holds): title, Mute and Clear; the name with its arrows and Play; then
+   Cancel and Select. Unusable controls are hidden; the instrument menu
+   stays as plain text and the neck panel gets an accent outline. */
 .namer[hidden] { display: none; }
 .namer:focus { outline: none; }
 .namer-head { display: flex; align-items: center; gap: var(--sp-2); height: var(--recent-h); margin-bottom: var(--sp-1); }
 .namer-title { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; margin-right: auto; color: var(--accent); font: 700 var(--fs-xs)/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .namer-title .ico { flex: none; width: 16px; height: 16px; }
-.namer-title .tx { text-box: trim-both cap alphabetic; }   /* (centred on its capitals, with the icon, as .pill-label) */
-/* Mute: an icon on phones (a speaker, crossed out when on), with its word on wide screens */
+.namer-title .tx { text-box: trim-both cap alphabetic; }
 .namer-mute { gap: 6px; }
 .namer-mute .ico { width: 16px; height: 16px; }
 .namer-mute .tx, .namer-mute .sound-off, .namer-mute[aria-pressed="true"] .sound-on { display: none; }
 .namer-mute[aria-pressed="true"] .sound-off { display: block; }
 .namer-mute[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .btn.small.namer-mute { width: var(--chip-h); padding: 0; }
-/* Phones with less room for the title (fitNamer): "Name" (.short), then
-   its pencil alone (.brief), the words still read out whole; the buttons
-   never narrower */
+/* phones short of room (fitNamer): "Name" (.short), then the pencil alone
+   (.brief), the words still read out; buttons never narrower */
 .namer-head .btn { flex: none; }
-.namer.short .namer-title .tx-more, .namer.brief .namer-title .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* (as .sr-only) */
-.btn.small.namer-move { flex: none; width: var(--chip-h); padding: 0; }   /* (the shape moved a fret: an arrow, no word) */
+.namer.short .namer-title .tx-more, .namer.brief .namer-title .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn.small.namer-move { flex: none; width: var(--chip-h); padding: 0; }
 .namer-move .ico { width: 16px; height: 16px; }
 .namer-result { display: flex; align-items: center; gap: 6px; height: var(--control-h); }
 .namer-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-1); }
-.namer-name .dock-tab { flex: 1 1 0; }   /* (the name first: its number and the notes take what is left) */
-/* What the name means, on its own line above it. With Cancel and Select
-   at a small button's height, the rows add up to those they replace (the
-   shape bar and the tabs, see --dock-h). */
+.namer-name .dock-tab { flex: 1 1 0; }
+/* the meaning on its own line above the name; with Cancel and Select at a
+   small button's height, the rows add up to those they replace (--dock-h) */
 .namer-caption {
   --h: calc(2 * var(--sp-1) + var(--tab-h) - var(--chip-h) - var(--sp-2));
   height: var(--h);
-  margin: 0 0 calc(var(--sp-2) - var(--sp-1));   /* (the room the title row leaves under it, see .namer-head) */
+  margin: 0 0 calc(var(--sp-2) - var(--sp-1));
   overflow: hidden;
   font: 600 var(--fs-sm)/var(--h) var(--font);
   color: var(--text);
@@ -1939,16 +1749,14 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 body.naming .dock-recent, body.naming .dock-shape, body.naming .tabs, body.naming .sheet,
 body.naming .share-btn, body.naming .neck.vertical .group-layer, body.naming .neck.vertical .group-bar { display: none; }
 body.naming .inst-btn { border-color: transparent; background: transparent; cursor: default; }
-body.naming .inst-btn::after { display: none; }   /* no arrow: not a menu meanwhile */
+body.naming .inst-btn::after { display: none; }
 body.naming .neck-panel { border-color: var(--accent); }
-/* A custom shape (kept from Name a chord): a bookmark before its place, as a saved tuning's */
 .chip.custom .ico { flex: none; width: 13px; height: 13px; margin-right: -2px; color: var(--muted); }
 .chip.custom.selected .ico { color: var(--on-chord); opacity: 0.8; }
-#chordShapeNote { font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0; }   /* (x32010 as written: the font would turn an x between digits into ×) */
-#chordShapeNote .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -1px; color: var(--muted); }   /* (the same, before the shape's place by the chord's card, phones) */
+#chordShapeNote { font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0; }   /* x32010 as written: the font would turn an x between digits into × */
+#chordShapeNote .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -1px; color: var(--muted); }
 
 .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); padding: var(--sp-1) 0 var(--sp-2); }
-/* Each tab is a soft rounded button; the open one is tinted purple */
 .tab {
   display: grid;
   justify-items: center;
@@ -1970,18 +1778,17 @@ body.naming .neck-panel { border-color: var(--accent); }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 12px;   /* (a swatch's: the Setup tab has none, its rows line up with the others all the same) */
+  min-height: 12px;   /* a swatch's height: the Setup tab has none, but its rows still line up */
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .tab-value { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-/* The label and the value trimmed to their capitals and baseline: 12px
-   between the label's baseline and the value's capitals, the two in the
-   middle of the tab (the padding keeps g and y whole within the cut) */
+/* label and value trimmed to cap height and baseline: 12px from the label's
+   baseline to the value's capitals, centred in the tab */
 @supports (text-box: trim-both cap alphabetic) {
-  .tab { gap: 10.4px; padding-top: 6.2px; padding-bottom: 7.8px; }   /* (+ the label row's room round its capitals, as tall as the swatch: 12px in all; the padding: as much room above the capitals as under the baseline) */
+  .tab { gap: 10.4px; padding-top: 6.2px; padding-bottom: 7.8px; }
   .tab-value { text-box: trim-both cap alphabetic; padding: 0.35em 0; margin: -0.35em 0; }
 }
 .tab[aria-pressed="true"] {
@@ -1994,7 +1801,7 @@ body.naming .neck-panel { border-color: var(--accent); }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 100%;   /* right on top of the dock bar */
+  bottom: 100%;
   z-index: 1;
   max-height: 56vh;                                            /* older browsers */
   max-height: min(56dvh, calc(100dvh - var(--dock-h) - 160px)); /* leave some neck visible */
@@ -2005,23 +1812,20 @@ body.naming .neck-panel { border-color: var(--accent); }
   border-top: 1px solid var(--divider);
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   box-shadow: 0 -12px 32px var(--shadow);
-  transform: translateY(100%);   /* closed: slid down behind the dock bar */
+  transform: translateY(100%);
   visibility: hidden;
   transition: transform 220ms ease, visibility 0s linear 220ms;
 }
 .sheet.open { transform: none; visibility: visible; transition: transform 220ms ease; }
-/* Very short screens (500px or less: a phone on its side): the neck left
-   above would leave the sheet little room (374px tall: 29px to scroll;
-   320px: none), so it opens to the full height above the dock bar, which
-   keeps its tabs and handle */
+/* very short screens (a phone on its side): the neck above would leave the
+   sheet almost no room, so it opens to the full height above the dock bar */
 @media (max-height: 500px) {
   .sheet {
     max-height: calc(100vh - var(--dock-h));    /* older browsers */
     max-height: calc(100dvh - var(--dock-h));
   }
 }
-/* Under the handle, which is taller than the corners are round, so the
-   scrollbar never runs into them */
+/* under the handle (taller than the corner radius), so the scrollbar never runs into the corners */
 .sheet-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sheet .panel { display: none; border: 0; border-radius: 0; background: transparent; padding-top: 0; }
 .sheet .panel.active { display: block; }
@@ -2035,35 +1839,31 @@ body.naming .neck-panel { border-color: var(--accent); }
   background: var(--panel);
   cursor: pointer;
 }
-.sheet-close span { width: 40px; height: 5px; border-radius: var(--r-pill); background: var(--line); }   /* the handle: visible (3:1), still quiet */
-/* The sheet clips at its edges: the focus ring goes around the handle itself */
+.sheet-close span { width: 40px; height: 5px; border-radius: var(--r-pill); background: var(--line); }
+/* the sheet clips its edges: the focus ring goes around the handle itself */
 .sheet-close:focus-visible { outline: none; }
 .sheet-close:focus-visible span { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* Phones in portrait: Strum becomes a square play button to leave room for the tab */
 @media (max-width: 429px) {
   .strum-label { display: none; }
   #dockStrum, #namerPlay { width: var(--control-h); padding: 0; }
 }
-/* Phones in portrait, naming: slimmer arrows and pill, to leave the name
-   whole */
 @media (max-width: 429px) {
   .namer-step.btn.icon { width: 34px; }
   .namer .dock-symbol { padding: 0 8px; }
 }
-/* Very small phones: the chord name is already in the Chord tab below */
+/* the smallest phones: the chord name is already in the Chord tab */
 @media (max-width: 349px) {
   .dock-symbol { display: none; }
-  .namer .dock-symbol:not(:empty) { display: inline-flex; }   /* (naming: the name is what matters) */
+  .namer .dock-symbol:not(:empty) { display: inline-flex; }
   .tabs { gap: var(--sp-1); }
   .tab { padding-left: 2px; padding-right: 2px; }
   .tab-value { font-size: var(--fs-xs); }
 }
 
-/* ==========================================================================
-   Picker popup (every menu: instrument, tuning, capo, roots, chord and
-   scale types, inversion): tap a tile to choose
-   ========================================================================== */
+/* --- Picker popup ---
+   Every menu (instrument, tuning, capo, roots, chord and scale types,
+   inversion): tap a tile to choose. */
 .picker {
   width: min(560px, calc(100vw - 24px));
   max-height: min(82vh, 700px);
@@ -2088,10 +1888,8 @@ body.naming .neck-panel { border-color: var(--accent); }
   border-bottom: 1px solid var(--divider);
 }
 .picker-head .btn { border-color: transparent; color: var(--muted); }
-/* A menu's switch (the capo's Names from capo): on the title row, by the ×, as a panel's */
 .picker-tools { display: flex; margin-left: auto; }
 .picker-tools:empty { display: none; }
-/* (narrow phones: no room for it by the title and the ×, on a line of its own under them, on the right, as panels' switches wrap) */
 @media (max-width: 359px) {
   .picker-head:has(.picker-tools:not(:empty)) { flex-wrap: wrap; row-gap: var(--sp-1); padding-bottom: var(--sp-3); }
   .picker-tools { order: 3; flex-basis: 100%; justify-content: flex-end; }
@@ -2101,44 +1899,37 @@ body.naming .neck-panel { border-color: var(--accent); }
   gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
   overflow-y: auto;
-  overscroll-behavior: contain;   /* scrolling the list to its end does not scroll the page */
+  overscroll-behavior: contain;
 }
-/* A list that runs down to the popup's bottom edge stops short of its round
-   corners (most of the room under the last tiles is outside the scrolling
-   list rather than inside it), so its scrollbar is never cut by them; what
-   stays inside is the room for a tile's focus ring. The other popups end
-   with their buttons, under the list. */
-.picker-body:last-child { padding-bottom: 4px; margin-bottom: calc(var(--r-xl) - 1px); }   /* the corner's radius, inside the popup's border */
-/* While a popup is open the page behind it stays put (the gutter keeps a
-   desktop scrollbar's room, so nothing shifts: see html). The popup's backdrop does
-   not reach into that gutter, which shows the page's own background (the
-   html's, see html): it takes the colour the backdrop makes of the page's,
-   fading to it as the backdrop fades in (its time and easing, see
-   .picker::backdrop), and back at once as it goes (the transition only
-   on the way in); the page itself painted by the body meanwhile, as tall
-   as the window at least, so nothing is darkened twice */
+/* A list ending at the popup's bottom stops short of its rounded corners
+   (the room below the last tiles is outside the scroller), so its scrollbar
+   is never cut by them; only a focus ring's room stays inside. */
+.picker-body:last-child { padding-bottom: 4px; margin-bottom: calc(var(--r-xl) - 1px); }
+/* While a popup is open the page behind stays put (overflow hidden; the
+   html rule's gutter keeps the scrollbar's room). The backdrop does not
+   cover that gutter, which shows the html background, so the html takes the
+   colour the backdrop gives the page, fading in with it (its timing: see
+   .picker::backdrop) and back at once; the body paints the page meanwhile
+   (at least the window's height) so nothing is darkened twice. */
 html:has(dialog[open]) {
   overflow: hidden;
   background-color: color-mix(in srgb, #000 calc(var(--backdrop-a) * 100%), var(--bg));
   transition: background-color 170ms ease-out;
 }
 html:has(dialog[open]) body { min-height: 100vh; }
-/* The line under the tiles: the teal dot's legend (see .pick.fits) */
 .picker-note { display: flex; align-items: center; gap: 7px; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--muted); }
 .picker-note::before { flex: none; }
-.picker-note.empty::before { display: none; }   /* no tile has the dot: no dot to explain */
+.picker-note.empty::before { display: none; }
 .picker-label { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); }
-/* Section titles centred between two thin lines */
 .picker-label::before, .picker-label::after { content: ""; flex: 1; height: 1px; background: var(--divider); }
 .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); }
 
-/* Tiles: name on top; notes underneath, with the pink symbol tag beside them */
 .pick {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: center;
   column-gap: var(--sp-2);
-  row-gap: 7px;          /* space between the name and the notes */
+  row-gap: 7px;
   min-height: 52px;
   padding: 6px 10px;
   border: 1px solid var(--border);
@@ -2151,18 +1942,17 @@ html:has(dialog[open]) body { min-height: 100vh; }
   transition: border-color 100ms, background-color 100ms;
 }
 .pick-name {
-  grid-column: 1 / -1;                 /* the name gets the whole top line, up to two lines */
+  grid-column: 1 / -1;
   min-width: 0;
-  padding-top: 2px; margin-top: -2px;  /* room inside the clip for an accent on a capital (É), the text where it was */
-  overflow-wrap: anywhere;             /* a long word (a saved tuning's name) breaks rather than runs out */
+  padding-top: 2px; margin-top: -2px;  /* room inside the clip for an accent on a capital (É) */
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-/* Every tile has the same size, whatever its name */
 .picker-grid:not(.roots) .pick { height: 78px; min-height: 0; }
-.pick-tag {   /* (as the degree badges: 18px high) */
+.pick-tag {
   grid-row: 2;
   grid-column: 2;
   align-self: center;
@@ -2180,9 +1970,9 @@ html:has(dialog[open]) body { min-height: 100vh; }
 .pick-sub {
   grid-row: 2;
   grid-column: 1;
-  align-self: center;   /* (its line in the middle of the row: beside a tag, the tag's middle) */
+  align-self: center;
   min-width: 0;
-  padding: 1px 0; margin: -1px 0;      /* room inside the clip for accents and tails, the text where it was */
+  padding: 1px 0; margin: -1px 0;
   font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -2191,15 +1981,14 @@ html:has(dialog[open]) body { min-height: 100vh; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pick.none { color: var(--muted); }   /* "None", "No capo": a plain tile, quieter text */
+.pick.none { color: var(--muted); }
 .pick.none.selected { color: var(--text); }
 .pick.selected {
   background: var(--accent-soft);
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-/* Chords whose notes are all in the shown scale: a small teal dot in the
-   corner, the same dot as in the chord panel's "Every note is in" line */
+/* chords whose notes are all in the shown scale: a teal dot in the corner, as in the chord panel */
 .pick.fits { position: relative; }
 .pick.fits::after, .picker-note::before {
   content: "";
@@ -2209,16 +1998,15 @@ html:has(dialog[open]) body { min-height: 100vh; }
   background: var(--scale);
 }
 .pick.fits::after { position: absolute; top: 7px; right: 7px; }
-.picker-grid:not(.roots) .pick.fits .pick-name { padding-right: 12px; }   /* long names stay clear of the dot */
+.picker-grid:not(.roots) .pick.fits .pick-name { padding-right: 12px; }
 .pick.selected .pick-sub { color: var(--text-soft); }
-/* An icon before the name: the Custom tile's pencil (it opens the Tuning
-   popup), a saved tuning's bookmark. The name wraps under itself, not under
-   the icon; the icon sits level with the middle of the name's capitals
-   (on the baseline, then down by half its height less half a capital) */
+/* An icon before the name (Custom's pencil, a saved tuning's bookmark): the
+   name wraps under itself, and the icon sits level with the middle of the
+   name's capitals. */
 .pick-name.with-icon { display: flex; align-items: baseline; gap: 6px; }
 .pick-text {
   min-width: 0;
-  padding-top: 2px; margin-top: -2px;  /* (as .pick-name) */
+  padding-top: 2px; margin-top: -2px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2228,9 +2016,8 @@ html:has(dialog[open]) body { min-height: 100vh; }
 .pick-icon { flex: none; display: inline-flex; color: var(--muted); transform: translateY(calc(7.5px - 0.5cap)); }
 .pick-icon .ico { width: 15px; height: 15px; }
 .pick.selected .pick-icon { color: var(--text); }
-/* A tile with an × to remove it (a saved tuning): the × in its corner */
 .pick-wrap { position: relative; display: grid; }
-.pick-wrap .pick-name { padding-right: 26px; }   /* the name stays clear of the × */
+.pick-wrap .pick-name { padding-right: 26px; }
 .pick-remove {
   position: absolute;
   top: 6px;
@@ -2250,56 +2037,47 @@ html:has(dialog[open]) body { min-height: 100vh; }
 .pick-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .pick:active { filter: brightness(1.15); }
 
-/* Root picker: a grid of the 12 notes */
 .picker-grid.roots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .roots .pick { position: relative; height: 56px; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0; font-size: var(--fs-lg); font-weight: 700; }
-/* A root with two names: the one used at the top, the other one (dimmed)
-   at the bottom; one name, centred */
 .roots .pick.two { row-gap: 5px; }
 .roots .pick .pick-sub { text-align: center; font-size: var(--fs-sm); font-weight: 600; line-height: 1; }
 
-/* ==========================================================================
-   Hover effects only where there is a real pointer (no "stuck" hover after
-   a tap on touch screens)
-   ========================================================================== */
+/* --- Hover (real pointers only: no stuck hover after a tap) --- */
 @media (hover: hover) {
   .btn:not(:disabled):hover { border-color: var(--accent); }
   .btn.primary:not(:disabled):hover { filter: brightness(1.08); }
-  .about-link.support:hover { border-color: var(--chord); background: var(--chord-soft); }   /* stays pink */
+  .about-link.support:hover { border-color: var(--chord); background: var(--chord-soft); }
   .btn:not(:disabled):active { filter: none; }
   .select-btn:not(:disabled):hover { border-color: var(--accent-line); }
   .pick:hover { border-color: var(--accent); }
-  .pick-remove:hover { background: var(--danger-soft); color: var(--danger); }   /* the × to delete */
+  .pick-remove:hover { background: var(--danger-soft); color: var(--danger); }
   .btn.danger:not(:disabled):hover { border-color: var(--danger); background: var(--danger-soft); }
   .pill-toggle:not(:disabled):hover, .pill-select:not(:disabled):hover { border-color: var(--accent); }
   .lk-row:not(:disabled):hover { border-color: var(--tone); }
   .chip:hover { box-shadow: inset 0 0 0 1px var(--chord); }
-  /* A recent chip: its dashed edge lights up, not a ring inside it */
   .recent-chips li.trail .chip:hover { box-shadow: none; }
-  .recent-chips li.on .chip:hover { box-shadow: none; }   /* the chord on screen's list chip: already lit, no ring inside its pill */
+  .recent-chips li.on .chip:hover { box-shadow: none; }
   .recent-chips li.trail:hover .trail-edge rect { stroke: var(--chord); }
-  .group-chip:hover { box-shadow: inset 0 0 0 1px var(--scale); }   /* scale groups: the scale's colour */
-  .cell:hover { box-shadow: inset 0 0 0 99px var(--hover); }   /* (a shadow, not a background: an inlay's or an octave's own background stays under it) */
+  .group-chip:hover { box-shadow: inset 0 0 0 1px var(--scale); }
+  .cell:hover { box-shadow: inset 0 0 0 99px var(--hover); }   /* a shadow, not a background, so an inlay's or octave's shading stays under it */
   .cell.behind:hover, .cell.no-string:hover { box-shadow: none; }
   .key.black:hover { --veil: var(--hover-on-dark); }
-  .key.white:hover, .key.marked:hover { --veil: var(--hover-on-light); }   /* (a grey key, black or white: darker) */
+  .key.white:hover, .key.marked:hover { --veil: var(--hover-on-light); }
   .key:hover { background-image: linear-gradient(var(--veil), var(--veil)); }
-  .key:hover .note.chord.root, .key:hover .note.scale-root { box-shadow: 0 0 0 2px var(--veil), 0 0 0 2px var(--key-fill); }   /* (the gap round a root: veiled too, as the key) */
+  .key:hover .note.chord.root, .key:hover .note.scale-root { box-shadow: 0 0 0 2px var(--veil), 0 0 0 2px var(--key-fill); }
   .np-note:hover { border-color: var(--accent); }
   .dock-shape-info:hover { color: var(--text); }
   .tab:hover { border-color: var(--border); color: var(--text); }
   .tab[aria-pressed="true"]:hover { border-color: var(--accent-line); color: var(--accent); }
 }
 
-/* ==========================================================================
-   Wide screens (desktop, tablets, phones held sideways): horizontal neck,
-   panels below it, settings in the neck's header, no dock.
-   Keep in sync with WIDE_QUERY in app.js.
-   ========================================================================== */
+/* --- Wide screens (desktop, tablets, phones sideways) ---
+   Horizontal neck, panels below, settings in the neck's header, no dock.
+   Keep in sync with WIDE_QUERY in app.js. */
 @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
   .about-links, #about .about-links { flex-direction: row; justify-content: center; gap: var(--sp-4); }
   body { --dock-h: 0px; }   /* no dock bar: the panels are part of the page */
-  .recent-remove, .recent-pin { width: 22px; height: 22px; }   /* (in a 28px chip; see .recent-remove) */
+  .recent-remove, .recent-pin { width: 22px; height: 22px; }
   :root {
     --gutter: 20px;
     --control-h: 36px;
@@ -2308,7 +2086,7 @@ html:has(dialog[open]) body { min-height: 100vh; }
     --fs-xl: 1.5rem;
     --fs-display: 1.9rem;
     --label-w: 30px;
-    --row-h: 40px;         /* one string */
+    --row-h: 40px;
     --ruler-row: 28px;
   }
   body { padding-bottom: 0; }
@@ -2316,9 +2094,8 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .btn.wide-only { display: inline-flex !important; }
   .narrow-only { display: none !important; }
 
-  /* The chord and scale panels fold away to their title row (a click on
-     the arrow or the title): just the other one to work with. Folded, the
-     title says what it shows. */
+  /* the chord and scale panels fold to their title row (click the arrow or
+     title); folded, the title says what it shows */
   .theory-title { cursor: pointer; -webkit-user-select: none; user-select: none; }
   .panel-fold {
     display: inline-flex !important;
@@ -2339,13 +2116,10 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .panel.folded .panel-fold .ico { transform: rotate(-90deg); }
   .panel.folded > :not(.panel-head) { display: none !important; }
   .panel.folded .panel-head { margin-bottom: 0; }
-  .panel.folded { cursor: pointer; }   /* (a click on it unfolds it) */
+  .panel.folded { cursor: pointer; }
   .panel.folded:hover { border-color: var(--divider); }
   .fold-value { color: var(--muted); font-weight: 500; }
 
-  /* Header: title | Share | About */
-  /* Title bar: as wide as the neck under it (the top of the page reads as
-     one block); the panels below keep their narrower column */
   .top {
     max-width: 1400px;
     width: calc(100% - 40px);
@@ -2358,16 +2132,14 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .h1-sub { display: inline; }
   .btn.deselect { width: auto; padding: 0 14px; }
   .btn-label { display: inline; }
-  .btn.share-btn { width: auto; min-width: 112px; padding: 0 14px; }   /* icon and "Share", like Strum, Deselect, Play (wide enough for "Copied") */
-  .btn.settings-btn { width: auto; padding: 0 14px; }   /* the gear and "Settings" */
-  .btn.side-action { width: auto; padding: 0 14px; }   /* the bookmark and "Save", the copy icon and "Text" */
+  .btn.share-btn { width: auto; min-width: 112px; padding: 0 14px; }   /* icon and "Share", wide enough for "Copied" */
+  .btn.settings-btn { width: auto; padding: 0 14px; }
+  .btn.side-action { width: auto; padding: 0 14px; }
   /* In the neck's header: the capo menu as wide as its widest choice
      (fitPills), so choosing one moves nothing; the tuning menu as wide as
-     its name, at most 22 characters (TUNING_CHARS) */
+     its name, at most TUNING_CHARS. */
   #capoSelect { flex: none; width: var(--pill-w, auto); }
   #tuningSelect { flex: none; }
-  /* The neck's title: the instrument, and the reference pitch when not 440
-     ("Guitar  A = 432"): the tuning menu beside it names the tuning */
   .neck-title .inst-tname, .neck-title .inst-tuning:not(:has(.inst-pitch)) { display: none; }
   .neck-title .inst-pitch::before { content: none; }
   .bar .push-right { margin-left: auto; }
@@ -2375,42 +2147,33 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .panel { padding: 20px; }
   .swatch { width: 14px; height: 14px; }
 
-  /* Neck */
   .neck-panel { max-width: 1400px; margin: var(--sp-3) auto 0; width: calc(100% - 40px); padding: 20px 20px var(--sp-4); }
   .neck-head { display: flex; }
   .neck-panel .panel-head { margin-bottom: var(--sp-3); min-height: 32px; }
   .neck-panel h2 { font-size: var(--fs-lg); }
   .neck-scroll { padding-bottom: var(--scroll-gap); }
-  /* Room past the neck's right end for a degree badge there (one hangs past
-     its note: "♭13" on the last fret), taken from the panel's padding: the
-     neck ends where it did, the badge whole and where it belongs, and it no
-     longer makes the neck scroll (see fitScroll) */
+  /* Room past the neck's right end for a degree badge hanging past the last
+     fret ("♭13"), taken from the panel's padding, so it shows whole without
+     making the neck scroll (fitScroll). */
   .neck-scroll:has(> .neck.horizontal) { padding-right: 12px; margin-right: -12px; }
-  /* Before app.js draws the neck, its room is kept (six strings, the
-     usual case), so the panels below do not jump down when it appears */
+  /* before app.js draws the neck, keep room for six strings so the panels do not jump */
   .neck:empty { min-height: calc(var(--ruler-row) + 6 * var(--row-h)); }
 
-  /* Quick bar: the bottom of the neck panel, edge to edge (the panel's side
-     and bottom padding taken back), with the chord list, the chord's shapes
-     and the scale's groups (the phone dock's list and shape bar, moved here
-     by placeSettings, and the groups' own bar). It stays in its place: on
-     a short window the whole screen is left to the neck. */
+  /* Quick bar: the bottom of the neck panel, edge to edge, with the chord list
+     and the steppers (the phone dock's, moved here by placeSettings, plus the
+     groups' own bar). */
   .quick-bar:not([hidden]) {
     display: block;
     container-type: inline-size;
     margin: var(--sp-2) -20px calc(-1 * var(--sp-4));
     padding: var(--sp-3) 20px;
-    border-top: 1px solid var(--divider);   /* (no background of its own: the panel's shows, and its rounded border stays whole) */
+    border-top: 1px solid var(--divider);   /* no background of its own: the panel's shows and its rounded border stays whole */
   }
-  /* Name a chord: its bar in the quick bar's place. Two rows: the title,
-     Mute and Clear, with Cancel and Select at the end; under them, the
-     name with its arrows and Play. One row when the panel has room for it
-     all: the name, after a space, next to Cancel and Select (a line between
-     them). What the name means is beside it, and the arrows keep their
-     places from one name to the next (the name has a fixed room).
-     The chord panel and the quick bar are hidden meanwhile (they would
-     change the chord); the scale, the tuning, the capo and the neck's
-     switches stay, to try the notes against them. */
+  /* Name a chord: its bar in the quick bar's place. Two rows (title, Mute,
+     Clear, Cancel, Select; then the name, its arrows and Play), or one when
+     the panel has room. The name has a fixed width so the arrows stay put.
+     The chord panel and quick bar are hidden meanwhile (they would change the
+     chord); the scale, tuning, capo and switches stay. */
   .neck-panel { container: neck-panel / inline-size; }
   .namer:not([hidden]) {
     display: grid;
@@ -2420,7 +2183,7 @@ html:has(dialog[open]) body { min-height: 100vh; }
     gap: var(--sp-3) var(--sp-4);
     margin: var(--sp-2) -20px calc(-1 * var(--sp-4));
     padding: var(--sp-3) 20px;
-    border-top: 1px solid var(--divider);   /* (as the quick bar's) */
+    border-top: 1px solid var(--divider);
   }
   .namer-head { grid-area: head; height: auto; margin: 0; gap: var(--sp-3); }
   .namer-title { margin-right: var(--sp-2); }
@@ -2430,8 +2193,8 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .namer-caption { display: none; }
   .namer-actions { grid-area: actions; display: flex; padding: 0; }
   .namer-actions .btn { height: var(--control-h); min-width: 96px; }
-  /* Less room (fitNamer): the title row's icons alone; Cancel and Select
-     narrower; then those two on their own row at the bottom */
+  /* less room (fitNamer): icons only on the title row; Cancel and Select
+     narrower; then those two on their own row */
   .namer.tight .btn.small.namer-mute { width: var(--chip-h); padding: 0; }
   .namer.tight .namer-mute .tx { display: none; }
   .namer.snug .namer-actions .btn { min-width: 0; padding: 0 var(--sp-4); }
@@ -2443,47 +2206,41 @@ html:has(dialog[open]) body { min-height: 100vh; }
     .namer-actions { padding-left: var(--sp-4); border-left: 1px solid var(--divider); }
   }
   body.naming .sheet { display: block; }
-  body.naming #panelChord, body.naming .triads-line { display: none; }   /* (a triad would change the chord) */
+  body.naming #panelChord, body.naming .triads-line { display: none; }   /* a triad would change the chord */
 
-  .sheet .panel { scroll-margin-top: var(--sp-3); }   /* a stepper's middle button, its panel with no card (no chord, no scale): scrolled to its top, with this room above (see showPanel) */
-  /* Room for it: the list on its own row, the steppers under it, side by
-     side (one row when the list still has room enough there, below) */
+  .sheet .panel { scroll-margin-top: var(--sp-3); }   /* a panel with no card (no chord, no scale) scrolls to its top with this room above (showPanel) */
   .quick-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--sp-3) var(--sp-4); }
-  .quick-inner .dock-recent { grid-column: 1 / -1; margin: 0; --row-lift: calc((var(--sp-3) - 3px) / 2); }   /* (the quick bar's padding: see .scroll-hint) */
-  .quick-inner .recent-scroll { flex: 0 1 auto; }   /* (as wide as its chips, the bin right after them; scrolling once they no longer fit) */
-  /* The two steppers share their row, half each, a thin line between them
-     (placed there, see order): the shape (or group) takes what its arrows
-     and button leave, a width set by the window, not by the name, so the
-     arrows keep their places */
-  .quick-inner .dock-shape { min-width: 0; width: 100%; max-width: 480px; margin: 0; }   /* (no wider: on a wide window, one at each end) */
+  .quick-inner .dock-recent { grid-column: 1 / -1; margin: 0; --row-lift: calc((var(--sp-3) - 3px) / 2); }
+  .quick-inner .recent-scroll { flex: 0 1 auto; }
+  /* The two steppers share their row, half each, with a thin line between:
+     their width comes from the window, not the name, so the arrows stay put. */
+  .quick-inner .dock-shape { min-width: 0; width: 100%; max-width: 480px; margin: 0; }
   .quick-inner .dock-shape-info { flex: 1 1 0; width: auto; }
   .quick-inner #dockShapeBar { grid-column: 1; order: 1; justify-self: start; }
   .quick-inner #quickGroupBar { grid-column: 3; order: 3; justify-self: end; }
-  /* Alone on its row, a stepper is at the left, its shape 200px wide */
   .quick-inner #dockShapeBar:has(+ #quickGroupBar[hidden]), .quick-inner #dockShapeBar[hidden] + #quickGroupBar { grid-column: 1 / -1; justify-self: start; width: auto; }
   .quick-inner #dockShapeBar:has(+ #quickGroupBar[hidden]) .dock-shape-info, .quick-inner #dockShapeBar[hidden] + #quickGroupBar .dock-shape-info { flex: none; width: 200px; }
   .quick-inner::after { content: ""; grid-column: 2; order: 2; width: 1px; height: 28px; background: var(--divider); }
   .quick-inner:has(> #dockShapeBar[hidden], > #quickGroupBar[hidden])::after { display: none; }
-  @container (min-width: 1101px) { .quick-inner::after { visibility: hidden; } }   /* (each at its full width, well apart, more than 140px: no line between them) */
-  /* One row: the list, then the steppers, each after a thin line, once the
-     list keeps room enough there (the only chord list on wide screens):
-     about 500px, beside both steppers or one. Strum and Play square at
-     first (their icons), their words back once there is room for them too */
+  @container (min-width: 1101px) { .quick-inner::after { visibility: hidden; } }
+  /* One row (the list, then each stepper after a thin line) once the list
+     keeps about 500px; Strum and Play show their words only when there is
+     room for those too. */
   @container (min-width: 1214px) {
     .quick-inner { display: flex; gap: var(--sp-4); }
-    .quick-inner::after { display: none; }   /* the lines are the steppers' own */
+    .quick-inner::after { display: none; }
     .quick-inner .dock-recent { flex: 1 1 0; min-width: 0; --row-lift: 0px; }
-    .quick-inner .scroll-hint { bottom: -8px; }   /* (sharing the row: lower, see .scroll-hint) */
+    .quick-inner .scroll-hint { bottom: -8px; }
     .quick-inner #dockShapeBar, .quick-inner #quickGroupBar,
     .quick-inner #dockShapeBar[hidden] + #quickGroupBar { flex: none; padding-left: var(--sp-4); border-left: 1px solid var(--divider); }
     .quick-inner .dock-shape { width: auto; max-width: none; }
     .quick-inner .dock-shape-info { flex: none; width: 200px; }
     .quick-inner #dockRecent[hidden] + #dockShapeBar,
-    .quick-inner #dockRecent[hidden] + #dockShapeBar[hidden] + #quickGroupBar { padding-left: 0; border-left: 0; }   /* first in the row: no line */
+    .quick-inner #dockRecent[hidden] + #dockShapeBar[hidden] + #quickGroupBar { padding-left: 0; border-left: 0; }
   }
   @container (min-width: 842px) {
     .quick-inner:has(> .dock-shape[hidden]) { display: flex; gap: var(--sp-4); }
-    .quick-inner:has(> .dock-shape[hidden])::after { display: none; }   /* the lines are the steppers' own */
+    .quick-inner:has(> .dock-shape[hidden])::after { display: none; }
     .quick-inner:has(> .dock-shape[hidden]) .dock-recent { flex: 1 1 0; min-width: 0; --row-lift: 0px; }
     .quick-inner:has(> .dock-shape[hidden]) .scroll-hint { bottom: -8px; }
     .quick-inner:has(> .dock-shape[hidden]) #dockShapeBar, .quick-inner:has(> .dock-shape[hidden]) #quickGroupBar,
@@ -2491,17 +2248,14 @@ html:has(dialog[open]) body { min-height: 100vh; }
     .quick-inner:has(> .dock-shape[hidden]) .dock-shape { width: auto; max-width: none; }
     .quick-inner:has(> .dock-shape[hidden]) .dock-shape-info { flex: none; width: 200px; }
     .quick-inner:has(> .dock-shape[hidden]) #dockRecent[hidden] + #dockShapeBar,
-    .quick-inner:has(> .dock-shape[hidden]) #dockRecent[hidden] + #dockShapeBar[hidden] + #quickGroupBar { padding-left: 0; border-left: 0; }   /* first in the row: no line */
+    .quick-inner:has(> .dock-shape[hidden]) #dockRecent[hidden] + #dockShapeBar[hidden] + #quickGroupBar { padding-left: 0; border-left: 0; }
   }
-  /* Short of room (a small window, a phone on its side): Strum and Play
-     become square buttons, as on phones held upright, when both steppers no
-     longer fit side by side at their full width */
+  /* short of room for both steppers at full width: Strum and Play become square buttons */
   @container (max-width: 779px) {
     .quick-inner:not(:has(> .dock-shape[hidden])) .strum-label { display: none; }
     .quick-inner:not(:has(> .dock-shape[hidden])) .dock-shape .btn.primary { width: var(--control-h); padding: 0; }
   }
-  /* ... and while they share the list's row with too little room for their
-     words (Strum 58px more, Play 48: see the one-row widths above) */
+  /* likewise while they share the list's row without room for their words */
   @container (min-width: 1214px) and (max-width: 1319.98px) {
     .quick-inner:not(:has(> .dock-shape[hidden])):has(> #dockRecent:not([hidden])) .strum-label { display: none; }
     .quick-inner:not(:has(> .dock-shape[hidden])):has(> #dockRecent:not([hidden])) .dock-shape .btn.primary { width: var(--control-h); padding: 0; }
@@ -2511,33 +2265,25 @@ html:has(dialog[open]) body { min-height: 100vh; }
     .quick-inner:has(> .dock-shape[hidden]):has(> #dockRecent:not([hidden])) .dock-shape .btn.primary { width: var(--control-h); padding: 0; }
   }
 
-  /* Settings as a row of compact pills in the neck's header */
   .settings, .switch-row { display: flex; flex-wrap: wrap; align-items: center; }
   .switch-row .pill-toggle { padding: 0 14px 0 var(--sp-2); gap: var(--sp-2); }
-  /* Chord and scale switches at the right end of the panel's title row
-     (moved there by placeSettings), the shape count next to the title */
-  /* ... each of them, and each of the neck's settings, an item of the title
-     row itself: as many as fit beside the title, on the right, and the last
-     ones (from the right) on the next line when they do not all fit, on the
-     right too (a narrow screen on its side) */
+  /* each switch, and each neck setting, is an item of the title row itself:
+     those that do not fit wrap to the next line, right-aligned */
   .panel-head .switch-row, .neck-head .settings-slot, .neck-head .settings { display: contents; }
-  /* The neck's header (fitNeckHead): the title, the tuning and the capo on
-     the left; the switches, then the tools, on the right. On two lines
-     (.two): the title and the tools; the tuning, the capo and the switches.
-     Its lines 12px apart (half of it about each item: none about the line
-     break, which takes a line of its own) */
+  /* The neck's header (fitNeckHead): title, tuning and capo on the left;
+     switches, then tools, on the right. On two lines (.two): title and tools;
+     then tuning, capo and switches. Lines 12px apart (6px around each item). */
   .neck-panel .neck-head { row-gap: 0; margin-top: -6px; margin-bottom: 6px; }
   .neck-head > .neck-title, .neck-head .settings > * { margin-block: 6px; }
-  .neck-panel .neck-head > .neck-title { flex: none; margin-right: 0; }   /* (not pushed away from the tuning, as a panel's title is from what follows it; never squeezed: cut short instead, see fitNeckHead) */
+  .neck-panel .neck-head > .neck-title { flex: none; margin-right: 0; }   /* never squeezed: cut short instead (fitNeckHead) */
   .neck-title .inst-label { min-width: 0; }
-  .neck-title .inst-name { flex: 0 1 auto; min-width: 0; }   /* (here the name gives way, "…", the pitch kept whole: the tuning is not in it) */
+  .neck-title .inst-name { flex: 0 1 auto; min-width: 0; }
   .neck-title .inst-tuning { flex: none; }
   .neck-head #tglOctaves, body.piano .neck-head #tglFlats, .neck-head.two .tuning-row { margin-left: auto; }
-  /* The chord and scale panels' title rows on two lines (.two, see
-     fitPanelHeads): the title, its count and the panel's button (Name a
-     chord; Groups); the switches under them, at the right. Folded, no
-     Alternative root: a folded panel's root is not in view to rename */
-  .panel-head > .theory-title { flex: none; min-width: 0; }   /* (never squeezed: cut short instead, see fitPanelHeads) */
+  /* Chord and scale title rows on two lines (.two, fitPanelHeads): title,
+     count and the panel's button; the switches under them, right-aligned.
+     Folded: no Alternative root, as the root is not in view. */
+  .panel-head > .theory-title { flex: none; min-width: 0; }   /* never squeezed: cut short instead (fitPanelHeads) */
   .theory-title .fold-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .theory-title .tx, .theory-title .swatch, .theory-title .panel-fold { flex: none; }
   .panel-head.two { row-gap: 0; }
@@ -2547,18 +2293,16 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .panel.folded #tglChordAlt, .panel.folded #tglScaleAlt { display: none; }
   .neck-break { flex-basis: 100%; height: 0; margin: 0 !important; }
   .panel-head { justify-content: flex-end; column-gap: var(--sp-2); }
-  .panel-head > .neck-title, .panel-head > .theory-title:has(+ .status[hidden]), .panel-head > .status, .panel-head > h2:only-child { margin-right: auto; }   /* (the title, and the count beside it: on the left) */
-  /* Scale bar: Root, Type, then Play and Deselect at the end (as Strum and
-     Deselect are on the chord bar) */
+  .panel-head > .neck-title, .panel-head > .theory-title:has(+ .status[hidden]), .panel-head > .status, .panel-head > h2:only-child { margin-right: auto; }
   .scale-bar .scale-play { order: 3; margin-left: auto; }
   .scale-bar .deselect { order: 4; }
   .scale-bar .push-right { margin-left: 0; }
   .pill-toggle { height: 32px; padding: 0 14px 0 var(--sp-2); gap: var(--sp-2); border-radius: var(--r-pill); border-color: var(--line); font-size: var(--fs-sm); }
-  .tuning-row .tool-btn { width: auto; height: 32px; padding: 0 14px 0 11px; gap: 6px; border-radius: var(--r-pill); border-color: var(--line); color: var(--text); font: 500 var(--fs-sm)/1 var(--font); }   /* (its icon and its name, as a pill) */
+  .tuning-row .tool-btn { width: auto; height: 32px; padding: 0 14px 0 11px; gap: 6px; border-radius: var(--r-pill); border-color: var(--line); color: var(--text); font: 500 var(--fs-sm)/1 var(--font); }
   .tuning-row .tool-btn .ico { width: 16px; height: 16px; }
   .tuning-row .tool-wrap { flex: none; }
-  .tuning-row .tool-stop { right: 5px; width: 22px; height: 22px; margin-top: -11px; }   /* (as a list chip's ×, in a 32px pill: over the end of the name's room) */
-  .tuning-row .tool-wrap.on .tool-bpm { padding-right: 19px; }   /* (the room the stop takes from the name's, 13px, and 6 as from the icon: the tempo in the middle of what is left) */
+  .tuning-row .tool-stop { right: 5px; width: 22px; height: 22px; margin-top: -11px; }
+  .tuning-row .tool-wrap.on .tool-bpm { padding-right: 19px; }   /* the stop's room (13px) plus 6px, so the tempo centres in what is left */
   .tuning-row .select-btn { flex: none; }
   .tool-btn:not(:disabled):hover { border-color: var(--accent); }
   .pill-select {
@@ -2571,7 +2315,6 @@ html:has(dialog[open]) body { min-height: 100vh; }
     font: 500 var(--fs-sm)/1 var(--font);
   }
 
-  /* The dock becomes the page body: panels stacked under the neck */
   .dock {
     position: static;
     max-width: 1120px;
@@ -2601,14 +2344,11 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .sheet .panel.narrow-only { display: none; }
   .sheet-close { display: none; }
 
-  /* Chords panel: description and notes side by side */
-  /* 396px leaves the notes 618px on large screens: room for a 6-string
-     shape's cards at their smallest (6 x 96px + 5 gaps = 616px) */
+  /* chord panel: description and notes side by side; 396px leaves the notes
+     room for a 6-string shape's cards at their smallest (6 × 96px + 5 gaps) */
   .np-body { grid-template-columns: minmax(0, 396px) minmax(0, 1fr); align-items: center; gap: var(--sp-4) var(--sp-5); }
   .np-symbol { width: 140px; height: 96px; }
-  /* Short of room for them (a phone on its side, a narrow window): the
-     notes under the description, the whole width, rather than fewer than
-     three cards beside it (396px, the gap and 3 x 96px + 2 gaps = 724px) */
+  /* too narrow for three cards beside the description (724px): the notes go under it, full width */
   .sheet .panel { container: theory / inline-size; }
   @container theory (max-width: 723.98px) {
     .np-body { grid-template-columns: minmax(0, 1fr); }
@@ -2618,21 +2358,16 @@ html:has(dialog[open]) body { min-height: 100vh; }
   .shapes-line { display: flex; }
   .chord-count:not([hidden]), .group-count:not([hidden]) { display: inline-flex; }
 
-  /* Rows: label on the left */
   .line { flex-wrap: nowrap; }
   .line > .label { flex: none; width: 56px; }
   .field.scale-type { flex: none; }
   .field.scale-type .select-btn { width: 240px; }
   .scale-gap { width: 26px; }
 
-  /* When a bar is too narrow for one row (landscape phones, small windows):
-     Root, Type, then Strum (Play) and Deselect, Type taking what the
-     buttons leave (shorter names where the whole one does not fit,
-     fitWords), no empty space before them; the chord's Inversion on a row of
-     its own under them, the whole width (Deselect away from it: it clears
-     the chord, not the inversion). 770px is the chord bar's one-row width with today's labels
-     (CSS cannot take it from variables): renaming a button, or adding one,
-     means measuring it again. */
+  /* A bar too narrow for one row: Root, Type, then Strum (Play) and Deselect,
+     Type taking what the buttons leave (shorter names: fitWords); the chord's
+     Inversion on its own row below. 770px is the chord bar's measured
+     one-row width with the current labels: re-measure after changing them. */
   .chord-bar, .scale-bar { container-type: inline-size; }
   @container (max-width: 770px) {
     .chord-bar {
@@ -2652,33 +2387,26 @@ html:has(dialog[open]) body { min-height: 100vh; }
 }
 
 
-/* ==========================================================================
-   Tuner (see openTuner): the tuning's strings, then the strip of notes
-   sliding under a fixed needle, the fine strip (cents) under it, a line
-   saying what to do. Outlined: the tuning's notes; tinted with a purple
-   ring: the string picked; green: in tune.
-   ========================================================================== */
+/* --- Tuner (openTuner) ---
+   The tuning's strings, the note strip sliding under a fixed needle, the
+   fine strip (cents), a line saying what to do. Outlined: the tuning's
+   notes; purple ring: the target string; green: in tune. */
 .tuner { --tuner-cell: 50px; }
 .tuner-body { gap: var(--sp-3); padding-bottom: var(--sp-4); }
-/* Its title row: the reference pitch in its middle, quiet */
 .picker.tuner .picker-head { position: relative; }
-.tuner-pitch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; cursor: default; }   /* (its tooltip: where to change it) */
-/* Settings (see settingsOpen): a row each, a thin line between them, its
-   name on the left. The neck: Left-handed, a switch as the others, at the
-   line's end. The reference pitch: Reset always on its line; wide enough
-   (a computer's popup), − and + at that line's end, Reset just before
-   them; else − and + centred on a line of their own under it (Reset's room
-   kept: nothing moves as it comes and goes) */
+.tuner-pitch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; cursor: default; }
+/* Settings (settingsOpen): one row each with its name on the left, thin
+   lines between. Reference pitch: Reset, then − and + at the line's end
+   when wide enough, else − and + centred on their own line; Reset's room is
+   kept so nothing moves as it comes and goes. */
 .pitch-foot { container-type: inline-size; display: grid; }
 .pitch-foot > * { padding: var(--sp-3) 0; }
 .pitch-foot > :first-child { padding-top: var(--sp-1); }
 .pitch-foot > * + * { border-top: 1px solid var(--divider); }
 .pref-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); }
-/* The theme: three small buttons in a row, the one chosen ringed in purple
-   (as a switch that is on) */
 .theme-picks { display: flex; gap: var(--sp-2); }
 .theme-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing to mirror, see #tglLefty; the theme stays) */
+body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing to mirror (#tglLefty); the theme stays */
 .pref-name { font: 500 var(--fs-sm)/1.2 var(--font); color: var(--text-soft); white-space: nowrap; }
 .pitch-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-3); }
 .pitch-grid > .pref-name { grid-row: 1; grid-column: 1 / -1; justify-self: start; }
@@ -2695,30 +2423,28 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
   .pitch-grid > .pitch-value { grid-row: 1; grid-column: 4; }
   .pitch-grid > [data-pitch="1"] { grid-row: 1; grid-column: 5; }
 }
-/* MIDI input: its name on the left, its button (Connect MIDI, then the
-   device's name, cut short if need be) at the line's end */
 .midi-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-width: 0; }
 .midi-connect { min-width: 0; }
 .midi-connect .tx { overflow: hidden; text-overflow: ellipsis; padding: 0.35em 0; margin: -0.35em 0; }
 .pitch-value { min-width: 8ch; text-align: center; white-space: nowrap; font: 600 var(--fs-md)/1 var(--font); font-variant-numeric: tabular-nums; }
 .tuner-body:last-child { padding-bottom: var(--sp-4); }
 .tuner-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 28px; }
-.tuner-tuning { flex: 1 1 auto; flex-wrap: wrap; row-gap: 10px; font: 600 var(--fs-md)/1.2 var(--font); color: var(--text); }   /* (as the instrument menu writes them: its name, then any tuning, muted) */
-.tuner-tuning .inst-tuning { white-space: normal; overflow: visible; }   /* (a tuning with no room beside the name: whole, on the line under it) */
+.tuner-tuning { flex: 1 1 auto; flex-wrap: wrap; row-gap: 10px; font: 600 var(--fs-md)/1.2 var(--font); color: var(--text); }
+.tuner-tuning .inst-tuning { white-space: normal; overflow: visible; }
 .tuner-fold { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); cursor: pointer; }
-.tuner-fold .ico { transition: transform 150ms ease; transform: rotate(180deg); }   /* open: the arrow up, to fold */
+.tuner-fold .ico { transition: transform 150ms ease; transform: rotate(180deg); }
 .tuner-head.folded .tuner-fold .ico { transform: none; }
-.tuner-head.folded { cursor: pointer; }   /* (a click on it unfolds it, as a folded panel) */
+.tuner-head.folded { cursor: pointer; }
 .tuner-fold[hidden] { display: none; }
 .tuner-clear { display: inline-flex; align-items: center; gap: 4px; height: 28px; margin-left: auto; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font: 500 var(--fs-sm)/1 var(--font); cursor: pointer; }
 .tuner-clear .ico { width: 14px; height: 14px; }
 .tuner-clear[hidden] { display: none; }
 .tuner-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .tuner-clear:hover { color: var(--text); background: var(--raised); } }
-.tuner-strings { display: flex; justify-content: center; gap: var(--sp-2); }   /* (one row: they share it, up to their width) */
+.tuner-strings { display: flex; justify-content: center; gap: var(--sp-2); }
 .tuner-strings[hidden] { display: none; }
 .tuner-string {
-  position: relative;   /* (its splash: see .ping) */
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -2734,9 +2460,8 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
   transition: border-color 100ms, background-color 100ms, color 100ms;
 }
 .tuner-num { font-size: var(--fs-tag); font-weight: 600; color: var(--muted); }
-/* A note's octave, smaller after its name, on its line and in its colour,
-   everywhere in the tuner (E2): part of the note, not to be taken for a
-   string's number (grey, above it) */
+/* a note's octave, smaller after its name and in its colour (E2): part of
+   the note, not a string number */
 .tuner-oct { margin-left: 1px; font-size: 0.68em; }
 .tuner-string[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
 .tuner-string.ok { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); color: var(--ok); }
@@ -2744,8 +2469,6 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 @media (hover: hover) { .tuner-string:hover, .tuner-fold:hover { border-color: var(--accent); color: var(--text); } }
 .tuner-view { display: grid; gap: var(--sp-2); }
 .tuner-view[hidden] { display: none; }
-/* The strips: their edges faded and a little blurred, the needle fixed in
-   the middle; nothing heard, both dimmed (resting on middle C) */
 .tuner-strip, .tuner-fine {
   position: relative;
   overflow: hidden;
@@ -2788,9 +2511,6 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
   font: 700 var(--fs-lg)/1 var(--font);
   transition: color 120ms, background-color 120ms, box-shadow 120ms;
 }
-/* The tuning's notes boxed as its strings' buttons above: an outline, filled
-   a step off the strip (lighter in dark, darker in light: the track grey),
-   and the string picked tinted with a purple ring */
 .tn.string { background: var(--track); box-shadow: inset 0 0 0 1px var(--border); }
 .tn.target { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .tn.ok { color: var(--ok); background: var(--ok-soft); }
@@ -2807,7 +2527,7 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
   border-radius: 1px;
   background: var(--needle);
 }
-.tuner-strip .tuner-needle::before {   /* (a notch on top, as a tuner's pointer) */
+.tuner-strip .tuner-needle::before {
   content: "";
   position: absolute;
   top: 0;
@@ -2821,7 +2541,6 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 .tuner-view.idle .tuner-needle { --needle: var(--muted); }
 .tuner-view.idle .tuner-tape, .tuner-view.idle .tuner-fine-tape { opacity: 0.32; }
 .tuner-tape, .tuner-fine-tape { transition: opacity 250ms; }
-/* The string picked, out of sight: at the edge it is past, its name */
 .tuner-edge {
   position: absolute;
   top: 50%;
@@ -2842,16 +2561,12 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 .tuner-edge.left { left: 6px; padding-left: 3px; }
 .tuner-edge.right { right: 6px; padding-right: 3px; }
 .tuner-edge[hidden] { display: none; }
-/* The fine strip: a tick every 5 cents, longer every 10, the note at 0 */
 .ft { position: absolute; bottom: 0; width: 1px; height: 7px; background: var(--muted); }
 .ft.major { height: 12px; }
 .ft.zero { width: 2px; margin-left: -0.5px; height: 18px; background: var(--text); }
 .fl { position: absolute; bottom: 14px; transform: translateX(-50%); font: 600 var(--fs-tag)/1 var(--font); color: var(--muted); white-space: nowrap; }
 .fl.name { bottom: 22px; font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
 .fl.name.ok { color: var(--ok); }
-/* A note's band in tune (around its 0), filled as its box on the strip
-   above, square, without the outline: none for a note not in the tuning, the track
-   grey for a string's, the string picked tinted purple, green in tune */
 .fz { position: absolute; top: 0; bottom: 0; transition: background-color 120ms; }
 .fz.string { background: var(--track); }
 .fz.target { background: var(--accent-soft); }
@@ -2860,7 +2575,6 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 .tuner-hint.turn { color: var(--text); font-weight: 600; }
 .tuner-hint.turn .ico { width: 16px; height: 16px; color: var(--accent); }
 .tuner-hint.ok { color: var(--ok); font-weight: 700; }
-/* No microphone: in the strips' place, why, and what to do */
 .tuner-message { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-4); border: 1px dashed var(--divider); border-radius: var(--r-lg); text-align: center; color: var(--muted); font-size: var(--fs-sm); }
 .tuner-message[hidden] { display: none; }
 .tuner-message p { margin: 0; max-width: 34em; }
@@ -2868,23 +2582,20 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 .tuner-message-title { color: var(--text); font-size: var(--fs-md); font-weight: 600; }
 .tuner-message .btn[hidden] { display: none; }
 
-/* ==========================================================================
-   Metronome popup: the tempo (its number between − and +, its Italian
-   name, a slider; Tap on its label's row), the time signatures as tiles
-   (the menus'), the bar's beats, Start / Stop under them
-   ========================================================================== */
+/* --- Metronome popup ---
+   Tempo (number between − and +, its Italian name, a slider, Tap), time
+   signatures as tiles, the bar's beats, Start / Stop. */
 .picker.metronome { width: min(440px, calc(100vw - 24px)); }
 .metro-body { gap: var(--sp-3); }
 .metro-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 32px; }
 .metro-tap { touch-action: manipulation; }
 .metro-tap.tapped { animation: metro-tap 180ms ease-out; }
 @keyframes metro-tap { from { border-color: var(--accent); background: var(--accent-soft); } }
-.metro-tempo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); width: 100%; max-width: 260px; margin-inline: auto; }   /* (− and + near the number) */
-.metro-step { user-select: none; -webkit-user-select: none; }   /* (held: see .hold-step) */
+.metro-tempo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); width: 100%; max-width: 260px; margin-inline: auto; }
+.metro-step { user-select: none; -webkit-user-select: none; }
 .metro-read { display: grid; justify-items: center; gap: 8px; }
 .metro-num { display: block; font: 700 2.75rem/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-box: trim-both cap alphabetic; }
 .metro-marking { font-size: var(--fs-sm); font-style: italic; color: var(--muted); }
-/* The slider: a thin track, purple up to its knob */
 .metro-slider {
   --f: 0.5;
   -webkit-appearance: none;
@@ -2896,7 +2607,7 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
   border-radius: var(--r-pill);
   background: transparent;
   cursor: pointer;
-  touch-action: pan-y;   /* a finger across it scrolls (see onSlide) */
+  touch-action: pan-y;   /* a finger across it scrolls (onSlide) */
 }
 .metro-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) calc(10px + (100% - 20px) * var(--f)), var(--track) 0); }
 .metro-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--panel); }
@@ -2904,13 +2615,12 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 .metro-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
 .metro-slider::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--panel); }
 .metro-meter-label { margin-top: var(--sp-2); }
-.metro-meters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); }   /* (in quarters, then in eighths) */
-/* A time signature as written on a score: one number over the other */
+.metro-meters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); }
 .metro-meter {
   display: grid;
   justify-items: center;
   align-content: center;
-  row-gap: 4px;   /* (between its two numbers) */
+  row-gap: 4px;
   height: 56px;
   padding: 0;
   border: 1px solid var(--border);
@@ -2924,26 +2634,23 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 }
 .metro-meter[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 @media (hover: hover) { .metro-meter:hover { border-color: var(--accent); } }
-/* The beats, on top (over the tempo, nearer its line than the rest are
-   to one another): a dot each, the first bigger, a group's first a little apart
-   (and a little bigger); the one heard lit at once, fading quickly, out
-   before the next. Each in a cell as wide as the row allows (up to 20px:
-   12/8 on the narrowest phones). The row a button: tapped, another
-   grouping (none to choose: still) */
+/* The beats: a dot each, the first bigger, a group's first a little apart
+   and bigger; the one heard lights at once and fades before the next. Cells
+   up to 20px wide (12/8 must fit the narrowest phones). The row is a
+   button: tapping it picks another grouping (disabled when there is none). */
 .metro-beats { display: flex; justify-content: center; align-items: center; width: fit-content; min-width: 0; max-width: 100%; margin: 0 auto -6px; height: 32px; padding: 0 min(var(--sp-3), 2.5vw); border: 0; border-radius: var(--r-md); background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
 .metro-beats:disabled { cursor: default; }
 .metro-beats:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .metro-beats:not(:disabled):hover { background: var(--raised); } }
-.metro-cell { flex: 0 1 auto; width: 20px; min-width: 0; display: grid; place-items: center; }   /* (a width, not a basis: the row as wide as 20px each, then narrower as it must) */
+.metro-cell { flex: 0 1 auto; width: 20px; min-width: 0; display: grid; place-items: center; }   /* a width, not a basis: 20px each, narrower if needed */
 .metro-cell.group { width: 22px; margin-left: min(12px, 3vw); }
-.metro-cell:first-child { width: 24px; }   /* (the bigger dots, more room: lit, their glow clear of the next) */   /* (both a little less on the narrowest phones: 12/8 in the row) */
-.metro-beat { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--divider); }   /* (solid, as seen on the popup: lit, it fades back to it evenly, not purple to the end) */
-.metro-beat.first { width: 17px; height: 17px; }   /* (12, 14, 17: as 1, 1.2, 1.4, in whole pixels) */
-.metro-cell.group .metro-beat { width: 14px; height: 14px; }   /* (as it sounds: the bar's first loudest, a group's a little less, the others least) */
-.metro-beat.on { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-line); }   /* (a border: each dot lit 6px bigger, whatever its size, not grown) */
-/* A bar too crowded for them (12/8 on a narrow phone: see fitMetroBeats):
-   each dot a little smaller (10, 12, 14), or, still too crowded, smaller
-   again (8, 10, 11, its border thinner): as 1, 1.2, 1.4 each time */
+.metro-cell:first-child { width: 24px; }   /* the bigger dots get more room, so their glow clears the next */
+.metro-beat { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--divider); }   /* solid, so a lit dot fades evenly back to it */
+.metro-beat.first { width: 17px; height: 17px; }
+.metro-cell.group .metro-beat { width: 14px; height: 14px; }
+.metro-beat.on { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-line); }   /* a ring, so each lit dot grows by the same 6px whatever its size */
+/* too crowded (12/8 on a narrow phone, fitMetroBeats): smaller dots, then
+   smaller again with a thinner ring */
 .metro-beats.smaller .metro-beat { width: 10px; height: 10px; }
 .metro-beats.smaller .metro-cell.group .metro-beat { width: 12px; height: 12px; }
 .metro-beats.smaller .metro-beat.first { width: 14px; height: 14px; }
@@ -2951,23 +2658,19 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* (a keyboard: nothing 
 .metro-beats.smallest .metro-cell.group .metro-beat { width: 10px; height: 10px; }
 .metro-beats.smallest .metro-beat.first { width: 11px; height: 11px; }
 .metro-beats.smallest .metro-beat.on { box-shadow: 0 0 0 2px var(--accent-line); }
-.metro-beat.on.ending { background: var(--divider); box-shadow: 0 0 0 0 transparent; transition: background-color var(--fade, 80ms) ease-out, box-shadow var(--fade, 80ms) ease-out; }   /* (over a moment before the next beat: see metroFrame) */
+.metro-beat.on.ending { background: var(--divider); box-shadow: 0 0 0 0 transparent; transition: background-color var(--fade, 80ms) ease-out, box-shadow var(--fade, 80ms) ease-out; }   /* ends a moment before the next beat (metroFrame) */
 .metro-go { width: 100%; max-width: 280px; }
 
-/* ==========================================================================
-   Reduced motion (the system's setting): nothing moves by itself. What
-   slides, pops, spreads or turns does not (the sheet, a menu, a switch's
-   knob, the chips making room, a note sounding, a fold's arrow), and
-   what scrolls by itself jumps there (see glide in app.js). Changes of
-   colour and fades stay (they move nothing), and so do the animations'
-   lengths: a note sounding is still lit as long, a hidden one still
-   shows a moment (ping, in sound.js, waits for them).
-   ========================================================================== */
+/* --- Reduced motion ---
+   Nothing slides, pops, spreads or turns (sheet, menus, switch knobs, chips,
+   sounding notes, fold arrows); auto-scrolling jumps (glide in app.js).
+   Colour changes and fades stay, and so do the animation lengths, which
+   ping in sound.js waits for. */
 @media (prefers-reduced-motion: reduce) {
   @keyframes tip-in { from { opacity: 0; } }
   @keyframes picker-in { from { opacity: 0; } }
   @keyframes ping-pop { from, to { transform: none; } }
-  @keyframes ping-ring { from { box-shadow: 0 0 0 6px var(--warn); } to { box-shadow: 0 0 0 6px transparent; } }   /* (wider than a root's ring and its gap: clear past them) */
+  @keyframes ping-ring { from { box-shadow: 0 0 0 6px var(--warn); } to { box-shadow: 0 0 0 6px transparent; } }   /* wider than a root's ring and its gap */
   @keyframes peek { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
   .pill-dot::after, .recent-chips li, .sheet, .sheet.open, .panel-fold .ico, .tuner-fold .ico { transition: none; }
 }
