@@ -2598,6 +2598,8 @@ function renderScalePanel(sc, ch) {
   els.tglScaleGroups.title = instrument().piano ? 'Mark the scale an octave at a time, with a bar over its keys, and step from one to the next'
     : 'Outline the scale in hand-sized groups, a few notes per string, and step from one to the next';
   renderGroupLine(sc, ch);
+  els.kindTriads.setAttribute('aria-pressed', String(!state.sevenths));
+  els.kindSevenths.setAttribute('aria-pressed', String(state.sevenths));
 
   if (playingNow('scale') && playingNow('scale').key !== scaleKey(sc)) stopScale();
   els.scalePlay.disabled = !sc;
@@ -2610,7 +2612,7 @@ function renderScalePanel(sc, ch) {
     els.scaleAccs.hidden = true;
     els.scaleCapo.hidden = true;
     els.scaleNotes.innerHTML = '<li class="empty-text" style="grid-row:1">The notes of the scale appear here.</li>';
-    els.scaleTriads.innerHTML = '<span class="empty-text">The triads that fit the scale appear here.</span>';
+    els.scaleTriads.innerHTML = `<span class="empty-text">The ${state.sevenths ? 'seventh chords' : 'triads'} that fit the scale appear here.</span>`;
     return;
   }
 
@@ -2642,13 +2644,14 @@ function renderScalePanel(sc, ch) {
     `title="Hear ${esc(sc.rootName)}, an octave up">${tx(sc.rootName)}${pill('1')}</button></li>`);
   els.scaleNotes.innerHTML = parts.join('');
 
-  const triads = scaleTriads(sc);
+  const triads = state.sevenths ? scaleSevenths(sc) : scaleTriads(sc);
   if (!triads) {
-    els.scaleTriads.innerHTML = '<span class="empty-text">Every triad fits in the chromatic scale</span>';
+    els.scaleTriads.innerHTML = `<span class="empty-text">Every ${state.sevenths ? 'seventh chord' : 'triad'} fits in the chromatic scale</span>`;
     return;
   }
   if (!triads.length) {
-    els.scaleTriads.innerHTML = '<span class="empty-text">This scale contains no major, minor, diminished or augmented triad</span>';
+    els.scaleTriads.innerHTML = `<span class="empty-text">${state.sevenths ? 'This scale contains no major, dominant, minor, half-diminished, diminished, minor-major or augmented 7th chord'
+      : 'This scale contains no major, minor, diminished or augmented triad'}</span>`;
     return;
   }
   els.scaleTriads.innerHTML = triads.map((t) => {
@@ -2688,19 +2691,24 @@ function renderGroupLine(sc, ch) {
 // diminished or augmented triad whose notes are in the scale. Roman
 // numerals by the root's letter distance from the scale root, with ♭ or ♯
 // against the major scale (A minor: i ii° ♭III iv v ♭VI ♭VII); lower case
-// for minor and diminished, ° diminished, + augmented.
+// for minor and diminished, ° diminished, ø half-diminished, + augmented.
 const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
-const triadType = (third, fifth) => (third === 4 && fifth === 7 ? 'maj' : third === 3 && fifth === 7 ? 'min'
-  : third === 3 && fifth === 6 ? 'dim' : third === 4 && fifth === 8 ? 'aug' : null);
-function scaleTriads(sc) {
+// Seventh chords the same way, of the menu's kinds: a degree whose stack is
+// none of them (harmonic minor's III, an augmented major 7th) is left out.
+const SEVENTH_TYPES = ['maj7', '7', 'm7', 'm7b5', 'dim7', 'mmaj7', 'aug7'];
+const scaleTriads = (sc) => scaleChords(sc, TRIAD_TYPES);
+const scaleSevenths = (sc) => scaleChords(sc, SEVENTH_TYPES);
+function scaleChords(sc, types) {
   const notes = sc.spell.notes;
   if (notes.length >= 12) return null;
+  const size = findChord(types[0]).steps.length;
   const found = [];
-  // seven notes on seven letters: stack thirds on each; else every triad
+  // seven notes on seven letters: stack thirds on each; else every chord
   // whose notes are in the scale (the altered scale has both A♭ and A♭aug)
   if (notes.length === 7 && new Set(notes.map((n) => n.letter)).size === 7) {
     notes.forEach((n, i) => {
-      const type = triadType(mod12(notes[(i + 2) % 7].pc - n.pc), mod12(notes[(i + 4) % 7].pc - n.pc));
+      const steps = Array.from({ length: size }, (_, k) => mod12(notes[(i + 2 * k) % 7].pc - n.pc));
+      const type = types.find((id) => findChord(id).steps.every((st, k) => st === steps[k]));
       if (type) found.push({ n, type });
     });
   } else {
@@ -2708,7 +2716,7 @@ function scaleTriads(sc) {
     for (const n of notes) {
       if (seen.has(n.pc)) continue;
       seen.add(n.pc);
-      for (const type of TRIAD_TYPES) {
+      for (const type of types) {
         if (findChord(type).steps.every((st) => sc.set.has(mod12(n.pc + st)))) found.push({ n, type });
       }
     }
@@ -2824,7 +2832,7 @@ function init() {
   for (const id of ['instrumentPicker', 'tuningSelect', 'neck', 'tglOctaves', 'tglFlats', 'tglLefty', 'tglAllTones',
     'chordRoot', 'chordType', 'chordInversion', 'chordClear', 'chordSymbol', 'chordName', 'chordMeta', 'chordPosition', 'chordShapeNote',
     'chordAlt', 'chordCapo', 'scaleCapo', 'chordKey', 'chordStrum', 'tonesLabel', 'capoSelect', 'chordTones', 'chordMissing', 'shapeCount', 'groupCount', 'shapePrev', 'shapeNext', 'shapeList',
-    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
+    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'kindTriads', 'kindSevenths', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
     'dockRecent', 'dockRecentList', 'dockRecentClear', 'recentLine', 'recentList', 'recentClear',
     'settings', 'settingsWideSlot', 'settingsNarrowSlot', 'neckHead', 'tuningRow', 'setupHead', 'instWideSlot', 'instNarrowSlot', 'sheet', 'sheetBody', 'sheetClose',
     'dockShapeBar', 'tglScaleOnly', 'tglScaleGroups', 'picker', 'pickerTitle', 'pickerTools', 'pickerBody', 'tunerPitch', 'metroOpen', 'metroTool', 'metroStop', 'metroShown', 'metronome', 'metroClose', 'metroTap', 'metroSlower', 'metroFaster', 'metroBpm', 'metroMarking', 'metroTempo', 'metroMeters', 'metroBeats', 'metroGo', 'tunerOpen', 'tuner', 'tunerClose', 'tunerHead', 'tunerTuning', 'tunerFold', 'tunerStrings', 'tunerView', 'tunerStrip', 'tunerTape', 'tunerLeft', 'tunerRight', 'tunerFine', 'tunerFineTape', 'tunerHint', 'tunerClear', 'tunerMessage', 'tunerMessageTitle', 'tunerMessageText', 'tunerRetry', 'pickerClose', 'dockPrev', 'dockNext', 'dockStrum', 'dockShape', 'dockSymbol', 'dockTab',
@@ -3012,6 +3020,9 @@ function init() {
       render();
     });
   }
+  for (const [btn, sevenths] of [[els.kindTriads, false], [els.kindSevenths, true]]) {
+    btn.addEventListener('click', () => { state.sevenths = sevenths; render(); });
+  }
 
   setupNeckTaps();
   showTheme();
@@ -3126,9 +3137,10 @@ function init() {
     box.addEventListener('click', (e) => { if (e.detail === 0) actOn(kind(e)); }, true);
   };
   for (const [box, kind] of [[els.panelChord, 'chord'], [els.dockRecent, 'chord'], [els.quickGroupBar, 'group']]) watchUse(box, () => kind);
-  // the scale's triads pick a chord, so they count as chord controls (else
-  // → after one would step a shape or a group depending on earlier clicks)
-  watchUse(els.panelScale, (e) => (e.target.closest('#scaleTriads') ? 'chord' : 'group'));
+  // the scale's chords (and their Triads / 7ths switch) pick a chord, so they
+  // count as chord controls (else → after one would step a shape or a group
+  // depending on earlier clicks)
+  watchUse(els.panelScale, (e) => (e.target.closest('#scaleTriads, .chord-kinds') ? 'chord' : 'group'));
   watchUse(els.dockShapeBar, () => (dockGroups() ? 'group' : 'chord'));
   window.addEventListener('pointerup', () => { if (pressed) actOn(pressed); pressed = null; }, true);
   window.addEventListener('pointercancel', () => { pressed = null; }, true);

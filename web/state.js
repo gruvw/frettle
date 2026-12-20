@@ -15,6 +15,7 @@ function defaultState() {
     octaves: false,
     muteTaps: false,
     nameFromCapo: true,               // with a capo, names as played above it (nameShift)
+    sevenths: false,                  // the scale panel lists its seventh chords, not its triads
     tuning: {},                       // per instrument: a preset id, 'custom', or 'saved:<notes>' (savedId)
     capo: {},                         // per instrument; absent when none
     custom: {},                       // per instrument: open string pitches
@@ -32,7 +33,7 @@ function defaultState() {
   };
 }
 
-const PREF_SWITCHES = ['flats', 'allTones', 'octaves', 'scaleOnly', 'scaleGroups', 'leftHanded', 'muteTaps', 'nameFromCapo'];
+const PREF_SWITCHES = ['flats', 'allTones', 'octaves', 'scaleOnly', 'scaleGroups', 'leftHanded', 'muteTaps', 'nameFromCapo', 'sevenths'];
 // Saved settings have two parts: prefs, and work (what a link can also hold,
 // written in the same text forms). Every value is validated on read; a bad
 // or missing one keeps its default.

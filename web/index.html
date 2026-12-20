@@ -282,7 +282,10 @@
             </div>
           </div>
           <div class="line triads-line">
-            <span class="label">Triads</span>
+            <div class="chord-kinds" role="group" aria-label="Chords of the scale">
+              <button type="button" id="kindTriads" class="btn small kind-pick" aria-pressed="true"><span class="tx">Triads</span></button>
+              <button type="button" id="kindSevenths" class="btn small kind-pick" aria-pressed="false" title="Seventh chords"><span class="tx">7ths</span></button>
+            </div>
             <div id="scaleTriads" class="chip-wrap"></div>
           </div>
           <div id="groupLine" class="line group-line" hidden>

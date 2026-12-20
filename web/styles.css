@@ -1376,6 +1376,8 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   border-top: 1px solid var(--divider);
 }
 .line > .label { flex: 1 0 100%; }
+/* the scale panel's Triads / 7ths switch, in the label's place */
+.chord-kinds { display: flex; flex: 1 0 100%; gap: var(--sp-2); }
 /* phones: the dock's stepper cycles shapes and groups, so the panels omit their own rows and counts */
 .shapes-line, .chord-count, .group-count { display: none; }
 .line .btn.small { flex: none; }
@@ -2360,6 +2362,7 @@ html:has(dialog[open]) body { min-height: 100vh; }
 
   .line { flex-wrap: nowrap; }
   .line > .label { flex: none; width: 56px; }
+  .chord-kinds { flex: none; }
   .field.scale-type { flex: none; }
   .field.scale-type .select-btn { width: 240px; }
   .scale-gap { width: 26px; }
@@ -2405,7 +2408,7 @@ html:has(dialog[open]) body { min-height: 100vh; }
 .pitch-foot > * + * { border-top: 1px solid var(--divider); }
 .pref-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); }
 .theme-picks { display: flex; gap: var(--sp-2); }
-.theme-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.theme-pick[aria-pressed="true"], .kind-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing to mirror (#tglLefty); the theme stays */
 .pref-name { font: 500 var(--fs-sm)/1.2 var(--font); color: var(--text-soft); white-space: nowrap; }
 .pitch-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-3); }
