@@ -1,13 +1,12 @@
-/* The metronome's sound and counting: each click soft-edged and short,
-   most of it under 4 kHz (a wooden block's, not a beep's or a buzzer's),
-   the first beat's higher than the others; each time signature's beats,
-   its groups' firsts marked (none: every beat the same). */
+// Clicks: short, soft-edged, mostly under 4 kHz (a wood block, not a beep),
+// the first beat's higher; each time signature's beats with its groups'
+// firsts marked.
 const test = require('node:test');
 const assert = require('node:assert');
 const { metroClick, meterLevels, tempoName, METERS } = require('./frettle.js');
 const { fft } = globalThis;
 
-// Its spectrum: the share of its energy under 4 kHz, and its middle (centroid)
+// share of the energy under 4 kHz, and the spectral centroid
 function spectrum(x, rate) {
   const n = 8192;
   const re = new Float64Array(n);
@@ -27,8 +26,7 @@ function spectrum(x, rate) {
   return { under4k: low / total, centroid: mid / total };
 }
 
-// How loud it sounds: weighted as hearing is (ITU-R BS.1770's K-weighting,
-// its 48 kHz filters), the loudest 100 ms, in dB
+// loudness: ITU-R BS.1770 K-weighting (its 48 kHz filters), loudest 100 ms, in dB
 function loudness(x) {
   let y = Float64Array.from(x);
   for (const [b, a] of [[[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]], [[1, -2, 1], [1, -1.99004745483398, 0.99007225036621]]]) {
@@ -48,14 +46,14 @@ test('each click is short, soft-edged, mostly under 4 kHz; the first beat\'s hig
     const [tic, accent, tac] = [0, 1, 2].map((level) => metroClick(rate, level));
     for (const x of [tic, accent, tac]) {
       const peak = Math.max(...x.map(Math.abs));
-      assert.ok(peak > 0.25 && peak <= 0.78, `peak ${peak}`);   // (under where the safety starts rounding, 0.8: see soundChain)
+      assert.ok(peak > 0.25 && peak <= 0.78, `peak ${peak}`);   // below 0.8, where soundChain's safety curve starts rounding
       assert.ok(Math.abs(x[0]) < 0.01 && Math.abs(x[x.length - 1]) < 0.001, 'no edge at either end');
       assert.ok(x.length / rate <= 0.12, 'over within 120 ms');
       assert.ok(spectrum(x, rate).under4k > 0.9, 'nothing harsh');
     }
     assert.ok(spectrum(tic, rate).centroid > 1.15 * spectrum(tac, rate).centroid, 'tic higher than tac');
     assert.ok(spectrum(accent, rate).centroid > 1.05 * spectrum(tac, rate).centroid && spectrum(accent, rate).centroid < spectrum(tic, rate).centroid, 'a group\'s first between them');
-    if (rate === 48000) {   // (each about 1.5 dB louder than the next)
+    if (rate === 48000) {   // the filters are for 48 kHz
       assert.ok(loudness(tic) - loudness(accent) > 1 && loudness(tic) - loudness(accent) < 2.5, 'the tic a little louder than a group\'s first');
       assert.ok(loudness(accent) - loudness(tac) > 1 && loudness(accent) - loudness(tac) < 2.5, 'a group\'s first a little louder than a tac');
     }
@@ -66,13 +64,13 @@ test('each time signature\'s beats: the first, then each group\'s first', () => 
   assert.deepStrictEqual(METERS.map((m) => m.name), ['2/4', '3/4', '4/4', '5/4', '7/4', '5/8', '6/8', '7/8', '9/8', '12/8']);
   assert.deepStrictEqual(meterLevels('4/4'), [0, 2, 2, 2]);
   assert.deepStrictEqual(meterLevels('3/4'), [0, 2, 2]);
-  assert.deepStrictEqual(meterLevels('7/4'), [0, 2, 2, 2, 1, 2, 2]);   // (4+3)
-  assert.deepStrictEqual(meterLevels('5/8'), [0, 2, 2, 1, 2]);   // (3+2)
+  assert.deepStrictEqual(meterLevels('7/4'), [0, 2, 2, 2, 1, 2, 2]);   // 4+3
+  assert.deepStrictEqual(meterLevels('5/8'), [0, 2, 2, 1, 2]);   // 3+2
   assert.deepStrictEqual(meterLevels('6/8'), [0, 2, 2, 1, 2, 2]);
   assert.deepStrictEqual(meterLevels('7/8'), [0, 2, 1, 2, 1, 2, 2]);
   assert.deepStrictEqual(meterLevels('12/8'), [0, 2, 2, 1, 2, 2, 1, 2, 2, 1, 2, 2]);
-  assert.deepStrictEqual(meterLevels(null), [2]);   // (none: every beat a tac)
-  assert.deepStrictEqual(meterLevels('7/8', [3, 2, 2]), [0, 2, 2, 1, 2, 1, 2]);   // (its groups as set)
+  assert.deepStrictEqual(meterLevels(null), [2]);   // no time signature: every beat a tac
+  assert.deepStrictEqual(meterLevels('7/8', [3, 2, 2]), [0, 2, 2, 1, 2, 1, 2]);   // custom grouping
 });
 
 test('tempo names, as over a score', () => {

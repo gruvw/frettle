@@ -1,8 +1,8 @@
-/* Open tabs share settings, saved tunings, the chord list and custom
-   shapes. A tab saving merges its own changes (since it last looked) into
-   what is stored, so it never erases what another tab saved meanwhile.
-   mergeShared(base: what this tab last saw, mine: this tab now, theirs:
-   what is stored now). */
+// Open tabs share settings, saved tunings, the chord list and custom
+// shapes. A tab saving merges its own changes since it last looked into
+// what is stored, so it never erases another tab's.
+// mergeShared(base: what this tab last saw, mine: this tab now, theirs:
+// what is stored now).
 const test = require('node:test');
 const assert = require('node:assert');
 const { mergeShared, loadState, sharedForm, SAVE_VERSION } = require('./frettle.js');
@@ -15,7 +15,7 @@ const chips = (merged) => merged.list.map((c) => `${c.chord}*${c.bass}`);
 test('a tab that missed a saved tuning keeps it when it saves (the 8/10 bug)', () => {
   const base = shared({ prefs: { octaves: false } });
   const theirs = shared({ prefs: { octaves: false }, saved: { guitar: [tuning('Low', 'D2-A2-D3-G3-B3-E4')] } });
-  const mine = shared({ prefs: { octaves: true } });   // (this tab only switched octaves on)
+  const mine = shared({ prefs: { octaves: true } });   // this tab only turned Octaves on
   const merged = mergeShared(base, mine, theirs);
   assert.deepStrictEqual(merged.saved, theirs.saved);
   assert.strictEqual(merged.prefs.octaves, true);
@@ -46,7 +46,7 @@ test('a removed tuning stays removed, a renamed one renamed', () => {
   const a = tuning('A', 'D2-A2-D3-G3-B3-E4');
   const b = tuning('B', 'C2-G2-C3-F3-A3-D4');
   const base = shared({ saved: { guitar: [a, b] } });
-  const mine = shared({ saved: { guitar: [{ ...b, name: 'B2' }] } });   // (A removed here, B renamed)
+  const mine = shared({ saved: { guitar: [{ ...b, name: 'B2' }] } });   // A removed here, B renamed
   const theirs = shared({ saved: { guitar: [a, b] } });
   assert.deepStrictEqual(mergeShared(base, mine, theirs).saved.guitar, [{ ...b, name: 'B2' }]);
 });
@@ -81,8 +81,8 @@ test('chord list: a chip I put in the middle or at the start stays there', () =>
 
 test('chord list: a chip is known by its chord and bass, removals win', () => {
   const base = shared({ list: [chip('C-maj'), chip('C-maj', 1), chip('G-maj')] });
-  const mine = shared({ list: [chip('C-maj'), chip('C-maj', 1), chip('G-maj', 0, { shapes: { x: '320003' } })] });   // (G's shape changed here)
-  const theirs = shared({ list: [chip('C-maj', 1), chip('G-maj')] });   // (C removed there)
+  const mine = shared({ list: [chip('C-maj'), chip('C-maj', 1), chip('G-maj', 0, { shapes: { x: '320003' } })] });   // G's shape changed here
+  const theirs = shared({ list: [chip('C-maj', 1), chip('G-maj')] });   // C removed there
   const merged = mergeShared(base, mine, theirs);
   assert.deepStrictEqual(chips(merged), ['C-maj*1', 'G-maj*0']);
   assert.deepStrictEqual(merged.list[1].shapes, { x: '320003' });
@@ -118,9 +118,9 @@ test('damaged saved data is read as a reload reads it: merging it never fails', 
   assert.deepStrictEqual(chips(mergeShared(null, mine, theirs)), ['C-maj*0', 'G-maj*0']);
 });
 
-/* A chip in both tabs: merged as it is edited, part by part. Its shapes are
-   remembered by neck setting, its inversions by instrument; each of those,
-   mine where I changed it (or removed it), else theirs */
+// A chip in both tabs merges part by part: shapes per neck setting,
+// inversions per instrument, each mine where I changed or removed it, else
+// theirs.
 const GUITAR = 'guitar*E2-A2-D3-G3-B3-E4*0*0', PIANO = 'piano**0*0', BASS = 'bass*E1-A1-D2-G2*0*0';
 const cMaj = (shapes = {}, inversions = {}, more = {}) => chip('C-maj', 0, { inversions, shapes, ...more });
 
@@ -129,7 +129,7 @@ test('chips: my guitar shape and their piano shape are both kept (different inst
   const mine = shared({ list: [cMaj({ [GUITAR]: 'x32010' })] });
   const theirs = shared({ list: [cMaj({ [PIANO]: '48.52.55' })] });
   assert.deepStrictEqual(mergeShared(base, mine, theirs).list[0].shapes, { [GUITAR]: 'x32010', [PIANO]: '48.52.55' });
-  // (and the other way round: whichever tab saves)
+  // the same whichever tab saves
   assert.deepStrictEqual(mergeShared(base, theirs, mine).list[0].shapes, { [GUITAR]: 'x32010', [PIANO]: '48.52.55' });
 });
 
@@ -154,12 +154,12 @@ test('chips: inversions merge by instrument, shapes and name each on their own',
   const merged = mergeShared(base, mine, theirs).list[0];
   assert.deepStrictEqual(merged.inversions, { guitar: 'first', piano: 'first' });
   assert.deepStrictEqual(merged.shapes, { [PIANO]: '52.55.60' });
-  assert.strictEqual(merged.name, 'B#');   // (theirs: not renamed here)
+  assert.strictEqual(merged.name, 'B#');   // theirs: not renamed here
 });
 
 test('chips: merged part by part whoever reordered the list', () => {
   const base = shared({ list: [cMaj(), chip('G-maj', 0, { inversions: {}, shapes: {} })] });
-  const mine = shared({ list: [chip('G-maj', 0, { inversions: {}, shapes: {} }), cMaj({ [GUITAR]: 'x32010' })] });   // (reordered here)
+  const mine = shared({ list: [chip('G-maj', 0, { inversions: {}, shapes: {} }), cMaj({ [GUITAR]: 'x32010' })] });   // reordered here
   const theirs = shared({ list: [cMaj({ [PIANO]: '48.52.55' }), chip('G-maj', 0, { inversions: {}, shapes: {} })] });
   const merged = mergeShared(base, mine, theirs);
   assert.deepStrictEqual(chips(merged), ['G-maj*0', 'C-maj*0']);

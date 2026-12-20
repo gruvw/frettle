@@ -25,14 +25,10 @@ NAME = 'Frettle Accidentals'
 def rect(x0, y0, x1, y1): return [('M', (x0, y0)), ('L', (x1, y0)), ('L', (x1, y1)), ('L', (x0, y1))]
 def poly(pts): return [('M', pts[0])] + [('L', p) for p in pts[1:]]
 
-# The flat after Noto Music's (its points, from its stem's right edge, on a
-# bowl 168 wide), scaled up to sit with letters (K), the bowl a little
-# wider and its counter a little smaller as the weight goes up: the loop's
-# top end broad where it leaves the stem, as a pen draws it; its bottom
-# round, running level into the stem's end, its counter closing a little up
-# the stem
+# The flat's outline: Noto Music's points, measured from its stem's right
+# edge on a bowl 168 wide, scaled by K (see flat)
 FLAT_OUT = [(0, 225), ('q', 37, 262), (84, 262), ('q', 116, 262), ('q', 168, 219), (168, 178),
-            ('q', 168, 100), ('q', 118, 18), (66, -26), ('q', 40, -55 / 1.14), (0, -55 / 1.14)]   # (level with the stem's end, flat into it: see flat)
+            ('q', 168, 100), ('q', 118, 18), (66, -26), ('q', 40, -55 / 1.14), (0, -55 / 1.14)]   # level with the stem's end (see flat)
 FLAT_IN = [(0, 22), ('q', 40, 24), ('q', 82, 68), (92, 120), ('q', 97, 152), ('q', 94, 198), ('q', 68, 223), (53, 223),
            ('q', 37, 223), ('q', 6, 200), (0, 180)]
 K = 1.03
@@ -54,19 +50,19 @@ def contour(points):
 
 def flat(x0, s):
     w = weight(s)
-    sw = flat_stem(s)                    # the stem
+    sw = flat_stem(s)
     R = x0 + sw
-    fx = K * 1.36 * (1 + 0.12 * w)       # the bowl: wider than Noto Music's (easier to see small), and as it gets heavier
-    c = 1.10 - 0.26 * w                  # the counter, smaller
-    cy = 117                             # (its middle's height; across, it keeps to the stem)
-    ky = K * 1.14                        # the bowl's height: taller than Noto Music's, so it leaves the stem higher
+    fx = K * 1.36 * (1 + 0.12 * w)       # the bowl: wider than Noto Music's (clearer when small), and wider with weight
+    c = 1.10 - 0.26 * w                  # the counter: smaller with weight
+    cy = 117                             # the counter's vertical centre
+    ky = K * 1.14                        # taller than Noto Music's, so the bowl leaves the stem higher
     top = 640
     out = [(x0, top), (R, top)]
     for p in FLAT_OUT:
         q = p[0] == 'q'; x, y = p[1:] if q else p
         pt = (R + fx * x, ky * y)
         out.append(('q', *pt) if q else pt)
-    out.append((x0, K * -55))   # (the loop's bottom, the stem's end: one line, under the baseline)
+    out.append((x0, K * -55))   # the loop's bottom and the stem's end: one line, below the baseline
     inn = []
     for p in FLAT_IN:
         q = p[0] == 'q'; x, y = p[1:] if q else p
@@ -77,13 +73,13 @@ def flat(x0, s):
 
 def sharp(x0, s):
     w = weight(s)
-    W = 1.27 * (290 + 0.40 * s)          # wider than Noto Music's (easier to see small)
-    sv = stem(s)                         # stems, thin
-    t = 0.76 * s + 20                    # bars, thick
+    W = 1.27 * (290 + 0.40 * s)          # wider than Noto Music's (clearer when small)
+    sv = stem(s)
+    t = 0.76 * s + 20                    # bar thickness
     rise = 0.25 * W
     xl, xr = x0 + 0.30 * W, x0 + 0.70 * W
     c = []
-    xl, xr = round(xl - sv / 2), round(xr - sv / 2)   # (their left edges)
+    xl, xr = round(xl - sv / 2), round(xr - sv / 2)   # left edges
     c.append((rect(xl, -70, xl + sv, 610), 'outer'))
     c.append((rect(xr, -40, xr + sv, 640), 'outer'))
     for yc in (152, 418):
@@ -95,7 +91,7 @@ def double_sharp(x0, s):
     """Noto Music's: a square on the baseline with a round bite out of the
     middle of each side, leaving an X with square ends"""
     w = weight(s)
-    H = 1.25 * (300 + 0.30 * s)          # bigger than Noto Music's (easier to see small)
+    H = 1.25 * (300 + 0.30 * s)          # bigger than Noto Music's (clearer when small)
     e = (0.31 + 0.06 * w) * H            # the corners' size, the bites' depth
     x1, y1 = x0 + H, H
     def bite(a, b, n, depth_dir):
@@ -119,7 +115,7 @@ def double_sharp(x0, s):
 
 def double_flat(x0, s):
     a, right = flat(x0, s)
-    second, right2 = flat(right - flat_stem(s), s)   # (its stem on the first one's bowl)
+    second, right2 = flat(right - flat_stem(s), s)   # its stem on the first one's bowl
     return a + second, right2
 
 GLYPHS = {'flat': (0x266D, flat), 'sharp': (0x266F, sharp), 'dblsharp': (0x1D12A, double_sharp), 'dblflat': (0x1D12B, double_flat)}
@@ -131,7 +127,7 @@ def area(pts):
 def draw(pen, contour, kind):
     pts = []
     for seg in contour: pts.extend(seg[1:])
-    cw = area(pts) < 0                     # (y up: negative, clockwise)
+    cw = area(pts) < 0                     # y up: negative means clockwise
     if cw != (kind == 'outer'): pen = ReverseContourPen(pen)   # TrueType: outer clockwise, holes counter
     for seg in contour:
         if seg[0] == 'M': pen.moveTo(seg[1])

@@ -1,28 +1,22 @@
-/* Scale groups: the rules every group follows, checked on every
-   instrument, tuning, scale, root and capo (app.js: scaleGroups,
-   handGroups):
-   - a group covers every string, its notes playable (from the capo to the
-     last fret), each string's first and last fret a scale note
-   - an unbroken run of the scale, string after string, low to high: no
-     scale note skipped, none played twice (not even in the open position,
-     where two strings are a third apart)
-   - on a string, its notes within reach: 4 frets (7 on a mandolin or
-     mandola), the open string counting as fret 1 (the capo's fret, with one);
-     5 where 4 leave too many of the scale's notes out of every group (long
-     frets only: the whole-tone scale, most scales in drop and open tunings);
-     at most 4 fretted notes, a finger each (an open string needs none)
-   - the whole group within 6 frets (8 on a mandolin or mandola)
-   - its outline: on each string, round all of its notes, within the same
-     reach, sharing a fret with the next string's (one outline), and round
-     no scale note the group does not play there
-   - each group starts on a higher fret than the one before
-   - no two groups share 3/4 or more of the notes of the smaller one */
+// Scale groups (scaleGroups), on every instrument, tuning, scale, root and
+// capo:
+// - a bar on every string, within the playable frets, starting and ending
+//   on scale notes
+// - one unbroken run of the scale, low string to high: no note skipped or
+//   repeated (even in open position)
+// - per string at most REACH.run + 1 frets (the open string counts as fret
+//   1, or the capo's fret + 1) and MAX_FINGERS fretted notes
+// - the whole group within REACH.group + 2 frets
+// - outlines: around all the string's notes and no other scale note, within
+//   the same reach, sharing a fret with the next string's
+// - each group starts higher than the one before
+// - no two groups share 3/4 or more of the smaller one's notes
 const test = require('node:test');
 const assert = require('node:assert');
 const { scaleGroups, INSTRUMENTS, TUNINGS, ALL_SCALES, REACH, MAX_FINGERS, startFret } = require('./frettle.js');
 
 const CAPOS = [0, 3];
-const scales = ALL_SCALES.filter((d) => d.steps.length < 12);   // (chromatic: no groups)
+const scales = ALL_SCALES.filter((d) => d.steps.length < 12);   // chromatic: no groups
 
 test('every scale group follows the rules', () => {
   const failures = [];
@@ -31,21 +25,21 @@ test('every scale group follows the rules', () => {
     for (const tuning of TUNINGS[base.id] || [{ id: 'standard', strings: base.strings }]) {
       const inst = { ...base, strings: tuning.strings };
       const long = inst.strings.map((m, s) => s).filter((s) => !startFret(inst, s));
-      // Low to high, a re-entrant string an octave lower (as scaleGroups orders them)
+      // low to high, a re-entrant string an octave lower (as scaleGroups orders them)
       const pitch = long.map((s) => inst.strings[s]);
       for (let i = pitch.length - 2; i >= 0; i--) while (pitch[i] >= pitch[i + 1]) pitch[i] -= 12;
       for (const def of scales) {
         for (let root = 0; root < 12; root++) {
           const set = new Set(def.steps.map((x) => (x + root) % 12));
           const inScale = (m) => set.has(((m % 12) + 12) % 12);
-          const next = (m) => { let x = m + 1; while (!inScale(x)) x++; return x; };   // the scale note after
+          const next = (m) => { let x = m + 1; while (!inScale(x)) x++; return x; };
           for (const capo of CAPOS) {
             const name = `${inst.id} ${tuning.id}, ${root} ${def.id}, capo ${capo}`;
             const fail = (what) => failures.push(`${name}: ${what}`);
             const fret1 = (f) => Math.max(f, capo + 1);
             const groups = scaleGroups(inst, { def, root, set }, capo);
             groupCount += groups.length;
-            // (long frets: the longer reach, where a string's notes in this setup need it)
+            // loose reach only where some group needs it
             const loose = !inst.fifths && groups.some((g) => g.bars.some(({ a, b }) => b - fret1(a) > REACH.long.run));
             const reach = inst.fifths ? REACH.short : loose ? REACH.loose : REACH.long;
             const notesOf = [];

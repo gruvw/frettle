@@ -1,20 +1,19 @@
-/* Note spelling, on every root: scales use each letter once (G♯ harmonic
-   minor has F𝄪); chords stack in thirds, double sharps and
-   flats where a degree needs one (Cdim7 is C E♭ G♭ B𝄫), three from a
-   root's other name (B♯aug's F♯𝄪). A root is written as its key is easier
-   (fewer accidentals: D♭ major, not C♯; when both are as easy, as the
-   Flats setting has it: F♯ or G♭ major), or with
-   its other name when picked (C♯ major, 7 sharps; B♯ D𝄪 F𝄪), which every
-   pitch but D, G and A has: so every key signature can be shown. */
+// Spelling on every root: scales use each letter once (G♯ harmonic minor
+// has F𝄪); chords stack in thirds, with double sharps or flats where a
+// degree needs one (Cdim7: C E♭ G♭ B𝄫), up to three from a root's other
+// name (B♯aug's F♯𝄪). A root is written in its easier key (D♭ major, not
+// C♯; when equal, per the Flats setting), or by its other name when
+// picked, which every pitch but D, G and A has, so every key signature can
+// be shown.
 const test = require('node:test');
 const assert = require('node:assert');
 const { ALL_SCALES, ALL_CHORDS, spellScale, spellChord, rootNames, noteText, readChord, noteToken, ownChordSpelling } = require('./frettle.js');
 
-const NATURAL = [0, 2, 4, 5, 7, 9, 11];   // C D E F G A B
+const NATURAL = [0, 2, 4, 5, 7, 9, 11];
 const mod12 = (n) => ((n % 12) + 12) % 12;
 const named = (n, pc) => n.pc === pc && mod12(NATURAL[n.letter] + n.acc) === pc;
 const degreeLetter = (degree) => (degree === 'R' ? 0 : Number(degree.replace(/\D/g, '')) - 1) % 7;
-// Each root as written: as usual (null), and with each of its names
+// each root as usual (null), then under each of its names
 const roots = (pc) => [null, ...rootNames(pc).filter(Boolean)];
 
 test('every scale names its notes, from either name of its root', () => {
@@ -23,7 +22,7 @@ test('every scale names its notes, from either name of its root', () => {
     for (let root = 0; root < 12; root++) {
       for (const name of roots(root)) {
         const { notes } = spellScale(root, def, name);
-        // (up to two sharps or flats, three from a root's other name: B♯ whole-tone's F♯𝄪)
+        // up to two sharps or flats, three from a root's other name (B♯ whole-tone's F♯𝄪)
         if (notes.some((n, i) => !named(n, mod12(root + def.steps[i])) || Math.abs(n.acc) > (name ? 3 : 2))) bad.push(`${def.id} on ${name ? noteText(name) : root}`);
       }
     }
@@ -33,7 +32,7 @@ test('every scale names its notes, from either name of its root', () => {
 
 test('seven-note scales use each letter once, in order', () => {
   const bad = [];
-  // (but the altered scale, as jazz writes it: C D♭ E♭ E, not F♭)
+  // except the altered scale, written as jazz does: C D♭ E♭ E, not F♭
   for (const def of ALL_SCALES.filter((d) => d.steps.length === 7 && d.id !== 'altered')) {
     for (let root = 0; root < 12; root++) {
       for (const name of roots(root)) {
@@ -99,23 +98,21 @@ test('familiar spellings', () => {
   assert.strictEqual(chord(11, 'dim7'), 'B D F A♭');
   assert.strictEqual(chord(0, 'dim7'), 'C E♭ G♭ B𝄫');
   assert.strictEqual(chord(4, '7s9'), 'E G♯ B D F𝄪');
-  assert.strictEqual(spellChord(0, ALL_CHORDS.find((d) => d.id === 'aug'), rootNames(0)[1]).notes.map(noteText).join(' '), 'B♯ D𝄪 F♯𝄪');   // (C's other name)
+  assert.strictEqual(spellChord(0, ALL_CHORDS.find((d) => d.id === 'aug'), rootNames(0)[1]).notes.map(noteText).join(' '), 'B♯ D𝄪 F♯𝄪');   // C's other name
   assert.strictEqual(chord(1, 'maj'), 'D♭ F A♭');
-  assert.strictEqual(chord(3, 'min'), 'D♯ F♯ A♯');   // (D♯m and E♭m as easy: the sharp one, as with Flats off)
+  assert.strictEqual(chord(3, 'min'), 'D♯ F♯ A♯');   // D♯m and E♭m equally easy: sharps, as with Flats off
   assert.strictEqual(scale(6, 'major'), 'F♯ G♯ A♯ B C♯ D♯ E♯');
   assert.strictEqual(scale(5, 'major'), 'F G A B♭ C D E');
   assert.strictEqual(scale(9, 'minor'), 'A B C D E F G');
   assert.strictEqual(scale(1, 'major'), 'D♭ E♭ F G♭ A♭ B♭ C');
-  assert.strictEqual(scale(1, 'major', other(1)), 'D♭ E♭ F G♭ A♭ B♭ C');   // (D♭: its other name)
+  assert.strictEqual(scale(1, 'major', other(1)), 'D♭ E♭ F G♭ A♭ B♭ C');
   assert.strictEqual(scale(1, 'major', rootNames(1)[0]), 'C♯ D♯ E♯ F♯ G♯ A♯ B♯');
   assert.strictEqual(scale(11, 'major', other(11)), 'C♭ D♭ E♭ F♭ G♭ A♭ B♭');
 });
 
-/* A link writes a chord's root as Share shows it, which can be a scale's
-   name for it (F𝄪 in G♯ harmonic minor, B♯ in C♯ major): read with no
-   scale, the chord keeps it (the C♯-shared-as-D♭ and F𝄪dim-opened-as-Gdim
-   bugs). Every note every scale writes, from either name of its root, as
-   a chord's root in a link, reads back written the same. */
+// A link writes a chord's root as shown, which can be a scale's spelling
+// (F𝄪 in G♯ harmonic minor, B♯ in C♯ major); read back without the scale,
+// the chord must keep it.
 test('a chord shared under any scale reads back with its root as written', () => {
   const bad = [];
   const def = ALL_CHORDS.find((d) => d.id === 'dim');

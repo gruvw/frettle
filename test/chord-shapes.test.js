@@ -1,7 +1,6 @@
-/* Chord shapes: on every instrument and tuning (and a capo), for every chord of
-   the menu on every root and in every inversion, each shape the finder
-   offers fits the neck, plays only the chord's notes and has the chosen
-   note in the bass. On the keyboards (the piano, the Uniso), every shape also plays every note. */
+// Every shape the finder offers, on every instrument, tuning (and a capo),
+// chord, root and inversion, fits the neck, plays only the chord's notes
+// and has the chosen bass. On the keyboards every shape plays every note.
 const test = require('node:test');
 const assert = require('node:assert');
 const { INSTRUMENTS, TUNINGS, ALL_CHORDS, chordTones, findShapes, pianoShapes, startFret, shapePitch, PIANO_LOW, PIANO_KEYS } = require('./frettle.js');
@@ -14,8 +13,8 @@ for (const base of INSTRUMENTS.filter((i) => !i.piano)) {
     const bad = [];
     let count = 0;
     for (const [i, tuning] of (TUNINGS[base.id] || [{ id: 'standard', strings: base.strings }]).entries()) {
-      for (const capo of i ? [0] : [0, 3]) {   // (a capo on the first tuning)
-        // (as the app has it, with a capo: every string higher, fewer frets)
+      for (const capo of i ? [0] : [0, 3]) {   // a capo on the first tuning only
+        // as the app models a capo: every string higher, fewer frets
         const inst = { ...base, strings: tuning.strings.map((m) => m + capo), frets: base.frets - capo };
         for (const def of ALL_CHORDS) {
           for (let root = 0; root < 12; root++) {
@@ -26,7 +25,7 @@ for (const base of INSTRUMENTS.filter((i) => !i.piano)) {
                 const { frets } = shape;
                 const at = `${tuning.id}, capo ${capo}, ${def.id} on ${root}, inversion ${inversion}: ${frets.join(' ')}`;
                 const fits = frets.length === inst.strings.length && frets.every((f, s) => Number.isInteger(f) && f >= -1 && f <= inst.frets
-                  && !(startFret(inst, s) && f > 0));   // (the finder never frets a banjo's drone)
+                  && !(startFret(inst, s) && f > 0));   // the finder never frets a banjo's drone
                 if (!fits) { bad.push(`${at}: doesn't fit the neck`); continue; }
                 const midis = frets.flatMap((f, s) => (f < 0 ? [] : [shapePitch(inst, s, f)]));
                 if (midis.length < 2) bad.push(`${at}: fewer than two notes`);
@@ -43,7 +42,7 @@ for (const base of INSTRUMENTS.filter((i) => !i.piano)) {
   });
 }
 
-for (const inst of INSTRUMENTS.filter((i) => i.piano)) test(`${inst.name} shapes`, () => {   // (the piano, the Uniso)
+for (const inst of INSTRUMENTS.filter((i) => i.piano)) test(`${inst.name} shapes`, () => {
   const bad = [];
   if (inst.id === 'piano' && (inst.low !== PIANO_LOW || inst.keys !== PIANO_KEYS)) bad.push('the piano: not 88 keys from A0');
   for (const def of ALL_CHORDS) {
@@ -66,12 +65,11 @@ for (const inst of INSTRUMENTS.filter((i) => i.piano)) test(`${inst.name} shapes
   assert.deepStrictEqual(bad, []);
 });
 
-/* Intervals (two notes, or one in octaves): on every instrument and tuning,
-   every one two strings can play within a hand's reach (an open string
-   anywhere; a banjo's drone open only) has shapes, and each shape plays
-   just that interval, its root below (the banjo's drone counted when it
-   rings: E(m10), E3 under its open g, G4), and is named so by Name a
-   chord (a 5th within the octave: the power chord). */
+// Intervals (two notes, or one in octaves): every one two strings can play
+// within a hand's reach (an open string anywhere; a banjo's drone open
+// only) has shapes, each playing just that interval with its root below
+// (the drone counted when it rings: E(m10), E3 under its open G4), and Name
+// a chord names it so (a 5th within the octave: the power chord).
 const { customChord, nameChord, intervalOf } = require('./frettle.js');
 const INTERVALS = [
   ...['b2', '2', 'b3', '3', '4', 's4', 'b5', '5', 's5', 'b6', '6', 'bb7', 'b7', '7'].map((d) => `i-${d}`),
