@@ -2607,6 +2607,7 @@ function renderScalePanel(sc, ch) {
     setText(els.scaleName, 'No scale selected');
     setText(els.scaleMeta, 'Pick a scale type to see its notes.');
     setText(els.scaleAlt, '');
+    els.scaleAccs.hidden = true;
     els.scaleCapo.hidden = true;
     els.scaleNotes.innerHTML = '<li class="empty-text" style="grid-row:1">The notes of the scale appear here.</li>';
     els.scaleTriads.innerHTML = '<span class="empty-text">The triads that fit the scale appear here.</span>';
@@ -2619,6 +2620,8 @@ function renderScalePanel(sc, ch) {
   fitText(els.scaleSymbol);
   setText(els.scaleName, `${sc.rootName} ${scaleTitle(sc.def)}`);
   setText(els.scaleMeta, `Formula: ${degrees.join(' ')}`);
+  els.scaleAccs.hidden = false;
+  setHtml(els.scaleAccs, accidentalsHtml(scaleAccidentals(sc)));
   const relatives = relativeScales(sc);
   // "♪ = A natural minor"; no-break spaces keep ♪ and = with the names
   setHtml(els.scaleAlt, relatives.length ? `♪\u00a0=\u00a0<span class="np-tail">${relatives.map((r) => `<span class="np-item">${esc(r)}</span>`).join(', ')}</span>` : '');
@@ -2798,12 +2801,30 @@ function relativeScales(sc) {
   }).filter(Boolean);
 }
 
+// A scale's sharps and flats, as its notes are shown, in key-signature
+// order (flats B E A D G C F, then sharps F C G D A E B); a double sharp
+// or flat counts twice, as in a key signature.
+const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6];   // letter indices
+const FLAT_ORDER = [...SHARP_ORDER].reverse();
+function scaleAccidentals(sc) {
+  const rank = (n) => (n.acc < 0 ? FLAT_ORDER.indexOf(n.letter) : 7 + SHARP_ORDER.indexOf(n.letter));
+  const marks = sc.spell.notes.filter((n) => n.acc).sort((a, b) => rank(a) - rank(b));
+  const count = (sign) => marks.reduce((sum, n) => sum + (Math.sign(n.acc) === sign ? Math.abs(n.acc) : 0), 0);
+  return { flats: count(-1), sharps: count(1), marks };
+}
+// "2 flats, 1 sharp: B♭ E♭ F♯"
+function accidentalsHtml({ flats, sharps, marks }) {
+  if (!marks.length) return 'No sharps or flats';
+  const counts = [[flats, 'flat'], [sharps, 'sharp']].filter(([n]) => n).map(([n, word]) => `${n} ${word}${n > 1 ? 's' : ''}`);
+  return `${counts.join(', ')}: <span class="np-item">${esc(marks.map(noteText).join(' '))}</span>`;
+}
+
 // --- 6. Events ---
 function init() {
   for (const id of ['instrumentPicker', 'tuningSelect', 'neck', 'tglOctaves', 'tglFlats', 'tglLefty', 'tglAllTones',
     'chordRoot', 'chordType', 'chordInversion', 'chordClear', 'chordSymbol', 'chordName', 'chordMeta', 'chordPosition', 'chordShapeNote',
     'chordAlt', 'chordCapo', 'scaleCapo', 'chordKey', 'chordStrum', 'tonesLabel', 'capoSelect', 'chordTones', 'chordMissing', 'shapeCount', 'groupCount', 'shapePrev', 'shapeNext', 'shapeList',
-    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAlt',
+    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
     'dockRecent', 'dockRecentList', 'dockRecentClear', 'recentLine', 'recentList', 'recentClear',
     'settings', 'settingsWideSlot', 'settingsNarrowSlot', 'neckHead', 'tuningRow', 'setupHead', 'instWideSlot', 'instNarrowSlot', 'sheet', 'sheetBody', 'sheetClose',
     'dockShapeBar', 'tglScaleOnly', 'tglScaleGroups', 'picker', 'pickerTitle', 'pickerTools', 'pickerBody', 'tunerPitch', 'metroOpen', 'metroTool', 'metroStop', 'metroShown', 'metronome', 'metroClose', 'metroTap', 'metroSlower', 'metroFaster', 'metroBpm', 'metroMarking', 'metroTempo', 'metroMeters', 'metroBeats', 'metroGo', 'tunerOpen', 'tuner', 'tunerClose', 'tunerHead', 'tunerTuning', 'tunerFold', 'tunerStrings', 'tunerView', 'tunerStrip', 'tunerTape', 'tunerLeft', 'tunerRight', 'tunerFine', 'tunerFineTape', 'tunerHint', 'tunerClear', 'tunerMessage', 'tunerMessageTitle', 'tunerMessageText', 'tunerRetry', 'pickerClose', 'dockPrev', 'dockNext', 'dockStrum', 'dockShape', 'dockSymbol', 'dockTab',
@@ -3289,7 +3310,11 @@ function init() {
         })),
         { value: 'any', label: 'Any bass note', sub: 'Any inversion' },
       ] }],
-      onPick: (v) => { state.inversion[state.instrument] = v; updateChord({}); },
+      onPick: (v) => {
+        if (v === inversionFor(def)) return;   // picked again: the shape stays
+        state.inversion[state.instrument] = v;
+        updateChord({});
+      },
     });
   });
   els.chordClear.addEventListener('click', clearChord);
