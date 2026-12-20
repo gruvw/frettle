@@ -3310,7 +3310,11 @@ function init() {
         })),
         { value: 'any', label: 'Any bass note', sub: 'Any inversion' },
       ] }],
-      onPick: (v) => { state.inversion[state.instrument] = v; updateChord({}); },
+      onPick: (v) => {
+        if (v === inversionFor(def)) return;   // picked again: the shape stays
+        state.inversion[state.instrument] = v;
+        updateChord({});
+      },
     });
   });
   els.chordClear.addEventListener('click', clearChord);

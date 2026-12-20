@@ -1206,6 +1206,8 @@ function scaleOff() { state.scale.on = false; state.scale.type = null; }
 const resetInversion = () => { state.inversion = { ...DEFAULT_INVERSION }; };
 function updateChord(patch) {
   const out = menuOutcome('root' in patch ? patch.root : state.chord.root, findChord('type' in patch ? patch.type : state.chord.type));
+  // the chord on screen picked again: its shape and bass stay
+  if (!out.fresh && ('root' in patch || 'type' in patch)) return;
   if (out.fresh) resetInversion();
   Object.assign(state.chord, patch, { on: true }, out.pair);
   state.loose = false;
