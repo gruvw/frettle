@@ -1410,7 +1410,9 @@ function tunerHint(pitch, near, cents, ok, target) {
   if (tuner.waiting) return say([near]);   // (just plucked: its cents to come)
   if (target !== null) {
     const off = (pitch - target) * 100;
-    if (Math.abs(off) <= IN_TUNE) return say([target, ' in tune'], 'ok');
+    // (in tune as the strips show it: within IN_TUNE, out only past a cent
+    // more, see drawTuner; not green and "Tune down" at once)
+    if (ok && near === target) return say([target, ' in tune'], 'ok');
     const steps = Math.round(Math.abs(off) / 100);
     const far = Math.abs(off) < 100 ? `${Math.round(Math.abs(off))} cents` : `${steps} semitone${steps === 1 ? '' : 's'}`;
     return say([off < 0 ? 'Tune up to ' : 'Tune down to ', target, `, ${far}`], 'turn', off < 0 ? ARROW_UP : ARROW_DOWN);
@@ -1459,6 +1461,10 @@ function clearTunerTarget() {
 }
 function foldTuner() {
   tuner.folded = !tuner.folded;
+  // (the note heard taken afresh, as one just starting: its octave as this
+  // way reads it. Kept, a note read as a string an octave under it, 220 Hz
+  // as A2, would stay A2 chromatic, the octave held until the next pluck)
+  Object.assign(tuner, { pitch: null, recent: [], odd: 0 });
   renderTuner();
 }
 

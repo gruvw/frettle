@@ -299,7 +299,8 @@ function degreeName(d) {
    fewer accidentals (D♭ major, C♯ minor); when both are equal (F♯/G♭ major,
    D♯/E♭ minor) the Flats switch decides. Notes outside the key follow the
    key's direction (sharps in sharp keys, flats in flat keys). A root's
-   other name can take a note to three (B♯aug: B♯ D𝄪 F♯𝄪).
+   other name can take a note to five (B♯𝄪aug: B♯𝄪 D♯𝄪𝄪 F♯𝄪𝄪; E𝄪7(♯9)'s
+   ♯9, F𝄪𝄪).
    ========================================================================== */
 const LETTERS = 'CDEFGAB';
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];

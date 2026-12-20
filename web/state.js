@@ -365,7 +365,10 @@ function syncShared() {
    root alone for none. */
 const noteToken = (n) => LETTERS[n.letter] + (n.acc > 0 ? 's'.repeat(n.acc) : 'b'.repeat(-n.acc));
 function readName(text) {   // "A", "Bb", "Fs" (or "F#", "F♯") → the note as written, or null
-  const m = /^([A-Ga-g])([#s♯]{1,3}|[b♭]{1,3})?$/.exec(text || '');   // (three: a chord's bass, C♭dim7/B♭𝄫)
+  // (up to five: a chord's note, its root named with three and the note
+  // altered twice more, B♯𝄪aug's fifth F♯𝄪𝄪; a link's bass, see readChord;
+  // every one read back: test/link-notes.test.js)
+  const m = /^([A-Ga-g])([#s♯]{1,5}|[b♭]{1,5})?$/.exec(text || '');
   if (!m) return null;
   const acc = m[2] ? (/[#s♯]/.test(m[2]) ? 1 : -1) * m[2].length : 0;
   const letter = LETTERS.indexOf(m[1].toUpperCase());
