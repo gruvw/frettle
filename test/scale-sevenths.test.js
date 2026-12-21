@@ -18,9 +18,9 @@ test('major and natural minor: a seventh chord on every degree', () => {
   assert.strictEqual(chords(9, 'minor', scaleSevenths), 'i Am7, iiø Bm7♭5, ♭III Cmaj7, iv Dm7, v Em7, ♭VI Fmaj7, ♭VII G7');
 });
 
-test('harmonic and melodic minor: the augmented major 7th (not in the menu) left out', () => {
-  assert.strictEqual(chords(0, 'harmonic-minor', scaleSevenths), 'i Cm(maj7), iiø Dm7♭5, iv Fm7, V G7, ♭VI A♭maj7, vii° Bdim7');
-  assert.strictEqual(chords(0, 'melodic-minor', scaleSevenths), 'i Cm(maj7), ii Dm7, IV F7, V G7, viø Am7♭5, viiø Bm7♭5');
+test('harmonic and melodic minor: an augmented major 7th on the 3rd', () => {
+  assert.strictEqual(chords(0, 'harmonic-minor', scaleSevenths), 'i Cm(maj7), iiø Dm7♭5, ♭III+ E♭maj7(♯5), iv Fm7, V G7, ♭VI A♭maj7, vii° Bdim7');
+  assert.strictEqual(chords(0, 'melodic-minor', scaleSevenths), 'i Cm(maj7), ii Dm7, ♭III+ E♭maj7(♯5), IV F7, V G7, viø Am7♭5, viiø Bm7♭5');
 });
 
 test('other scales: every seventh chord whose notes are in the scale', () => {

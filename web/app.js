@@ -2501,7 +2501,9 @@ function renderChordPanel(ch, sc) {
   if (outside) {
     const key = scaleInText(sc);
     const num = chordNumeral(sc, ch.root, ch.def, letterOf(state.chord));
-    const keyNum = `${esc(key)}${num ? ` (${esc(num)})` : ''}`;
+    const role = outside.length ? null : chordFunction(sc, ch.root, ch.def);
+    const roleText = role ? `, <span class="np-func" title="${esc(ROLE_HINT)}">${esc(role)}</span>` : '';
+    const keyNum = `${esc(key)}${num ? ` (${esc(num)}${roleText})` : ''}`;
     els.chordKey.classList.toggle('out', outside.length > 0);
     // the notes kept together: on two lines, the break comes after the colon
     setHtml(els.chordKey, outside.length
@@ -2650,7 +2652,7 @@ function renderScalePanel(sc, ch) {
     return;
   }
   if (!triads.length) {
-    els.scaleTriads.innerHTML = `<span class="empty-text">${state.sevenths ? 'This scale contains no major, dominant, minor, half-diminished, diminished, minor-major or augmented 7th chord'
+    els.scaleTriads.innerHTML = `<span class="empty-text">${state.sevenths ? 'This scale contains no major, dominant, minor, minor-major, half-diminished, diminished, augmented or augmented major 7th chord'
       : 'This scale contains no major, minor, diminished or augmented triad'}</span>`;
     return;
   }
@@ -2693,9 +2695,9 @@ function renderGroupLine(sc, ch) {
 // against the major scale (A minor: i ii° ♭III iv v ♭VI ♭VII); lower case
 // for minor and diminished, ° diminished, ø half-diminished, + augmented.
 const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
-// Seventh chords the same way, of the menu's kinds: a degree whose stack is
-// none of them (harmonic minor's III, an augmented major 7th) is left out.
-const SEVENTH_TYPES = ['maj7', '7', 'm7', 'm7b5', 'dim7', 'mmaj7', 'aug7'];
+// Seventh chords the same way, of these kinds; a degree whose stack is none
+// of them is left out.
+const SEVENTH_TYPES = ['maj7', '7', 'm7', 'm7b5', 'dim7', 'mmaj7', 'aug7', 'maj7s5'];
 const scaleTriads = (sc) => scaleChords(sc, TRIAD_TYPES);
 const scaleSevenths = (sc) => scaleChords(sc, SEVENTH_TYPES);
 function scaleChords(sc, types) {
@@ -2722,6 +2724,21 @@ function scaleChords(sc, types) {
     }
   }
   return found.map(({ n, type }) => ({ root: n.pc, type, name: noteText(n), num: degreeNumeral(sc, n, findChord(type)) }));
+}
+// The harmonic function of a chord built on one of the key's triads, every
+// note in the key: by degree, in major and minor keys only (null otherwise,
+// and for harmonic minor's augmented III, which has no settled one).
+// (Natural minor's v and ♭VII lack the leading tone: modal dominants.)
+const FUNCTIONS = {
+  major: ['tonic', 'predominant', 'tonic substitute', 'predominant', 'dominant', 'tonic substitute', 'dominant'],
+  minor: ['tonic', 'predominant', 'tonic substitute', 'predominant', 'modal dominant', 'predominant', 'modal dominant'],
+  'harmonic-minor': ['tonic', 'predominant', null, 'predominant', 'dominant', 'predominant', 'dominant'],
+};
+const ROLE_HINT = 'Typical harmonic function. Actual function depends on the surrounding chord progression.';
+function chordFunction(sc, root, def) {
+  const roles = sc && FUNCTIONS[sc.def.id];
+  if (!roles || !listNumeral(sc, root, def)) return null;
+  return roles[sc.spell.notes.findIndex((n) => n.pc === mod12(root))] || null;
 }
 // A chord's Roman numeral in a scale, from its root as the scale spells it,
 // measured against the major scale (ii, V, ♭VII; in minor i, ♭III). Case

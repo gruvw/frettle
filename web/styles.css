@@ -1290,6 +1290,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .np-key[hidden] { display: none; }
 .np-key::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: calc(0.7em - 4px); border-radius: 50%; background: var(--scale); }
 .np-key.out { color: var(--warn-text); }
+.np-func { cursor: help; }   /* its tooltip: a typical function, not a certain one */
 .np-key.out::before { background: var(--warn); }
 /* A wrapped description line breaks where it reads best: its tail (after
    a colon or comma) moves whole to the next line, and list items are never
