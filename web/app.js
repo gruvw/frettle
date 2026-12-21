@@ -1144,6 +1144,14 @@ function fitText(el, min = 0) {
 // preferred when nearly as large: bass under the chord, then brackets).
 // Two lines only when larger than one line would be.
 const SYMBOL_SPLIT = 0.65;
+// A long chord or scale name wraps between its parts, after a comma or
+// before "with" ("A♭ dominant 7th, | suspended 4th"), and never inside a
+// hyphenated word (half-whole, six-nine).
+const wholeWords = (s) => esc(s).replace(/\S+-\S+/g, (w) => `<span class="np-item">${w}</span>`);
+function titleHtml(text) {
+  const [first, ...rest] = text.split(/(?<=, )|(?= with )/).map((s) => s.trim());
+  return [wholeWords(first), ...rest.map((s) => `<span class="np-tail">${wholeWords(s)}</span>`)].join(' ');
+}
 function fitSymbol(el, text, slashBass) {
   const put = (html, fontSize = '', two = false) => { setHtml(el, html); el.classList.toggle('two', two); el.style.fontSize = fontSize; };
   el.classList.remove('two');
@@ -2459,7 +2467,7 @@ function renderChordPanel(ch, sc) {
   const rootName = ch.rootName;
   els.chordSymbol.classList.add('on');
   fitSymbol(els.chordSymbol, ch.symbol, ch.bassIndex > 0);
-  setText(els.chordName, `${rootName} ${ch.def.name.toLowerCase()}`);
+  setHtml(els.chordName, titleHtml(`${rootName} ${ch.def.name.toLowerCase()}`));
   const optional = optionalTones(ch.def, String(ch.bassIndex), Boolean(instrument().piano));
   const octaves = ch.def.span && ch.def.steps.length === 1 ? ch.def.span / 12 : 0;
   const formula = octaves ? `1 ${7 * octaves + 1}` : ch.def.degrees.map((d, i) => {
@@ -2622,13 +2630,14 @@ function renderScalePanel(sc, ch) {
   setText(els.scaleSymbol, sc.rootName);
   els.scaleSymbol.classList.add('on');
   fitText(els.scaleSymbol);
-  setText(els.scaleName, `${sc.rootName} ${scaleTitle(sc.def)}`);
+  setHtml(els.scaleName, titleHtml(`${sc.rootName} ${scaleTitle(sc.def)}`));
   setText(els.scaleMeta, `Formula: ${degrees.join(' ')}`);
   els.scaleAccs.hidden = false;
   setHtml(els.scaleAccs, accidentalsHtml(scaleAccidentals(sc)));
   const relatives = relativeScales(sc);
-  // "♪ = A natural minor"; no-break spaces keep ♪ and = with the names
-  setHtml(els.scaleAlt, relatives.length ? `♪\u00a0=\u00a0<span class="np-tail">${relatives.map((r) => `<span class="np-item">${esc(r)}</span>`).join(', ')}</span>` : '');
+  // "♪ = A natural minor": each scale moves to the next line whole, its
+  // comma with it; ♪ = stays with the first
+  setHtml(els.scaleAlt, relatives.map((r, i) => `<span class="np-tail">${i ? '' : '♪\u00a0=\u00a0'}${wholeWords(r)}${i < relatives.length - 1 ? ',' : ''}</span>`).join(' '));
   const sounds = nameShift() ? atShift(0, () => `${noteText(scaleSpelling(sc.root, sc.def).root)} ${scaleTitle(sc.def)}`) : '';
   els.scaleCapo.hidden = !sounds;
   setHtml(els.scaleCapo, sounds ? soundsAs(sounds) : '');
@@ -2822,7 +2831,8 @@ function relativeScales(sc) {
     const roots = def.steps.length !== sc.set.size ? [] : sc.spell.notes.filter((n) => (id !== sc.def.id || n.pc !== mod12(sc.root))
       && (from === undefined || n.pc === mod12(sc.root + from)) && def.steps.every((st) => sc.set.has(mod12(n.pc + st))));
     const plain = (n) => (Math.abs(n.acc) > 1 ? freeNote(n.pc, n.acc < 0) : n);
-    return roots.length ? `${roots.map((n) => noteText(plain(n))).join(' ')} ${RELATIVE_NAMES[id] || scaleTitle(def)}` : null;
+    // no-break spaces: a line breaks between roots, never in the name or before it
+    return roots.length ? `${roots.map((n) => noteText(plain(n))).join(' ')}\u00a0${(RELATIVE_NAMES[id] || scaleTitle(def)).replace(/ /g, '\u00a0')}` : null;
   }).filter(Boolean);
 }
 

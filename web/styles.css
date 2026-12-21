@@ -1259,7 +1259,7 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
   border-top: 1px solid var(--divider);
 }
 
-.np-head { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; }
+.np-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-4); min-width: 0; }
 .np-symbol {
   flex: none;
   width: 104px;
@@ -1279,7 +1279,10 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .np-lines > span:first-child::after { content: '\A'; white-space: pre; }   /* the line break: generated content is not copied, as a <br> would be */
 
 .np-desc { display: grid; gap: 2px; min-width: 0; }
-.np-desc > div { min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; }
+.np-desc > div, .np-status > div { min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; }
+/* the capo and scale lines come and go: under the card and description, the full width */
+.np-status { grid-column: 1 / -1; display: grid; gap: 2px; min-width: 0; }
+.np-status:not(:has(> :not([hidden]))) { display: none; }
 .np-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.25; }
 .np-meta { font-size: var(--fs-sm); }
 .np-alt { font-size: var(--fs-sm); color: var(--muted); }
@@ -2350,7 +2353,7 @@ html:has(dialog[open]) body { min-height: 100vh; }
   /* chord panel: description and notes side by side; 396px leaves the notes
      room for a 6-string shape's cards at their smallest (6 × 96px + 5 gaps) */
   .np-body { grid-template-columns: minmax(0, 396px) minmax(0, 1fr); align-items: center; gap: var(--sp-4) var(--sp-5); }
-  .np-symbol { width: 140px; height: 96px; }
+  .np-symbol { width: 140px; height: 88px; }
   /* too narrow for three cards beside the description (724px): the notes go under it, full width */
   .sheet .panel { container: theory / inline-size; }
   @container theory (max-width: 723.98px) {
