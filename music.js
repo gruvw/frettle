@@ -185,6 +185,7 @@ const CHORDS = [
     chord('m7b5', [0, 3, 6, 10], 'R b3 b5 b7'),
     chord('dim7', [0, 3, 6, 9], 'R b3 b5 bb7'),
     chord('aug7', [0, 4, 8, 10], 'R 3 #5 b7'),
+    chord('maj7s5', [0, 4, 8, 11], 'R 3 #5 7'),
     chord('7sus4', [0, 5, 7, 10], 'R 4 5 b7'),
   ] },
   { group: 'Extended', items: [
@@ -204,7 +205,7 @@ const CHORDS = [
 const CHORD_ALIASES = {
   maj: ['M', 'maj'], min: ['min', '−'], dim: ['°', 'm♭5'], aug: ['+', '(♯5)'], p5: ['(no3)'],
   6: ['M6', 'maj6'], m6: ['min6', '−6'], 7: ['dom7'], maj7: ['M7', 'Δ7'], m7: ['min7', '−7'],
-  mmaj7: ['mM7', 'mΔ7'], m7b5: ['ø7', 'min7♭5'], dim7: ['°7'], aug7: ['+7', '7♯5'],
+  mmaj7: ['mM7', 'mΔ7'], m7b5: ['ø7', 'min7♭5'], dim7: ['°7'], aug7: ['+7', '7♯5'], maj7s5: ['+maj7', 'maj7♯5'],
   add9: ['add2'], madd9: ['m(add2)'], maj9: ['M9', 'Δ9'], m9: ['min9', '−9'], 69: ['6add9'],
   '7b9': ['7♭9'], '7s9': ['7♯9'],
 };
@@ -838,6 +839,9 @@ function describeChord(degrees) {
   const sev = d.has('7') ? '7' : d.has('b7') ? 'b7' : d.has('bb7') ? 'bb7' : null;
   const sus = third ? '' : d.has('4') ? '4' : d.has('2') ? '2' : '';
   const used = new Set();
+  // a major 7th over an augmented triad: named so, its ♯5 still in the
+  // symbol (Cmaj7(♯5), "Augmented major 7th")
+  const augMajor = third === '3' && d.has('#5') && !d.has('5') && sev === '7' && !d.has('6');
   let core;
   let words;
   if (minor && d.has('b5') && sev === 'bb7') { core = 'dim7'; words = 'Diminished 7th'; used.add('b5'); }
@@ -852,7 +856,7 @@ function describeChord(degrees) {
     const n = top || '7';
     for (const x of ['9', '11', '13']) if (top && Number(x) <= Number(top) && !(x === '11' && top === '13' && !minor)) used.add(x);
     if (sev === 'b7') { core = (minor ? 'm' : '') + n; words = `${minor ? 'Minor' : 'Dominant'} ${ORDINAL[n]}`; }
-    else { core = minor ? `m(maj${n})` : `maj${n}`; words = `${minor ? 'Minor-major' : 'Major'} ${ORDINAL[n]}`; }
+    else { core = minor ? `m(maj${n})` : `maj${n}`; words = `${minor ? 'Minor-major' : augMajor ? 'Augmented major' : 'Major'} ${ORDINAL[n]}`; }
   } else if (d.has('6')) {
     const nine = d.has('9');
     used.add('6');
@@ -878,7 +882,7 @@ function describeChord(degrees) {
   // a major chord's first added note is written plainly (Cadd9), the rest in brackets
   if (!minor && core === '' && !sus && adds.length && extras[0] === `add${adds[0]}`) symbol += extras.shift();
   if (extras.length) symbol += `(${extras.join(',')})`;
-  const more = [...adds.map((x) => ORDINAL[x]), ...alts.map(fmtDeg)];
+  const more = [...adds.map((x) => ORDINAL[x]), ...alts.filter((x) => !(augMajor && x === '#5')).map(fmtDeg)];
   const list = more.length > 1 ? `${more.slice(0, -1).join(', ')} and ${more[more.length - 1]}` : more.join('');
   const name = `${words}${list ? ` with ${adds.length || alts.some(beside) ? 'added ' : ''}${list}` : ''}${no3 ? ', no 3rd' : ''}`;
   return { symbol, name: name.charAt(0).toUpperCase() + name.slice(1) };

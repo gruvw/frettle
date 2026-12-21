@@ -424,6 +424,7 @@ function draw() {
   const seen = noteFocus(ch, sc);
   renderChordPanel(ch, sc);
   renderScalePanel(sc, ch);
+  renderCircle();
   fitSwitches();
   els.resetAll.disabled = Boolean(naming) || (!state.chord.on && !state.scale.on && !capo());
   renderDock(ch, sc);
@@ -1144,6 +1145,14 @@ function fitText(el, min = 0) {
 // preferred when nearly as large: bass under the chord, then brackets).
 // Two lines only when larger than one line would be.
 const SYMBOL_SPLIT = 0.65;
+// A long chord or scale name wraps between its parts, after a comma or
+// before "with" ("A♭ dominant 7th, | suspended 4th"), and never inside a
+// hyphenated word (half-whole, six-nine).
+const wholeWords = (s) => esc(s).replace(/\S+-\S+/g, (w) => `<span class="np-item">${w}</span>`);
+function titleHtml(text) {
+  const [first, ...rest] = text.split(/(?<=, )|(?= with )/).map((s) => s.trim());
+  return [wholeWords(first), ...rest.map((s) => `<span class="np-tail">${wholeWords(s)}</span>`)].join(' ');
+}
 function fitSymbol(el, text, slashBass) {
   const put = (html, fontSize = '', two = false) => { setHtml(el, html); el.classList.toggle('two', two); el.style.fontSize = fontSize; };
   el.classList.remove('two');
@@ -2459,7 +2468,7 @@ function renderChordPanel(ch, sc) {
   const rootName = ch.rootName;
   els.chordSymbol.classList.add('on');
   fitSymbol(els.chordSymbol, ch.symbol, ch.bassIndex > 0);
-  setText(els.chordName, `${rootName} ${ch.def.name.toLowerCase()}`);
+  setHtml(els.chordName, titleHtml(`${rootName} ${ch.def.name.toLowerCase()}`));
   const optional = optionalTones(ch.def, String(ch.bassIndex), Boolean(instrument().piano));
   const octaves = ch.def.span && ch.def.steps.length === 1 ? ch.def.span / 12 : 0;
   const formula = octaves ? `1 ${7 * octaves + 1}` : ch.def.degrees.map((d, i) => {
@@ -2501,7 +2510,9 @@ function renderChordPanel(ch, sc) {
   if (outside) {
     const key = scaleInText(sc);
     const num = chordNumeral(sc, ch.root, ch.def, letterOf(state.chord));
-    const keyNum = `${esc(key)}${num ? ` (${esc(num)})` : ''}`;
+    const role = outside.length ? null : chordFunction(sc, ch.root, ch.def);
+    const roleText = role ? `, <span class="np-func" title="${esc(ROLE_HINT)}">${esc(role)}</span>` : '';
+    const keyNum = `${esc(key)}${num ? ` (${esc(num)}${roleText})` : ''}`;
     els.chordKey.classList.toggle('out', outside.length > 0);
     // the notes kept together: on two lines, the break comes after the colon
     setHtml(els.chordKey, outside.length
@@ -2575,7 +2586,7 @@ function renderChordPanel(ch, sc) {
 function keepChipVisible(list = els.shapeList) {
   const chip = list.querySelector('.chip.selected');
   if (!chip) return;
-  const li = chip.parentElement;
+  const li = chip.parentElement === list ? chip : chip.parentElement;   // (the scale's chords: chips with no li)
   const left = li.offsetLeft;
   const right = left + li.offsetWidth;
   if (left < list.scrollLeft) list.scrollLeft = left - 8;
@@ -2598,6 +2609,8 @@ function renderScalePanel(sc, ch) {
   els.tglScaleGroups.title = instrument().piano ? 'Mark the scale an octave at a time, with a bar over its keys, and step from one to the next'
     : 'Outline the scale in hand-sized groups, a few notes per string, and step from one to the next';
   renderGroupLine(sc, ch);
+  els.kindTriads.setAttribute('aria-pressed', String(!state.sevenths));
+  els.kindSevenths.setAttribute('aria-pressed', String(state.sevenths));
 
   if (playingNow('scale') && playingNow('scale').key !== scaleKey(sc)) stopScale();
   els.scalePlay.disabled = !sc;
@@ -2610,7 +2623,7 @@ function renderScalePanel(sc, ch) {
     els.scaleAccs.hidden = true;
     els.scaleCapo.hidden = true;
     els.scaleNotes.innerHTML = '<li class="empty-text" style="grid-row:1">The notes of the scale appear here.</li>';
-    els.scaleTriads.innerHTML = '<span class="empty-text">The triads that fit the scale appear here.</span>';
+    els.scaleTriads.innerHTML = `<span class="empty-text">The ${state.sevenths ? 'seventh chords' : 'triads'} that fit the scale appear here.</span>`;
     return;
   }
 
@@ -2618,13 +2631,14 @@ function renderScalePanel(sc, ch) {
   setText(els.scaleSymbol, sc.rootName);
   els.scaleSymbol.classList.add('on');
   fitText(els.scaleSymbol);
-  setText(els.scaleName, `${sc.rootName} ${scaleTitle(sc.def)}`);
+  setHtml(els.scaleName, titleHtml(`${sc.rootName} ${scaleTitle(sc.def)}`));
   setText(els.scaleMeta, `Formula: ${degrees.join(' ')}`);
   els.scaleAccs.hidden = false;
   setHtml(els.scaleAccs, accidentalsHtml(scaleAccidentals(sc)));
   const relatives = relativeScales(sc);
-  // "♪ = A natural minor"; no-break spaces keep ♪ and = with the names
-  setHtml(els.scaleAlt, relatives.length ? `♪\u00a0=\u00a0<span class="np-tail">${relatives.map((r) => `<span class="np-item">${esc(r)}</span>`).join(', ')}</span>` : '');
+  // "♪ = A natural minor": each scale moves to the next line whole, its
+  // comma with it; ♪ = stays with the first
+  setHtml(els.scaleAlt, relatives.map((r, i) => `<span class="np-tail">${i ? '' : '♪\u00a0=\u00a0'}${wholeWords(r)}${i < relatives.length - 1 ? ',' : ''}</span>`).join(' '));
   const sounds = nameShift() ? atShift(0, () => `${noteText(scaleSpelling(sc.root, sc.def).root)} ${scaleTitle(sc.def)}`) : '';
   els.scaleCapo.hidden = !sounds;
   setHtml(els.scaleCapo, sounds ? soundsAs(sounds) : '');
@@ -2642,13 +2656,14 @@ function renderScalePanel(sc, ch) {
     `title="Hear ${esc(sc.rootName)}, an octave up">${tx(sc.rootName)}${pill('1')}</button></li>`);
   els.scaleNotes.innerHTML = parts.join('');
 
-  const triads = scaleTriads(sc);
+  const triads = state.sevenths ? scaleSevenths(sc) : scaleTriads(sc);
   if (!triads) {
-    els.scaleTriads.innerHTML = '<span class="empty-text">Every triad fits in the chromatic scale</span>';
+    els.scaleTriads.innerHTML = `<span class="empty-text">Every ${state.sevenths ? 'seventh chord' : 'triad'} fits in the chromatic scale</span>`;
     return;
   }
   if (!triads.length) {
-    els.scaleTriads.innerHTML = '<span class="empty-text">This scale contains no major, minor, diminished or augmented triad</span>';
+    els.scaleTriads.innerHTML = `<span class="empty-text">${state.sevenths ? 'This scale contains no major, dominant, minor, minor-major, half-diminished, diminished, augmented or augmented major 7th chord'
+      : 'This scale contains no major, minor, diminished or augmented triad'}</span>`;
     return;
   }
   els.scaleTriads.innerHTML = triads.map((t) => {
@@ -2658,6 +2673,7 @@ function renderScalePanel(sc, ch) {
       `title="Select ${esc(t.name)} ${def.name.toLowerCase()}"><span class="tx"><span class="chip-num">${esc(t.num)}</span>` +
       `${esc(t.name + def.symbol)}</span></button>`;
   }).join('');
+  if (isWide()) requestAnimationFrame(() => keepChipVisible(els.scaleTriads));
 }
 
 function renderGroupLine(sc, ch) {
@@ -2688,19 +2704,24 @@ function renderGroupLine(sc, ch) {
 // diminished or augmented triad whose notes are in the scale. Roman
 // numerals by the root's letter distance from the scale root, with ♭ or ♯
 // against the major scale (A minor: i ii° ♭III iv v ♭VI ♭VII); lower case
-// for minor and diminished, ° diminished, + augmented.
+// for minor and diminished, ° diminished, ø half-diminished, + augmented.
 const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
-const triadType = (third, fifth) => (third === 4 && fifth === 7 ? 'maj' : third === 3 && fifth === 7 ? 'min'
-  : third === 3 && fifth === 6 ? 'dim' : third === 4 && fifth === 8 ? 'aug' : null);
-function scaleTriads(sc) {
+// Seventh chords the same way, of these kinds; a degree whose stack is none
+// of them is left out.
+const SEVENTH_TYPES = ['maj7', '7', 'm7', 'm7b5', 'dim7', 'mmaj7', 'aug7', 'maj7s5'];
+const scaleTriads = (sc) => scaleChords(sc, TRIAD_TYPES);
+const scaleSevenths = (sc) => scaleChords(sc, SEVENTH_TYPES);
+function scaleChords(sc, types) {
   const notes = sc.spell.notes;
   if (notes.length >= 12) return null;
+  const size = findChord(types[0]).steps.length;
   const found = [];
-  // seven notes on seven letters: stack thirds on each; else every triad
+  // seven notes on seven letters: stack thirds on each; else every chord
   // whose notes are in the scale (the altered scale has both A♭ and A♭aug)
   if (notes.length === 7 && new Set(notes.map((n) => n.letter)).size === 7) {
     notes.forEach((n, i) => {
-      const type = triadType(mod12(notes[(i + 2) % 7].pc - n.pc), mod12(notes[(i + 4) % 7].pc - n.pc));
+      const steps = Array.from({ length: size }, (_, k) => mod12(notes[(i + 2 * k) % 7].pc - n.pc));
+      const type = types.find((id) => findChord(id).steps.every((st, k) => st === steps[k]));
       if (type) found.push({ n, type });
     });
   } else {
@@ -2708,12 +2729,289 @@ function scaleTriads(sc) {
     for (const n of notes) {
       if (seen.has(n.pc)) continue;
       seen.add(n.pc);
-      for (const type of TRIAD_TYPES) {
+      for (const type of types) {
         if (findChord(type).steps.every((st) => sc.set.has(mod12(n.pc + st)))) found.push({ n, type });
       }
     }
   }
   return found.map(({ n, type }) => ({ root: n.pc, type, name: noteText(n), num: degreeNumeral(sc, n, findChord(type)) }));
+}
+// --- Circle of fifths ---
+// Three rings of chords around the 12 major keys (C at the top, a fifth
+// higher each step clockwise): the keys' major chords outside, their
+// relative minors in the middle, the chords on their 7th (diminished)
+// inside. Each wedge is named as its chord is (on a scale note, as the
+// scale spells it), so a tap gives the chord the wedge says. The scale's
+// own chords (its Triads or 7ths row) are highlighted with their numerals.
+const FIFTHS = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+const RING_TYPES = ['maj', 'min', 'dim'];
+const RING_MARKS = ['', 'm', '°'];
+const RING_OFFSET = [0, 9, 11];   // a wedge's chord root above its key
+const TWO_NAMES = new Set([5, 6, 7]);   // B/C♭, F♯/G♭, D♭/C♯: both names shown
+// A chord's ring, from its triad: major, minor or diminished; -1 for none
+// (sus, power, augmented)
+function chordRing(def) {
+  const d = new Set(def.degrees);
+  if (d.has('b3')) return d.has('#5') ? -1 : d.has('b5') ? 2 : 1;
+  return d.has('3') && !d.has('#5') && !d.has('b5') ? 0 : -1;
+}
+// The scale's root: the wedge of its triad, else of its 3rd (major ring
+// with a major 3rd or none, minor with a minor 3rd), with 7ths too
+function tonicRing(sc) {
+  const t = (scaleTriads(sc) || []).find((x) => x.root === mod12(sc.root) && chordRing(findChord(x.type)) >= 0);
+  if (t) return chordRing(findChord(t.type));
+  return sc.def.steps.includes(3) && !sc.def.steps.includes(4) ? 1 : 0;
+}
+function circleWedges(sc, sevenths) {
+  const own = new Map();
+  for (const [step, t] of ((sc && (sevenths ? scaleSevenths(sc) : scaleTriads(sc))) || []).entries()) {
+    const ring = chordRing(findChord(t.type));
+    if (ring >= 0) own.set(`${ring}:${t.root}`, { ...t, step });
+  }
+  const tonic = sc ? `${tonicRing(sc)}:${mod12(sc.root)}` : '';
+  return FIFTHS.flatMap((key, i) => RING_TYPES.map((base, ring) => {
+    const root = mod12(key + RING_OFFSET[ring]);
+    const t = own.get(`${ring}:${root}`);
+    const type = t ? t.type : base;
+    const note = chordSpelling(root, findChord(type)).root;
+    const other = !t && ring === 0 && TWO_NAMES.has(i) ? otherRoot(root, note) : null;
+    return {
+      i, ring, root, type, name: noteText(note) + RING_MARKS[ring], symbol: noteText(note) + findChord(type).symbol, alt: other && noteText(other),
+      num: t ? t.num : '', own: Boolean(t), step: t ? t.step : -1, tonic: `${ring}:${root}` === tonic,
+    };
+  }));
+}
+// The wedge where a chord lives: its root and triad's ring (any extension
+// or bass), or null
+function chordWedge(ch) {
+  const ring = ch ? chordRing(ch.def) : -1;
+  return ring < 0 ? null : { i: FIFTHS.indexOf(mod12(ch.root - RING_OFFSET[ring])), ring };
+}
+// One button switches to: the other scale of a pair with the same notes
+// (relative minor or major, pentatonic, blues, double harmonic), for a
+// mode the major scale with its notes, for any other scale the plain major
+// or minor on its root (by its 3rd). { root, letter, type, label (short
+// name), full, same }.
+const CIRCLE_RELATIVE = {
+  major: 'minor', minor: 'major', 'major-pentatonic': 'minor-pentatonic', 'minor-pentatonic': 'major-pentatonic',
+  'major-blues': 'blues', blues: 'major-blues',
+  'double-harmonic-major': 'double-harmonic-minor', 'double-harmonic-minor': 'double-harmonic-major',
+  dorian: 'major', phrygian: 'major', lydian: 'major', mixolydian: 'major', locrian: 'major',
+};
+function circleRelative(sc) {
+  if (!sc) return null;
+  const id = CIRCLE_RELATIVE[sc.def.id];
+  if (!id) {
+    const plain = tonicRing(sc) === 0 ? 'major' : 'minor';
+    const name = noteText(scaleSpelling(sc.root, findScale(plain)).root);
+    return { root: mod12(sc.root), letter: null, type: plain, label: shortScaleName(name, findScale(plain)), full: `${name} ${plain}`, same: false };
+  }
+  const def = findScale(id);
+  const n = sc.spell.notes.find((x) => x.pc !== mod12(sc.root) && def.steps.every((st) => sc.set.has(mod12(x.pc + st))));
+  if (!n) return null;
+  const plain = Math.abs(n.acc) > 1 ? freeNote(n.pc, n.acc < 0) : n;
+  const usual = scaleSpelling(n.pc, def).root;
+  return { root: n.pc, letter: plain.letter === usual.letter ? null : plain.letter, type: id, label: shortScaleName(noteText(plain), def), full: `${noteText(plain)} ${scaleTitle(def)}`, same: true };
+}
+// A wedge's key: its major key, or for the middle ring its relative minor
+const wedgeKey = (w) => (w.ring === 1 ? { root: w.root, type: 'minor' } : { root: FIFTHS[w.i], type: 'major' });
+// The scale a fifth lower (-1) or higher (1), its usual name
+const circleStep = (sc, dir) => ({ root: mod12(sc.root + 7 * dir), name: noteText(scaleSpelling(mod12(sc.root + 7 * dir), sc.def).root) });
+
+// The popup. Rings' outer radii (and the centre's), in the 400 × 400 viewBox;
+// label sizes per ring: name, and numeral or second name under it.
+const COF_R = [198, 150, 108, 70];
+const COF_SIZE = [[17, 12.5], [16, 12.5], [14.5, 12]];
+const COF_ARC = Math.PI / 6;
+const cof = { wedges: [], preview: -1, focus: -1 };
+const cofPt = (r, a) => [200 + r * Math.sin(a), 200 - r * Math.cos(a)].map((v) => v.toFixed(2)).join(' ');
+function cofPath(ring, i, inset = 0) {
+  const r1 = COF_R[ring] - inset, r2 = COF_R[ring + 1] + inset;
+  const d = inset / ((r1 + r2) / 2);
+  const a0 = (i - 0.5) * COF_ARC + d, a1 = (i + 0.5) * COF_ARC - d;
+  return `M${cofPt(r1, a0)} A${r1} ${r1} 0 0 1 ${cofPt(r1, a1)} L${cofPt(r2, a1)} A${r2} ${r2} 0 0 0 ${cofPt(r2, a0)}Z`;
+}
+function openCircle() {
+  if (els.cof.open) return;
+  cof.preview = -1;
+  cof.focus = -1;
+  if (els.cof.showModal) els.cof.showModal(); else els.cof.setAttribute('open', '');
+  renderCircle();
+}
+function closeCircle() {
+  if (els.cof.open) { if (els.cof.close) els.cof.close(); else els.cof.removeAttribute('open'); }
+}
+function renderCircle() {
+  if (!els.cof.open) return;
+  const sc = currentScale();
+  const ch = currentChord();
+  const wedges = circleWedges(sc, state.sevenths);
+  cof.wedges = wedges;
+  const at = chordWedge(ch);
+  const selected = at ? at.i * 3 + at.ring : -1;
+  if (cof.focus < 0) cof.focus = selected >= 0 ? selected : Math.max(0, wedges.findIndex((w) => w.tonic));   // (no scale: C)
+  let paths = '';
+  let labels = '';
+  for (const [k, w] of wedges.entries()) {
+    const cls = w.tonic ? ' tonic' : w.own ? ' own' : w.ring === 2 ? ' dim' : '';
+    const label = `${w.symbol}${w.num ? `, ${w.num}` : ''}`;
+    paths += `<path class="cof-w${cls}" d="${cofPath(w.ring, w.i)}" data-k="${k}" role="button" tabindex="${k === cof.focus ? 0 : -1}" aria-label="${esc(label)}" aria-pressed="${k === selected}"/>`;
+    const lines = [[w.name, 'cof-name'], ...(w.num ? [[w.num, 'cof-num2']] : w.alt ? [[w.alt, 'cof-alt2']] : [])];
+    const sizes = lines.map((l, j) => COF_SIZE[w.ring][j ? 1 : 0]);
+    const height = sizes.reduce((a, b) => a + b, 0) + (lines.length - 1) * 2;
+    const [cx, cy] = cofPt((COF_R[w.ring] + COF_R[w.ring + 1]) / 2, w.i * COF_ARC).split(' ').map(Number);
+    let top = cy - height / 2;
+    labels += `<g class="cof-label${cls}" data-k="${k}" data-cy="${cy}">${lines.map(([text, c], j) => {
+      const y = top + sizes[j] * 0.8;
+      top += sizes[j] + 2;
+      return `<text class="${c}" x="${cx.toFixed(1)}" y="${y.toFixed(1)}" font-size="${sizes[j]}">${esc(text)}</text>`;
+    }).join('')}</g>`;
+  }
+  let centre = '<g class="cof-centre" aria-hidden="true"><text class="cof-type" x="200" y="205">No scale</text></g>';
+  if (sc) {
+    // the centre: root, the scale's short name (on two lines if ever longer
+    // than "Dbl. harm. maj", split where they come out most even), its sharps
+    // and flats a little apart
+    const words = sc.def.short.split(' ');
+    let typeLines = [words.join(' ')];
+    if (words.length > 1 && typeLines[0].length > 14) {
+      const splits = words.slice(1).map((_, j) => [words.slice(0, j + 1).join(' '), words.slice(j + 1).join(' ')]);
+      typeLines = splits.reduce((a, b) => (Math.max(...b.map((l) => l.length)) < Math.max(...a.map((l) => l.length)) ? b : a));
+    }
+    const accs = scaleAccidentals(sc);
+    const count = accs.marks.length ? [accs.flats && `${accs.flats}♭`, accs.sharps && `${accs.sharps}♯`].filter(Boolean).join(' ') : 'No ♯ or ♭';
+    const typeAt = typeLines.map((_, j) => 22 + 17 * j);   // baselines below the root's
+    const countAt = typeAt[typeAt.length - 1] + 22;
+    const shift = 200 - (countAt + 4 - 22) / 2;   // the block (root's capitals to the count's baseline) centred
+    centre = `<g class="cof-centre" aria-hidden="true"><text class="cof-key" x="200" y="${shift.toFixed(1)}">${esc(sc.rootName)}</text>${typeLines.map((l, j) => `<text class="cof-type" x="200" y="${(shift + typeAt[j]).toFixed(1)}">${esc(l)}</text>`).join('')}<text class="cof-count" x="200" y="${(shift + countAt).toFixed(1)}">${esc(count)}</text></g>`;
+  }
+  const outline = selected >= 0 ? `<path class="cof-sel" d="${cofPath(at.ring, at.i, 1.75)}"/>` : '';
+  const focused = els.cofWheel.contains(document.activeElement);
+  cof.redrawing = true;   // the focused wedge is replaced: not a focus leaving
+  els.cofWheel.setAttribute('aria-label', `Chords around the circle of fifths${sc ? `: ${sc.rootName} ${scaleTitle(sc.def)}` : ''}`);
+  els.cofWheel.innerHTML = `<g class="cof-wedges">${paths}</g><g class="cof-labels" aria-hidden="true">${labels}</g>${centre}${outline}<path class="cof-hover" d=""/>`;
+  fitCircleLabels();
+  fitCircleCentre();
+  if (focused) {
+    const p = els.cofWheel.querySelector(`path[data-k="${cof.focus}"]`);
+    if (p) p.focus({ preventScroll: true });
+  }
+  cof.redrawing = false;
+  showCirclePreview();
+
+  const other = sc && otherRoot(sc.root, sc.spell.root);
+  els.cofAlt.disabled = !other;
+  setText(els.cofAlt.querySelector('.tx'), other ? noteText(other) : '');
+  els.cofAlt.setAttribute('aria-pressed', String(letterOf(state.scale) !== null));
+  els.cofAlt.title = other ? `Write the scale's root as ${noteText(other)}` : 'This root has no other name';
+  els.cofAlt.setAttribute('aria-label', els.cofAlt.title);
+  els.cofTriads.setAttribute('aria-pressed', String(!state.sevenths));
+  els.cofSevenths.setAttribute('aria-pressed', String(state.sevenths));
+  for (const [btn, dir] of [[els.cofPrev, -1], [els.cofNext, 1]]) {
+    const step = sc && circleStep(sc, dir);
+    btn.disabled = !sc;
+    setText(btn.querySelector('.tx'), step ? step.name : '');
+    btn.title = step ? `${step.name} ${scaleTitle(sc.def)}: a fifth ${dir < 0 ? 'lower' : 'higher'}` : 'A fifth lower or higher, once a key is picked';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  const rel = circleRelative(sc);
+  els.cofRel.classList.toggle('vanish', !rel);
+  els.cofRel.disabled = !rel;
+  setText(els.cofRel.querySelector('.tx'), rel ? rel.label : '');
+  els.cofRel.title = rel ? `Switch to ${rel.full}${rel.same ? ', the same notes' : ''}` : '';
+}
+// A label wider than its wedge (the rings are narrow on phones) shrinks
+// with its wedge's other label, down to 80%
+function fitCircleLabels() {
+  const inside = (t, ring, i) => {
+    const b = t.getBBox();
+    const slack = b.height * 0.12;   // the line box's room above and below the letters
+    return [[b.x, b.y + slack], [b.x + b.width, b.y + slack], [b.x, b.y + b.height - slack], [b.x + b.width, b.y + b.height - slack]].every(([x, y]) => {
+      const dx = x - 200, dy = 200 - y;
+      const r = Math.hypot(dx, dy);
+      let a = Math.atan2(dx, dy) - i * COF_ARC;
+      a = Math.atan2(Math.sin(a), Math.cos(a));
+      return r <= COF_R[ring] - 1.5 && r >= COF_R[ring + 1] + 1.5 && Math.abs(a) < COF_ARC / 2 && r * Math.sin(COF_ARC / 2 - Math.abs(a)) >= 1.5;
+    });
+  };
+  for (const g of els.cofWheel.querySelectorAll('.cof-label')) {
+    const w = cof.wedges[Number(g.dataset.k)];
+    const cy = Number(g.dataset.cy);
+    const texts = [...g.children];
+    const base = texts.map((t) => [Number(t.getAttribute('font-size')), Number(t.getAttribute('y'))]);
+    for (let f = 0.975; f >= 0.8 && !texts.every((t) => inside(t, w.ring, w.i)); f -= 0.025) {
+      texts.forEach((t, j) => {
+        t.setAttribute('font-size', (base[j][0] * f).toFixed(2));
+        t.setAttribute('y', (cy + (base[j][1] - cy) * f).toFixed(1));
+      });
+    }
+  }
+}
+// The centre's lines inside its circle: all a little smaller if one is not
+function fitCircleCentre() {
+  const g = els.cofWheel.querySelector('.cof-centre');
+  const texts = [...g.children];
+  const base = texts.map((t) => parseFloat(getComputedStyle(t).fontSize));
+  const fits = () => texts.every((t) => {
+    const b = t.getBBox();
+    const dy = Math.max(Math.abs(b.y + b.height * 0.15 - 200), Math.abs(b.y + b.height * 0.85 - 200));
+    return b.width / 2 <= Math.sqrt(Math.max(0, (COF_R[3] - 8) ** 2 - dy ** 2));
+  });
+  for (let f = 0.95; f >= 0.75 && !fits(); f -= 0.05) texts.forEach((t, j) => { t.style.fontSize = `${base[j] * f}px`; });
+}
+// Under the circle: the selected chord, or the wedge under the mouse or
+// focused by keyboard (dashed); its numeral left of it, its function right
+function showCirclePreview() {
+  const sc = currentScale();
+  const ch0 = currentChord(), at0 = chordWedge(ch0);
+  // the wedge of the selected chord, when it is the chord a tap gives: no preview
+  const same = (x) => at0 && x.i === at0.i && x.ring === at0.ring && x.type === ch0.def.id;
+  const w = cof.wedges[cof.preview] && !same(cof.wedges[cof.preview]) ? cof.wedges[cof.preview] : null;
+  const hover = els.cofWheel.querySelector('.cof-hover');
+  if (hover) hover.setAttribute('d', w ? cofPath(w.ring, w.i, 1.75) : '');
+  let symbol = '', num = '', fn = '';
+  if (w) {
+    const def = findChord(w.type);
+    symbol = w.symbol;
+    num = w.num || (sc && chordNumeral(sc, w.root, def)) || '';
+    fn = fitsScale(w.root, def, sc) ? chordFunction(sc, w.root, def) || '' : '';
+  } else {
+    const ch = currentChord();
+    if (ch) {
+      symbol = ch.symbol;
+      num = (sc && chordNumeral(sc, ch.root, ch.def, letterOf(state.chord))) || '';
+      fn = fitsScale(ch.root, ch.def, sc) ? chordFunction(sc, ch.root, ch.def) || '' : '';
+    }
+  }
+  els.cofChip.classList.toggle('empty', !symbol);
+  els.cofChip.classList.toggle('preview', Boolean(w));
+  els.cofChip.style.fontSize = '';
+  setText(els.cofChip.querySelector('.tx'), symbol || 'No chord');
+  setText(els.cofNum, num);
+  setText(els.cofFn, fn);
+  // a long name: the function shortened, then dropped; the chip's text a
+  // little smaller; the name itself is never cut
+  if (els.cofFn.scrollWidth > els.cofFn.clientWidth) setText(els.cofFn, fn.replace('substitute', 'sub.'));
+  if (els.cofFn.scrollWidth > els.cofFn.clientWidth) setText(els.cofFn, '');
+  const room = els.cofChip.parentElement.clientWidth - 2 * (els.cofNum.scrollWidth + 12);
+  for (let size = 15; els.cofChip.offsetWidth > room && size > 13; size -= 0.5) els.cofChip.style.fontSize = `${size - 0.5}px`;
+  if (!symbol || w) fitDashes(els.cofChip.parentElement, '.cof-chip');
+}
+
+// The harmonic function of a chord built on one of the key's triads, every
+// note in the key: by degree, in major and minor keys only (null otherwise,
+// and for harmonic minor's augmented III, which has no settled one).
+// (Natural minor's v and ♭VII lack the leading tone: modal dominants.)
+const FUNCTIONS = {
+  major: ['tonic', 'predominant', 'tonic substitute', 'predominant', 'dominant', 'tonic substitute', 'dominant'],
+  minor: ['tonic', 'predominant', 'tonic substitute', 'predominant', 'modal dominant', 'predominant', 'modal dominant'],
+  'harmonic-minor': ['tonic', 'predominant', null, 'predominant', 'dominant', 'predominant', 'dominant'],
+};
+const ROLE_HINT = 'Typical harmonic function. Actual function depends on the surrounding chord progression.';
+function chordFunction(sc, root, def) {
+  const roles = sc && FUNCTIONS[sc.def.id];
+  if (!roles || !listNumeral(sc, root, def)) return null;
+  return roles[sc.spell.notes.findIndex((n) => n.pc === mod12(root))] || null;
 }
 // A chord's Roman numeral in a scale, from its root as the scale spells it,
 // measured against the major scale (ii, V, ♭VII; in minor i, ♭III). Case
@@ -2753,10 +3051,9 @@ const SCALE_TITLES = {
 };
 const MODE_NAMES = ['Dorian', 'Phrygian', 'Lydian', 'Mixolydian', 'Locrian'];
 const scaleTitle = (def) => SCALE_TITLES[def.id] || (MODE_NAMES.includes(def.name) ? def.name : def.name.toLowerCase());
-const scaleInText = (sc) => {
-  const short = sc.def.short;
-  return `${sc.rootName} ${/^[A-Z]/.test(scaleTitle(sc.def)) ? short : short[0].toLowerCase() + short.slice(1)}`;
-};
+// "C♯ harm. min", "D Dorian": a root and the short name, lower case unless a name
+const shortScaleName = (rootName, def) => `${rootName} ${/^[A-Z]/.test(scaleTitle(def)) ? def.short : def.short[0].toLowerCase() + def.short.slice(1)}`;
+const scaleInText = (sc) => shortScaleName(sc.rootName, sc.def);
 
 // each note's interval from the root by its spelled degree against the major scale (minor pentatonic: 1 ♭3 4 5 ♭7)
 function scaleDegrees(sc) {
@@ -2797,7 +3094,8 @@ function relativeScales(sc) {
     const roots = def.steps.length !== sc.set.size ? [] : sc.spell.notes.filter((n) => (id !== sc.def.id || n.pc !== mod12(sc.root))
       && (from === undefined || n.pc === mod12(sc.root + from)) && def.steps.every((st) => sc.set.has(mod12(n.pc + st))));
     const plain = (n) => (Math.abs(n.acc) > 1 ? freeNote(n.pc, n.acc < 0) : n);
-    return roots.length ? `${roots.map((n) => noteText(plain(n))).join(' ')} ${RELATIVE_NAMES[id] || scaleTitle(def)}` : null;
+    // no-break spaces: a line breaks between roots, never in the name or before it
+    return roots.length ? `${roots.map((n) => noteText(plain(n))).join(' ')}\u00a0${(RELATIVE_NAMES[id] || scaleTitle(def)).replace(/ /g, '\u00a0')}` : null;
   }).filter(Boolean);
 }
 
@@ -2824,7 +3122,7 @@ function init() {
   for (const id of ['instrumentPicker', 'tuningSelect', 'neck', 'tglOctaves', 'tglFlats', 'tglLefty', 'tglAllTones',
     'chordRoot', 'chordType', 'chordInversion', 'chordClear', 'chordSymbol', 'chordName', 'chordMeta', 'chordPosition', 'chordShapeNote',
     'chordAlt', 'chordCapo', 'scaleCapo', 'chordKey', 'chordStrum', 'tonesLabel', 'capoSelect', 'chordTones', 'chordMissing', 'shapeCount', 'groupCount', 'shapePrev', 'shapeNext', 'shapeList',
-    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
+    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'kindTriads', 'kindSevenths', 'cofOpen', 'cof', 'cofClose', 'cofAlt', 'cofTriads', 'cofSevenths', 'cofWheel', 'cofNum', 'cofChip', 'cofFn', 'cofPrev', 'cofRel', 'cofNext', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
     'dockRecent', 'dockRecentList', 'dockRecentClear', 'recentLine', 'recentList', 'recentClear',
     'settings', 'settingsWideSlot', 'settingsNarrowSlot', 'neckHead', 'tuningRow', 'setupHead', 'instWideSlot', 'instNarrowSlot', 'sheet', 'sheetBody', 'sheetClose',
     'dockShapeBar', 'tglScaleOnly', 'tglScaleGroups', 'picker', 'pickerTitle', 'pickerTools', 'pickerBody', 'tunerPitch', 'metroOpen', 'metroTool', 'metroStop', 'metroShown', 'metronome', 'metroClose', 'metroTap', 'metroSlower', 'metroFaster', 'metroBpm', 'metroMarking', 'metroTempo', 'metroMeters', 'metroBeats', 'metroGo', 'tunerOpen', 'tuner', 'tunerClose', 'tunerHead', 'tunerTuning', 'tunerFold', 'tunerStrings', 'tunerView', 'tunerStrip', 'tunerTape', 'tunerLeft', 'tunerRight', 'tunerFine', 'tunerFineTape', 'tunerHint', 'tunerClear', 'tunerMessage', 'tunerMessageTitle', 'tunerMessageText', 'tunerRetry', 'pickerClose', 'dockPrev', 'dockNext', 'dockStrum', 'dockShape', 'dockSymbol', 'dockTab',
@@ -3012,6 +3310,9 @@ function init() {
       render();
     });
   }
+  for (const [btn, sevenths] of [[els.kindTriads, false], [els.kindSevenths, true], [els.cofTriads, false], [els.cofSevenths, true]]) {
+    btn.addEventListener('click', () => { state.sevenths = sevenths; render(); });
+  }
 
   setupNeckTaps();
   showTheme();
@@ -3048,12 +3349,87 @@ function init() {
     Object.assign(naming, namerLetter(r) !== null ? { letter: null, letterRoot: null, letterAt: 0 } : { letter: other.letter, letterRoot: mod12(r.root), letterAt: nameShift() });
     render();
   });
-  els.tglScaleAlt.addEventListener('click', () => {
+  const toggleScaleAlt = () => {
     const sc = currentScale();
     const other = sc && otherRoot(sc.root, sc.spell.root);
     if (!other) return;
     Object.assign(state.scale, letterPair(letterOf(state.scale) !== null ? null : other.letter));
     render();
+  };
+  els.tglScaleAlt.addEventListener('click', toggleScaleAlt);
+
+  els.cofOpen.addEventListener('click', openCircle);
+  els.cofClose.addEventListener('click', closeCircle);
+  els.cof.addEventListener('click', (e) => { if (e.target === els.cof) closeCircle(); });
+  els.cofAlt.addEventListener('click', toggleScaleAlt);
+  for (const [btn, dir] of [[els.cofPrev, -1], [els.cofNext, 1]]) {
+    btn.addEventListener('click', () => {
+      const sc = currentScale();
+      if (!sc) return;
+      Object.assign(state.scale, letterPair(null), { root: circleStep(sc, dir).root });
+      render();
+    });
+  }
+  els.cofRel.addEventListener('click', () => {
+    const rel = circleRelative(currentScale());
+    if (!rel) return;
+    Object.assign(state.scale, { on: true, root: rel.root, type: rel.type }, letterPair(rel.letter));
+    render();
+  });
+  // a tap selects the wedge's chord; with no scale, it also picks its key
+  const pickWedge = (k) => {
+    const w = cof.wedges[k];
+    if (!w) return;
+    cof.focus = k;
+    if (!state.scale.on) Object.assign(state.scale, { on: true, ...wedgeKey(w) }, letterPair(null));
+    updateChord({ root: w.root, type: w.type });
+  };
+  els.cofWheel.addEventListener('click', (e) => {
+    const p = e.target.closest('[data-k]');
+    if (p) pickWedge(Number(p.dataset.k));
+  });
+  // the mouse over a wedge, or the keyboard on one: its chord previewed. A
+  // keyboard preview ends with the focus; a mouse one when the mouse leaves
+  // (not when a click or a redraw moves the focus)
+  const preview = (k, by) => { cof.previewBy = by; if (cof.preview !== k) { cof.preview = k; showCirclePreview(); } };
+  els.cofWheel.addEventListener('pointerover', (e) => {
+    const p = e.target.closest('[data-k]');
+    if (e.pointerType === 'mouse') preview(p ? Number(p.dataset.k) : -1, 'mouse');
+  });
+  els.cofWheel.addEventListener('pointerleave', () => { if (cof.previewBy === 'mouse') preview(-1, null); });
+  els.cofWheel.addEventListener('focusin', (e) => {
+    const p = e.target.closest('[data-k]');
+    if (p && p.matches(':focus-visible')) preview(Number(p.dataset.k), 'key');
+  });
+  els.cofWheel.addEventListener('focusout', (e) => {
+    if (cof.previewBy === 'key' && !els.cofWheel.contains(e.relatedTarget) && !cof.redrawing) preview(-1, null);
+  });
+  // ← → anywhere in the popup: the key a fifth lower or higher, as its
+  // arrow buttons. In the circle, ↑ ↓ step through the scale's chords (in
+  // the scale's order; without any, round the outer ring), Enter or Space
+  // selects.
+  els.cof.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    cof.focus = -1;
+    (e.key === 'ArrowLeft' ? els.cofPrev : els.cofNext).click();
+  });
+  els.cofWheel.addEventListener('keydown', (e) => {
+    const p = e.target.closest('[data-k]');
+    if (!p || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = Number(p.dataset.k);
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) pickWedge(k); return; }
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const own = cof.wedges.map((w, j) => j).filter((j) => cof.wedges[j].own).sort((a, b) => cof.wedges[a].step - cof.wedges[b].step);
+    const path = own.length ? own : cof.wedges.map((w, j) => j).filter((j) => cof.wedges[j].ring === 0);
+    const at = path.indexOf(k);
+    const next = path[at < 0 ? 0 : (at + (e.key === 'ArrowDown' ? 1 : path.length - 1)) % path.length];
+    p.tabIndex = -1;
+    const q = els.cofWheel.querySelector(`path[data-k="${next}"]`);
+    q.tabIndex = 0;
+    cof.focus = next;
+    q.focus();
   });
   els.tglChordAlt.addEventListener('click', () => {
     const ch = currentChord();
@@ -3126,9 +3502,10 @@ function init() {
     box.addEventListener('click', (e) => { if (e.detail === 0) actOn(kind(e)); }, true);
   };
   for (const [box, kind] of [[els.panelChord, 'chord'], [els.dockRecent, 'chord'], [els.quickGroupBar, 'group']]) watchUse(box, () => kind);
-  // the scale's triads pick a chord, so they count as chord controls (else
-  // → after one would step a shape or a group depending on earlier clicks)
-  watchUse(els.panelScale, (e) => (e.target.closest('#scaleTriads') ? 'chord' : 'group'));
+  // the scale's chords (and their Triads / 7ths switch) pick a chord, so they
+  // count as chord controls (else → after one would step a shape or a group
+  // depending on earlier clicks)
+  watchUse(els.panelScale, (e) => (e.target.closest('#scaleTriads, .chord-kinds') ? 'chord' : 'group'));
   watchUse(els.dockShapeBar, () => (dockGroups() ? 'group' : 'chord'));
   window.addEventListener('pointerup', () => { if (pressed) actOn(pressed); pressed = null; }, true);
   window.addEventListener('pointercancel', () => { pressed = null; }, true);
