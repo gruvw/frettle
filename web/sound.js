@@ -689,6 +689,7 @@ function strum() {
   const ch = currentChord();
   if (!ch || !ch.shape) return;
   keepChord();
+  pingCircleChord();
   strumFrets(ch.shape.frets);
 }
 function strumFrets(frets) {
@@ -752,7 +753,7 @@ function arpeggiate() {
   const key = arpKey();
   if (!key) return;
   const frets = naming ? naming.frets : currentChord().shape.frets;
-  if (!naming) keepChord();
+  if (!naming) { keepChord(); pingCircleChord(); }
   const inst = instrument();
   const c = capo();
   const notes = inst.piano ? frets.map((k) => ({ midi: inst.low + k, light: () => flashKey(k) }))

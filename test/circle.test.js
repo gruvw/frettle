@@ -99,3 +99,28 @@ test('with no scale: no highlights, and a wedge leads to its key', () => {
   assert.strictEqual(key(2, 1), '11 minor');   // Bm: B minor
   assert.strictEqual(key(2, 2), '2 major');   // C♯°: D major's
 });
+
+test('a scale note lights the key\'s chord on it, else the outer wedge of its name', () => {
+  state = loadState(null);
+  const lit = (root, type, sevenths = false) => {
+    Object.assign(state.scale, { on: true, root, type }, letterPair(null));
+    const sc = currentScale(), w = circleWedges(sc, sevenths);
+    return scalePitches(sc).map((m) => w[noteWedge(w, mod12(m))].name).join(' ');
+  };
+  const starts = (s, x) => assert.ok(s.startsWith(x), `${s} / ${x}`);
+  starts(lit(9, 'major'), 'A Bm C♯m D E F♯m G♯°');
+  starts(lit(9, 'major', true), 'A Bm C♯m D E F♯m G♯°');
+  starts(lit(9, 'minor'), 'Am B° C Dm Em F G');
+  starts(lit(9, 'harmonic-minor'), 'Am B° C Dm E F G♯°');   // no augmented wedge: C's outer one
+  starts(lit(9, 'minor-pentatonic'), 'Am C D E G');
+  starts(lit(9, 'blues'), 'Am C D');
+});
+test('every note of every scale lights a wedge on that note, the root the marked one', () => {
+  state = loadState(null);
+  for (const def of ALL_SCALES) for (let root = 0; root < 12; root++) for (const sevenths of [false, true]) {
+    Object.assign(state.scale, { on: true, root, type: def.id }, letterPair(null));
+    const sc = currentScale(), w = circleWedges(sc, sevenths);
+    for (const m of scalePitches(sc)) assert.strictEqual(w[noteWedge(w, mod12(m))].root, mod12(m));
+    assert.ok(w[noteWedge(w, root)].tonic, `${def.id} ${root}`);
+  }
+});

@@ -297,7 +297,7 @@ function playScale() {
   if (playingNow('scale')) { stopScale(); return; }
   const sc = currentScale();
   if (!sc) return;
-  const notes = scalePitches(sc).map((midi, i) => ({ midi, light: () => { followScaleNote(i); pingScaleNote(i); } }));
+  const notes = scalePitches(sc).map((midi, i) => ({ midi, light: () => { followScaleNote(i); pingScaleNote(i); pingCircleNote(midi); } }));
   playSequence({
     kind: 'scale', key: scaleKey(sc), notes, render: renderPlayButton,
     onStop: () => els.scaleNotes.scrollTo({ left: els.scaleNotes.scrollLeft }),
@@ -339,6 +339,9 @@ function renderPlayButton() {
   els.scalePlay.innerHTML = `${playing ? STOP_ICON : PLAY_ICON}<span class="btn-label">${playStopLabel(playing)}</span>`;
   els.scalePlay.setAttribute('aria-label', playing ? 'Stop the scale' : 'Play the scale');
   els.scalePlay.title = playing ? 'Stop' : 'Play the scale, low to high';
+  els.cofPlay.querySelector('.ico').outerHTML = playing ? STOP_ICON : PLAY_ICON;
+  els.cofPlay.querySelector('.tx').innerHTML = playStopLabel(playing);
+  showCircleSound();
 }
 
 // --- 5. Rendering ---
@@ -2824,7 +2827,8 @@ const circleStep = (sc, dir) => ({ root: mod12(sc.root + 7 * dir), name: noteTex
 const COF_R = [198, 150, 108, 70];
 const COF_SIZE = [[17, 12.5], [16, 12.5], [14.5, 12]];
 const COF_ARC = Math.PI / 6;
-const cof = { wedges: [], preview: -1, focus: -1 };
+// sound: what Space plays there, the chord or the scale, whichever was acted on last
+const cof = { wedges: [], preview: -1, focus: -1, sound: 'chord' };
 const cofPt = (r, a) => [200 + r * Math.sin(a), 200 - r * Math.cos(a)].map((v) => v.toFixed(2)).join(' ');
 function cofPath(ring, i, inset = 0) {
   const r1 = COF_R[ring] - inset, r2 = COF_R[ring + 1] + inset;
@@ -2836,6 +2840,7 @@ function openCircle() {
   if (els.cof.open) return;
   cof.preview = -1;
   cof.focus = -1;
+  cof.sound = currentChord() ? 'chord' : 'scale';
   if (els.cof.showModal) els.cof.showModal(); else els.cof.setAttribute('open', '');
   renderCircle();
 }
@@ -2882,7 +2887,7 @@ function renderCircle() {
     const accs = scaleAccidentals(sc);
     const count = accs.marks.length ? [accs.flats && `${accs.flats}♭`, accs.sharps && `${accs.sharps}♯`].filter(Boolean).join(' ') : 'No ♯ or ♭';
     const typeAt = typeLines.map((_, j) => 22 + 17 * j);   // baselines below the root's
-    const countAt = typeAt[typeAt.length - 1] + 22;
+    const countAt = typeAt[typeAt.length - 1] + 25;
     const shift = 200 - (countAt + 4 - 22) / 2;   // the block (root's capitals to the count's baseline) centred
     centre = `<g class="cof-centre" aria-hidden="true"><text class="cof-key" x="200" y="${shift.toFixed(1)}">${esc(sc.rootName)}</text>${typeLines.map((l, j) => `<text class="cof-type" x="200" y="${(shift + typeAt[j]).toFixed(1)}">${esc(l)}</text>`).join('')}<text class="cof-count" x="200" y="${(shift + countAt).toFixed(1)}">${esc(count)}</text></g>`;
   }
@@ -2920,6 +2925,48 @@ function renderCircle() {
   els.cofRel.disabled = !rel;
   setText(els.cofRel.querySelector('.tx'), rel ? rel.label : '');
   els.cofRel.title = rel ? `Switch to ${rel.full}${rel.same ? ', the same notes' : ''}` : '';
+  renderPlayButton();
+}
+// The chip strums the selected chord, Play plays the scale; their titles
+// say which one Space plays (cof.sound)
+function showCircleSound() {
+  const ch = currentChord();
+  const verb = instrument().piano ? 'Play' : 'Strum';
+  els.cofChip.disabled = !ch || !ch.shape;
+  if (els.cofChip.disabled) els.cofChip.removeAttribute('aria-label'); else els.cofChip.setAttribute('aria-label', `${verb} ${ch.symbol}`);
+  els.cofChip.title = els.cofChip.disabled ? '' : `${verb} ${ch.symbol}${cof.sound === 'chord' ? ' (Space)' : ''}, ${HOLD_HINT}`;
+  const playing = Boolean(playingNow('scale'));
+  els.cofPlay.disabled = !currentScale();
+  els.cofPlay.setAttribute('aria-label', playing ? 'Stop the scale' : 'Play the scale');
+  els.cofPlay.title = (playing ? 'Stop' : 'Play the scale, low to high') + (cof.sound === 'scale' && !els.cofPlay.disabled ? ' (Space)' : '');
+}
+const setCircleSound = (kind) => { cof.sound = kind; showCircleSound(); };
+// The wedge a scale note lights: the key's own chord on it (the root's marked
+// one, else the outermost), or the outer ring's, which reads as the note
+function noteWedge(wedges, pc) {
+  const on = [0, 1, 2].map((ring) => wedges.findIndex((w) => w.root === pc && w.ring === ring));
+  return on.find((k) => wedges[k].tonic) ?? on.find((k) => wedges[k].own) ?? on[0];
+}
+// While the circle is open, a strum rings its chip and a scale note its
+// wedge, as a sounding note does (ping)
+function pingCircleChord() {
+  if (els.cof && els.cof.open && !els.cofChip.classList.contains('preview')) ping(els.cofChip);
+}
+function pingCircleNote(midi) {
+  if (!els.cof || !els.cof.open) return;
+  const k = noteWedge(cof.wedges, mod12(midi));
+  // a copy of the wedge pops above its neighbours, the glow spreading from
+  // under it (SVG has no box-shadow)
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'cof-ping');
+  g.setAttribute('aria-hidden', 'true');
+  const [wedge, label] = ['.cof-w', '.cof-label'].map((c) => els.cofWheel.querySelector(`${c}[data-k="${k}"]`).cloneNode(true));
+  const glow = wedge.cloneNode();
+  for (const el of [wedge, glow, label]) for (const a of ['data-k', 'role', 'tabindex', 'aria-label', 'aria-pressed']) el.removeAttribute(a);
+  glow.setAttribute('class', 'cof-glow');
+  g.append(glow, wedge, label);
+  glow.addEventListener('animationend', () => g.remove());
+  els.cofWheel.insertBefore(g, els.cofWheel.querySelector('.cof-sel, .cof-hover'));
 }
 // A label wider than its wedge (the rings are narrow on phones) shrinks
 // with its wedge's other label, down to 80%
@@ -3123,7 +3170,7 @@ function init() {
   for (const id of ['instrumentPicker', 'tuningSelect', 'neck', 'tglOctaves', 'tglFlats', 'tglLefty', 'tglAllTones',
     'chordRoot', 'chordType', 'chordInversion', 'chordClear', 'chordSymbol', 'chordName', 'chordMeta', 'chordPosition', 'chordShapeNote',
     'chordAlt', 'chordCapo', 'scaleCapo', 'chordKey', 'chordStrum', 'tonesLabel', 'capoSelect', 'chordTones', 'chordMissing', 'shapeCount', 'groupCount', 'shapePrev', 'shapeNext', 'shapeList',
-    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'kindTriads', 'kindSevenths', 'cofOpen', 'cof', 'cofClose', 'cofAlt', 'cofTriads', 'cofSevenths', 'cofWheel', 'cofNum', 'cofChip', 'cofFn', 'cofPrev', 'cofRel', 'cofNext', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
+    'scaleRoot', 'scaleType', 'scaleClear', 'tglScaleAlt', 'tglChordAlt', 'scaleNotes', 'scaleTriads', 'kindTriads', 'kindSevenths', 'cofOpen', 'cof', 'cofClose', 'cofPlay', 'cofAlt', 'cofTriads', 'cofSevenths', 'cofWheel', 'cofNum', 'cofChip', 'cofFn', 'cofPrev', 'cofRel', 'cofNext', 'scaleSymbol', 'scaleName', 'scaleMeta', 'scaleAccs', 'scaleAlt',
     'dockRecent', 'dockRecentList', 'dockRecentClear', 'recentLine', 'recentList', 'recentClear',
     'settings', 'settingsWideSlot', 'settingsNarrowSlot', 'neckHead', 'tuningRow', 'setupHead', 'instWideSlot', 'instNarrowSlot', 'sheet', 'sheetBody', 'sheetClose',
     'dockShapeBar', 'tglScaleOnly', 'tglScaleGroups', 'picker', 'pickerTitle', 'pickerTools', 'pickerBody', 'tunerPitch', 'metroOpen', 'metroTool', 'metroStop', 'metroShown', 'metronome', 'metroClose', 'metroTap', 'metroSlower', 'metroFaster', 'metroBpm', 'metroMarking', 'metroTempo', 'metroMeters', 'metroBeats', 'metroGo', 'tunerOpen', 'tuner', 'tunerClose', 'tunerHead', 'tunerTuning', 'tunerFold', 'tunerStrings', 'tunerView', 'tunerStrip', 'tunerTape', 'tunerLeft', 'tunerRight', 'tunerFine', 'tunerFineTape', 'tunerHint', 'tunerClear', 'tunerMessage', 'tunerMessageTitle', 'tunerMessageText', 'tunerRetry', 'pickerClose', 'dockPrev', 'dockNext', 'dockStrum', 'dockShape', 'dockSymbol', 'dockTab',
@@ -3312,7 +3359,11 @@ function init() {
     });
   }
   for (const [btn, sevenths] of [[els.kindTriads, false], [els.kindSevenths, true], [els.cofTriads, false], [els.cofSevenths, true]]) {
-    btn.addEventListener('click', () => { state.sevenths = sevenths; render(); });
+    btn.addEventListener('click', () => {
+      if (btn.closest('#cof')) cof.sound = 'chord';
+      state.sevenths = sevenths;
+      render();
+    });
   }
 
   setupNeckTaps();
@@ -3362,11 +3413,14 @@ function init() {
   els.cofOpen.addEventListener('click', openCircle);
   els.cofClose.addEventListener('click', closeCircle);
   els.cof.addEventListener('click', (e) => { if (e.target === els.cof) closeCircle(); });
-  els.cofAlt.addEventListener('click', toggleScaleAlt);
+  els.cofAlt.addEventListener('click', () => { cof.sound = 'scale'; toggleScaleAlt(); });
+  onPress(els.cofPlay, null, () => { setCircleSound('scale'); playScale(); });
+  onHold(els.cofChip, () => { setCircleSound('chord'); strumTapped(); }, () => { setCircleSound('chord'); arpeggiate(); });
   for (const [btn, dir] of [[els.cofPrev, -1], [els.cofNext, 1]]) {
     btn.addEventListener('click', () => {
       const sc = currentScale();
       if (!sc) return;
+      cof.sound = 'scale';
       Object.assign(state.scale, letterPair(null), { root: circleStep(sc, dir).root });
       render();
     });
@@ -3374,6 +3428,7 @@ function init() {
   els.cofRel.addEventListener('click', () => {
     const rel = circleRelative(currentScale());
     if (!rel) return;
+    cof.sound = 'scale';
     Object.assign(state.scale, { on: true, root: rel.root, type: rel.type }, letterPair(rel.letter));
     render();
   });
@@ -3382,6 +3437,7 @@ function init() {
     let w = cof.wedges[k];
     if (!w) return;
     cof.focus = k;
+    cof.sound = 'chord';
     if (!state.scale.on) {
       Object.assign(state.scale, { on: true, ...wedgeKey(w) }, letterPair(null));
       w = circleWedges(currentScale(), state.sevenths)[k];   // its chord in that key: a 7th with 7ths on
@@ -3411,8 +3467,8 @@ function init() {
   });
   // ← → anywhere in the popup: the key a fifth lower or higher, as its
   // arrow buttons. In the circle, ↑ ↓ step through the scale's chords (in
-  // the scale's order; without any, round the outer ring), Enter or Space
-  // selects.
+  // the scale's order; without any, round the outer ring), Enter selects
+  // (Space plays, see circleSpace).
   els.cof.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
@@ -3423,7 +3479,7 @@ function init() {
     const p = e.target.closest('[data-k]');
     if (!p || e.altKey || e.ctrlKey || e.metaKey) return;
     const k = Number(p.dataset.k);
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) pickWedge(k); return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) pickWedge(k); return; }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
     const own = cof.wedges.map((w, j) => j).filter((j) => cof.wedges[j].own).sort((a, b) => cof.wedges[a].step - cof.wedges[b].step);
@@ -3748,6 +3804,10 @@ function init() {
   const popupOpen = () => !!document.querySelector('dialog[open]');
   const spaceStrums = (e) => e.key === ' ' && !popupOpen() && !e.altKey && !e.ctrlKey && !e.metaKey &&
     !e.target.closest('input, textarea') && !(e.target.closest('button') && keyboardFocus);
+  // In the circle, Space plays what was acted on last there (cof.sound):
+  // the chord, as below, or the scale (at once; again stops it)
+  const circleSpace = (e) => e.key === ' ' && els.cof.open && !e.altKey && !e.ctrlKey && !e.metaKey &&
+    !(e.target.closest('button') && keyboardFocus);
   // Space, like a strum button (onHold): a tap strums on release, a hold
   // (HOLD_MS) arpeggiates, a press while that plays stops it. When the keys
   // step the groups: the group, at once.
@@ -3764,12 +3824,17 @@ function init() {
   };
   window.addEventListener('blur', () => { if (spaceHold) clearTimeout(spaceHold.timer); spaceHold = null; });
   document.addEventListener('keyup', (e) => {
-    if (!spaceStrums(e)) return;
+    if (!spaceStrums(e) && !circleSpace(e)) return;
     e.preventDefault();
     spaceUp();
   });
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (circleSpace(e)) {
+      e.preventDefault();
+      if (!e.repeat) { if (cof.sound === 'scale') playScale(); else spaceDown(); }
+      return;
+    }
     if (popupOpen()) return;
     if (keyboardFocus && e.target === els.neck.parentElement && /^(Arrow|Home$|End$|Page)/.test(e.key)) return;
     if (naming) {

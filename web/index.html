@@ -629,17 +629,20 @@
     </div>
     <div class="picker-body cof-body">
       <div class="cof-controls">
-        <button type="button" id="cofAlt" class="btn small cof-alt" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></svg><span class="tx"></span></button>
+        <div class="cof-scale-btns">
+          <button type="button" id="cofPlay" class="btn small cof-play"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.8-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg><span class="tx">Play</span></button>
+          <button type="button" id="cofAlt" class="btn small cof-alt" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></svg><span class="tx"></span></button>
+        </div>
         <div class="chord-kinds" role="group" aria-label="Chords of the scale">
           <button type="button" id="cofTriads" class="btn small kind-pick" aria-pressed="true"><span class="tx">Triads</span></button>
           <button type="button" id="cofSevenths" class="btn small kind-pick" aria-pressed="false" title="Seventh chords"><span class="tx">7ths</span></button>
         </div>
       </div>
       <svg id="cofWheel" class="cof-wheel" viewBox="0 0 400 400" role="group" aria-label="Chords around the circle of fifths"></svg>
-      <!-- the selected chord (or, under the mouse or keyboard, the wedge's) -->
+      <!-- the selected chord (or, under the mouse or keyboard, the wedge's); a tap strums it -->
       <div class="cof-chord">
         <span id="cofNum" class="cof-num"></span>
-        <span id="cofChip" class="cof-chip"><svg class="trail-edge" aria-hidden="true"><rect width="100%" height="100%" rx="16" ry="16"/></svg><span class="tx"></span></span>
+        <button type="button" id="cofChip" class="cof-chip"><svg class="trail-edge" aria-hidden="true"><rect width="100%" height="100%" rx="16" ry="16"/></svg><span class="tx"></span></button>
         <span id="cofFn" class="cof-fn"></span>
       </div>
       <div class="cof-bar">
