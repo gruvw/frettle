@@ -63,7 +63,8 @@
       "Every note on the fretboard, open strings included",
       "Chord shapes with intervals for any root and chord type",
       "Name a chord from notes placed on the neck",
-      "Scales with their notes, steps and triads",
+      "Scales with their notes, steps, key signature, triads and 7th chords",
+      "Circle of fifths with each key's chords, numerals and harmonic functions",
       "Capo, octave map, left-handed mode and click-to-hear notes",
       "Tuner using the microphone, with the tuning's strings marked or chromatic",
       "Metronome with tap tempo and time signatures",
@@ -144,7 +145,7 @@
       <div id="quickInner" class="quick-inner">
         <div id="quickGroupBar" class="dock-shape groups" hidden>
           <button type="button" id="quickGroupPrev" class="btn icon" aria-label="Previous group" title="Previous group"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-          <button type="button" id="quickGroupInfo" class="dock-shape-info" aria-label="Show the scale panel" title="Show the scale panel">
+          <button type="button" id="quickGroupInfo" class="dock-shape-info" title="Show the scale panel">
             <span id="quickGroupSymbol" class="dock-symbol"></span>
             <span id="quickGroupTab" class="dock-tab mono"></span>
           </button>
@@ -186,16 +187,16 @@
 
           <div class="bar chord-bar">
             <div class="field root">
-              <span>Root</span>
-              <button type="button" id="chordRoot" class="select-btn" aria-haspopup="dialog" aria-label="Chord root"></button>
+              <span id="chordRootLabel">Root</span>
+              <button type="button" id="chordRoot" class="select-btn" aria-haspopup="dialog" aria-labelledby="chordRootLabel chordRoot"></button>
             </div>
             <div class="field grow">
-              <span>Type</span>
-              <button type="button" id="chordType" class="select-btn" aria-haspopup="dialog" aria-label="Chord type"></button>
+              <span id="chordTypeLabel">Type</span>
+              <button type="button" id="chordType" class="select-btn" aria-haspopup="dialog" aria-labelledby="chordTypeLabel chordType"></button>
             </div>
             <div class="field grow inversion">
-              <span>Inversion</span>
-              <button type="button" id="chordInversion" class="select-btn" aria-haspopup="dialog" aria-label="Chord inversion"></button>
+              <span id="chordInversionLabel">Inversion</span>
+              <button type="button" id="chordInversion" class="select-btn" aria-haspopup="dialog" aria-labelledby="chordInversionLabel chordInversion"></button>
             </div>
             <button type="button" id="chordStrum" class="btn primary wide-only" title="Strum the shape (Space)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.8-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg><span class="tx">Strum</span></button>
             <button type="button" id="chordClear" class="btn deselect" title="Deselect the chord" aria-label="Deselect the chord"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="btn-label">Deselect</span></button>
@@ -257,12 +258,12 @@
           </div>
           <div class="bar scale-bar">
             <div class="field root">
-              <span>Root</span>
-              <button type="button" id="scaleRoot" class="select-btn" aria-haspopup="dialog" aria-label="Scale root"></button>
+              <span id="scaleRootLabel">Root</span>
+              <button type="button" id="scaleRoot" class="select-btn" aria-haspopup="dialog" aria-labelledby="scaleRootLabel scaleRoot"></button>
             </div>
             <div class="field scale-type">
-              <span>Type</span>
-              <button type="button" id="scaleType" class="select-btn" aria-haspopup="dialog" aria-label="Scale type"></button>
+              <span id="scaleTypeLabel">Type</span>
+              <button type="button" id="scaleType" class="select-btn" aria-haspopup="dialog" aria-labelledby="scaleTypeLabel scaleType"></button>
             </div>
             <button type="button" id="scalePlay" class="btn primary scale-play" title="Play the scale, low to high" aria-label="Play the scale"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.8-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg><span class="btn-label"><span class="swap"><span>Play</span><span class="off">Stop</span></span></span></button>
             <button type="button" id="scaleClear" class="btn deselect push-right" title="Deselect the scale" aria-label="Deselect the scale"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="btn-label">Deselect</span></button>
@@ -318,7 +319,7 @@
       </div>
       <div id="dockShapeBar" class="dock-shape">
         <button type="button" id="dockPrev" class="btn icon" aria-label="Previous shape"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-        <button type="button" id="dockShape" class="dock-shape-info" aria-label="Open the chord panel">
+        <button type="button" id="dockShape" class="dock-shape-info">
           <span id="dockSymbol" class="dock-symbol"></span>
           <span id="dockTab" class="dock-tab mono"></span>
         </button>

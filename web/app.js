@@ -1277,7 +1277,6 @@ function fillStepper(bar, mode, ch, sc) {
   bar.prev.setAttribute('aria-label', prevLabel);
   bar.next.setAttribute('aria-label', nextLabel);
   const infoLabel = mode === 'chord' && ch && !ch.shape ? `No playable shape, ${openLabel.toLowerCase()}` : openLabel;
-  bar.info.setAttribute('aria-label', infoLabel);
   bar.play.setAttribute('aria-label', playLabel);
   bar.play.querySelector('.strum-label').textContent = playText;
   if (mode !== 'group') bar.play.querySelector('.ico').outerHTML = PLAY_ICON;
@@ -1587,9 +1586,11 @@ function renderHeader() {
   const tuningLabel = tuned || 'Standard tuning';
   const shown = els.settings.parentElement === els.settingsWideSlot ? clipText(tuningLabel, TUNING_CHARS) : tuningLabel;
   els.tuningSelect.textContent = shown;
+  els.tuningSelect.setAttribute('aria-label', `Tuning: ${shown}`);
   els.tuningSelect.title = shown !== tuningLabel ? tuningLabel : 'How the strings are tuned';
   els.tuningSelect.classList.toggle('on', Boolean(tuned));
   els.capoSelect.textContent = c ? `Capo ${c}` : 'No capo';
+  els.capoSelect.setAttribute('aria-label', `Capo position: ${els.capoSelect.textContent}`);
   els.capoSelect.classList.toggle('on', c > 0);
   for (const [id, key] of TOGGLES) {
     els[id].setAttribute('aria-pressed', String(state[key]));

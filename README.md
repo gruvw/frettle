@@ -47,6 +47,12 @@ Then open http://localhost:8000. Opening `index.html` straight from disk works t
 
 No frameworks or libraries. The sound is synthesized in the browser, and settings are saved in localStorage.
 
+The tests need Node 22 and nothing else:
+
+```sh
+node --test "test/*.test.js"
+```
+
 ## Support
 
 Frettle is free, with no ads. It can be supported on Ko-fi:
