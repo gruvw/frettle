@@ -1237,8 +1237,8 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 .group-layer .g-a { stroke: var(--scale); }
 /* A sounding note pops and an amber ring spreads from it; the ring is its
    own layer (::after) so the note keeps its look. */
-.note.ping, .scale-note.ping, .np-deg.ping, .tune-note.ping, .tuner-string.ping { animation: ping-pop 450ms ease-out; }
-.note.ping::after, .scale-note.ping::after, .np-deg.ping::after, .tune-note.ping::after, .tuner-string.ping::after, .note.out.peek::after {
+.note.ping, .scale-note.ping, .np-deg.ping, .tune-note.ping, .tuner-string.ping, .cof-chip.ping { animation: ping-pop 450ms ease-out; }
+.note.ping::after, .scale-note.ping::after, .np-deg.ping::after, .tune-note.ping::after, .tuner-string.ping::after, .cof-chip.ping::after, .note.out.peek::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -2604,18 +2604,21 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing t
 .picker.metronome { width: min(440px, calc(100vw - 24px)); }
 
 /* --- Circle of fifths (openCircle) ---
-   Above the circle the root's other name and Triads / 7ths; under it the
-   selected chord, then the neighbouring keys and the related scale. */
+   Above the circle Play (the scale), the root's other name and Triads /
+   7ths; under it the selected chord (a tap strums it), then the
+   neighbouring keys and the related scale. */
 .picker.cof { width: min(460px, calc(100vw - 24px)); }
 .cof-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.cof-scale-btns { display: flex; gap: var(--sp-2); }
+.cof-play { gap: 6px; }
 .cof-alt { gap: 6px; }
 .cof-alt .tx:empty { display: none; }   /* no other name: the icon alone, centred */
-.cof-wheel { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.cof-wheel { display: block; width: 100%; max-width: 420px; margin: 0 auto; overflow: visible; }   /* a sounding wedge's glow spreads past the circle */
 .cof-w { fill: var(--raised); stroke: var(--panel); stroke-width: 2; cursor: pointer; outline: none; }
 .cof-w.dim { fill: color-mix(in srgb, var(--raised) 55%, var(--panel)); }
 .cof-w.own { fill: color-mix(in srgb, var(--scale) 24%, var(--raised)); }
 .cof-w.tonic { fill: var(--scale); }
-.cof-labels text, .cof-centre text { text-anchor: middle; fill: var(--text); }
+.cof-labels text, .cof-ping text, .cof-centre text { text-anchor: middle; fill: var(--text); }
 .cof-labels { pointer-events: none; }
 .cof-name { font-weight: 700; }
 .cof-label.dim .cof-name { fill: var(--muted); font-weight: 600; }
@@ -2630,11 +2633,19 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing t
 .cof-sel, .cof-hover { fill: none; stroke: var(--chord); stroke-width: 3.5; pointer-events: none; }
 .cof-hover { stroke-width: 2.5; stroke-dasharray: 6 4; }   /* the recent chords' dashes */
 .cof-wheel:has(.cof-w:focus-visible) .cof-hover { stroke: var(--accent); }
+/* a scale note sounding (pingCircleNote): ping-ring and ping-pop for a wedge.
+   Half the stroke is under the wedge: 20px spreads 10. The pop is smaller,
+   a wedge being larger: about 2px a side, as a note's */
+.cof-ping { pointer-events: none; transform-box: fill-box; transform-origin: center; animation: cof-pop 450ms ease-out; }
+.cof-glow { fill: none; stroke: var(--warn); stroke-linejoin: round; vector-effect: non-scaling-stroke; animation: cof-glow 450ms ease-out forwards; }
+@keyframes cof-pop { from { transform: scale(1.05); } to { transform: none; } }
+@keyframes cof-glow { from { stroke-width: 0; stroke-opacity: 1; } to { stroke-width: 20px; stroke-opacity: 0; } }
 /* the chip in the middle whatever the words beside it, the line always there */
-.cof-chord { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; height: var(--chip-h); margin-top: var(--sp-1); }
+.cof-chord { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: 12px; height: var(--chip-h); margin-top: var(--sp-1); }
 .cof-num { justify-self: end; font-weight: 700; color: var(--text-soft); white-space: nowrap; }
 .cof-fn { justify-self: start; max-width: 100%; overflow: hidden; white-space: nowrap; font-size: var(--fs-sm); font-weight: 600; color: var(--text-soft); }
-.cof-chip { position: relative; display: inline-flex; align-items: center; height: var(--chip-h); padding: 0 14px; border-radius: var(--r-pill); background: var(--chord); color: var(--on-chord); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.cof-chip { position: relative; display: inline-flex; align-items: center; height: var(--chip-h); padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--chord); color: var(--on-chord); font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.cof-chip:disabled { cursor: default; }
 /* previewed or empty: a dashed edge drawn as the recent chords' (.trail-edge,
    fitDashes), pink or muted */
 .cof-chip .trail-edge { display: none; }
@@ -2653,7 +2664,7 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing t
   .picker.cof { width: calc(100vw - 8px); max-width: none; }
   .cof-body { padding-left: var(--sp-1); padding-right: var(--sp-1); }
   .cof-controls, .cof-bar { margin: 0 var(--sp-2); }
-  .cof-bar .btn { padding: 0 var(--sp-2); gap: var(--sp-1); }
+  .cof-bar .btn, .cof-controls .btn { padding: 0 var(--sp-2); gap: var(--sp-1); }
 }
 .metro-body { gap: var(--sp-3); }
 .metro-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 32px; }
@@ -2740,6 +2751,8 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing t
   @keyframes picker-in { from { opacity: 0; } }
   @keyframes ping-pop { from, to { transform: none; } }
   @keyframes ping-ring { from { box-shadow: 0 0 0 6px var(--warn); } to { box-shadow: 0 0 0 6px transparent; } }   /* wider than a root's ring and its gap */
+  @keyframes cof-pop { from, to { transform: none; } }
+  @keyframes cof-glow { from { stroke-width: 12px; stroke-opacity: 1; } to { stroke-width: 12px; stroke-opacity: 0; } }
   @keyframes peek { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
   .pill-dot::after, .recent-chips li, .sheet, .sheet.open, .panel-fold .ico, .tuner-fold .ico { transition: none; }
 }
