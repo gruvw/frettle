@@ -1381,7 +1381,13 @@ body.piano .tuning-row:not(:has(#metroOpen)), body.piano #tunerOpen, body.piano 
 }
 .line > .label { flex: 1 0 100%; }
 /* the scale panel's Triads / 7ths switch, in the label's place */
-.chord-kinds { display: flex; flex: 1 0 100%; gap: var(--sp-2); }
+.chord-kinds { display: flex; flex: none; gap: var(--sp-2); }
+/* phones: the switch and the Circle of fifths button on the label's line,
+   the chips under them */
+.triads-line > .chord-kinds { flex: 1 0 auto; }
+.triads-line > .chip-wrap { flex: 1 0 100%; order: 1; }
+.cof-open { gap: 6px; }
+.cof-open .ico { color: var(--accent); }   /* purple, as the other tools' (Metronome, Tuner, Name a chord) */
 /* phones: the dock's stepper cycles shapes and groups, so the panels omit their own rows and counts */
 .shapes-line, .chord-count, .group-count { display: none; }
 .line .btn.small { flex: none; }
@@ -2366,7 +2372,10 @@ html:has(dialog[open]) body { min-height: 100vh; }
 
   .line { flex-wrap: nowrap; }
   .line > .label { flex: none; width: 56px; }
-  .chord-kinds { flex: none; }
+  .triads-line > .chord-kinds { flex: none; }
+  /* the scale's chords: one row, scrolling sideways when they do not all fit (as .chip-list) */
+  .triads-line .chip-wrap { position: relative; flex: 1; order: 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; margin: -4px -4px calc(-1 * var(--scroll-gap)); padding: 4px 4px var(--scroll-gap); }
+  .triads-line .chip-wrap > .chip { flex: none; }
   .field.scale-type { flex: none; }
   .field.scale-type .select-btn { width: 240px; }
   .scale-gap { width: 26px; }
@@ -2593,6 +2602,59 @@ body.piano .pitch-foot > .neck-row { display: none; }   /* a keyboard: nothing t
    Tempo (number between − and +, its Italian name, a slider, Tap), time
    signatures as tiles, the bar's beats, Start / Stop. */
 .picker.metronome { width: min(440px, calc(100vw - 24px)); }
+
+/* --- Circle of fifths (openCircle) ---
+   Above the circle the root's other name and Triads / 7ths; under it the
+   selected chord, then the neighbouring keys and the related scale. */
+.picker.cof { width: min(460px, calc(100vw - 24px)); }
+.cof-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.cof-alt { gap: 6px; }
+.cof-alt .tx:empty { display: none; }   /* no other name: the icon alone, centred */
+.cof-wheel { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.cof-w { fill: var(--raised); stroke: var(--panel); stroke-width: 2; cursor: pointer; outline: none; }
+.cof-w.dim { fill: color-mix(in srgb, var(--raised) 55%, var(--panel)); }
+.cof-w.own { fill: color-mix(in srgb, var(--scale) 24%, var(--raised)); }
+.cof-w.tonic { fill: var(--scale); }
+.cof-labels text, .cof-centre text { text-anchor: middle; fill: var(--text); }
+.cof-labels { pointer-events: none; }
+.cof-name { font-weight: 700; }
+.cof-label.dim .cof-name { fill: var(--muted); font-weight: 600; }
+.cof-num2 { font-weight: 600; fill: var(--text-soft); }
+.cof-alt2 { font-weight: 600; fill: var(--muted); }
+.cof-label.tonic text { fill: var(--on-scale); }
+.cof-key { font-size: 30px; font-weight: 800; }
+.cof-type { font-size: 15px; font-weight: 600; fill: var(--text-soft); }
+.cof-count { font-size: 14px; font-weight: 600; fill: var(--muted); }
+/* the selected chord's wedge: a pink outline inside it; the previewed one
+   (mouse, keyboard) dashed; a keyboard focus also gets the focus colour */
+.cof-sel, .cof-hover { fill: none; stroke: var(--chord); stroke-width: 3.5; pointer-events: none; }
+.cof-hover { stroke-width: 2.5; stroke-dasharray: 6 4; }   /* the recent chords' dashes */
+.cof-wheel:has(.cof-w:focus-visible) .cof-hover { stroke: var(--accent); }
+/* the chip in the middle whatever the words beside it, the line always there */
+.cof-chord { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; height: var(--chip-h); margin-top: var(--sp-1); }
+.cof-num { justify-self: end; font-weight: 700; color: var(--text-soft); white-space: nowrap; }
+.cof-fn { justify-self: start; max-width: 100%; overflow: hidden; white-space: nowrap; font-size: var(--fs-sm); font-weight: 600; color: var(--text-soft); }
+.cof-chip { position: relative; display: inline-flex; align-items: center; height: var(--chip-h); padding: 0 14px; border-radius: var(--r-pill); background: var(--chord); color: var(--on-chord); font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* previewed or empty: a dashed edge drawn as the recent chords' (.trail-edge,
+   fitDashes), pink or muted */
+.cof-chip .trail-edge { display: none; }
+.cof-chip:is(.preview, .empty) { background: transparent; }
+.cof-chip:is(.preview, .empty) .trail-edge { display: block; }
+.cof-chip.preview { color: var(--text); }
+.cof-chip.preview .trail-edge rect { stroke: var(--chord); }
+.cof-chip.empty { color: var(--muted); font-weight: 600; }
+.cof-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-1); }
+.cof-bar .btn { gap: 6px; }
+.cof-body { grid-template-columns: minmax(0, 1fr); }   /* a long button shortens (renderCircle) rather than widening the popup */
+#cofRel { min-width: 0; white-space: nowrap; overflow: hidden; }
+.cof-bar .vanish { visibility: hidden; }
+/* the narrowest phones: the circle edge to edge */
+@media (max-width: 359px) {
+  .picker.cof { width: calc(100vw - 8px); max-width: none; }
+  .cof-body { padding-left: var(--sp-1); padding-right: var(--sp-1); }
+  .cof-controls, .cof-bar { margin: 0 var(--sp-2); }
+  .cof-bar .btn { padding: 0 var(--sp-2); gap: var(--sp-1); }
+}
 .metro-body { gap: var(--sp-3); }
 .metro-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 32px; }
 .metro-tap { touch-action: manipulation; }

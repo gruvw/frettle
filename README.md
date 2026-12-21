@@ -23,6 +23,7 @@ A chord and scale visualizer for guitar, bass, ukulele, mandolin, mandola, banjo
 - Scales and modes, one hand-sized group at a time (pentatonic boxes, CAGED positions)
 - Shows when a chord fits the scale
 - Notes spelled for the key: F♯ in D major, B♭ in F major
+- Circle of fifths: a key's chords with their numerals and functions
 - Tap a note to hear it, strum a chord, play a scale
 - Tuner: listens through the microphone, the tuning's strings marked (or chromatic), or tune by ear
 - Metronome: tap tempo, time signatures, the first beat marked

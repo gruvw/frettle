@@ -291,6 +291,7 @@
               <button type="button" id="kindSevenths" class="btn small kind-pick" aria-pressed="false" title="Seventh chords"><span class="tx">7ths</span></button>
             </div>
             <div id="scaleTriads" class="chip-wrap"></div>
+            <button type="button" id="cofOpen" class="btn small cof-open" aria-haspopup="dialog" title="Circle of fifths"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg><span class="tx">Circle of 5ths</span></button>
           </div>
           <div id="groupLine" class="line group-line" hidden>
             <span class="label">Groups</span>
@@ -615,6 +616,36 @@
     </div>
     <div class="about-links metro-actions">
       <button type="button" id="metroGo" class="btn primary metro-go"></button>
+    </div>
+  </dialog>
+
+  <dialog id="cof" class="picker cof" aria-labelledby="cofTitle">
+    <div class="picker-head">
+      <h2 id="cofTitle">Circle of fifths</h2>
+      <button type="button" id="cofClose" class="btn icon" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="picker-body cof-body">
+      <div class="cof-controls">
+        <button type="button" id="cofAlt" class="btn small cof-alt" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></svg><span class="tx"></span></button>
+        <div class="chord-kinds" role="group" aria-label="Chords of the scale">
+          <button type="button" id="cofTriads" class="btn small kind-pick" aria-pressed="true"><span class="tx">Triads</span></button>
+          <button type="button" id="cofSevenths" class="btn small kind-pick" aria-pressed="false" title="Seventh chords"><span class="tx">7ths</span></button>
+        </div>
+      </div>
+      <svg id="cofWheel" class="cof-wheel" viewBox="0 0 400 400" role="group" aria-label="Chords around the circle of fifths"></svg>
+      <!-- the selected chord (or, under the mouse or keyboard, the wedge's) -->
+      <div class="cof-chord">
+        <span id="cofNum" class="cof-num"></span>
+        <span id="cofChip" class="cof-chip"><svg class="trail-edge" aria-hidden="true"><rect width="100%" height="100%" rx="16" ry="16"/></svg><span class="tx"></span></span>
+        <span id="cofFn" class="cof-fn"></span>
+      </div>
+      <div class="cof-bar">
+        <button type="button" id="cofPrev" class="btn small"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span class="tx"></span></button>
+        <button type="button" id="cofRel" class="btn small"><span class="tx"></span></button>
+        <button type="button" id="cofNext" class="btn small"><span class="tx"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
     </div>
   </dialog>
 
