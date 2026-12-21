@@ -3379,10 +3379,14 @@ function init() {
   });
   // a tap selects the wedge's chord; with no scale, it also picks its key
   const pickWedge = (k) => {
-    const w = cof.wedges[k];
+    let w = cof.wedges[k];
     if (!w) return;
     cof.focus = k;
-    if (!state.scale.on) Object.assign(state.scale, { on: true, ...wedgeKey(w) }, letterPair(null));
+    if (!state.scale.on) {
+      Object.assign(state.scale, { on: true, ...wedgeKey(w) }, letterPair(null));
+      w = circleWedges(currentScale(), state.sevenths)[k];   // its chord in that key: a 7th with 7ths on
+      if (!menuOutcome(w.root, findChord(w.type)).fresh) { render(); return; }   // the chord already shown: only the key is new
+    }
     updateChord({ root: w.root, type: w.type });
   };
   els.cofWheel.addEventListener('click', (e) => {
