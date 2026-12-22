@@ -2840,9 +2840,11 @@ function openCircle() {
   if (els.cof.open) return;
   cof.preview = -1;
   cof.focus = -1;
-  cof.sound = currentChord() ? 'chord' : 'scale';
+  cof.sound = currentScale() ? 'scale' : 'chord';
   if (els.cof.showModal) els.cof.showModal(); else els.cof.setAttribute('open', '');
   renderCircle();
+  // on the circle, not on ×: there Space would close the popup
+  els.cofWheel.querySelector('[tabindex="0"]').focus({ preventScroll: true });
 }
 function closeCircle() {
   if (els.cof.open) { if (els.cof.close) els.cof.close(); else els.cof.removeAttribute('open'); }
