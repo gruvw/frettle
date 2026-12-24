@@ -53,14 +53,7 @@ The tests need Node 22 and nothing else:
 node --test "test/*.test.js"
 ```
 
-## Credits
-
-The sounds in the app are rebuilt from these recordings, tuned and blended along the way:
-
-- Piano: [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-- Guitar, ukulele, mandolin and mandola: [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound) by Meta, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
-- Bass: [Meta Electric Bass](https://github.com/facebookincubator/Meta-open-sound) by Meta, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
-- Banjo and banjo guitar: Fluid (R3) SoundFont by Frank Wen, © 2000-2002, 2008, [MIT](https://sources.debian.org/copyright/license/fluid-soundfont/3.1-1)
+Frettle is licensed under the [GNU AGPL-3.0](LICENSE) (see [licenses and credits](web/LICENSES.md) for more).
 
 ## Support
 

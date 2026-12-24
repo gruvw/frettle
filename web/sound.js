@@ -115,7 +115,7 @@ const SAFE_CURVE = Float32Array.from({ length: 8193 }, (_, i) => {   // input ra
 // loudest chords are held back.
 function soundChain(ctx) {
   const input = ctx.createGain();
-  input.gain.value = 0.62;   // no single note is loud enough to reach the limiter
+  input.gain.value = 0.62;   // single notes stay below the limiter (a banjo guitar's lowest just touch it)
   const limiter = ctx.createDynamicsCompressor();
   limiter.threshold.value = -3;
   limiter.knee.value = 2;
@@ -278,6 +278,7 @@ function rebuildNote(kind, midi) {
     if (k >= 0) data[i] += attack[k] + (at - k) * (attack[k + 1] - attack[k]);
   }
   const level = gain * (thin ? lift(440 * 2 ** ((midi - 69) / 12)) ** (kind === 'bass' ? -0.5 : -1.3) * (kind === 'bass' && low > 0 ? 1.6 ** low : 1)
+    * (kind === 'banjo' && far < -1 / 6 ? 10 ** (0.108 * far * far) : 1)   // below its lowest take it would be too soft
     : midi > 60 ? 10 ** (-0.017 * ((kind === 'guitar' ? Math.min(midi, 82) : midi) - root)) : 1);   // high notes a little softer
   const rise = Math.ceil(sr * 0.0015);
   const fade = Math.floor(data.length / 4);   // it dies away over its last quarter
