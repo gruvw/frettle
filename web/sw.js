@@ -20,6 +20,7 @@ const FILES = [
   'styles.css',
   'music.js',
   'state.js',
+  'takes.js',
   'sound.js',
   'app.js',
   'accidentals.woff2',

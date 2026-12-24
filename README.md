@@ -1,6 +1,6 @@
 # Frettle
 
-A chord and scale visualizer for guitar, bass, ukulele, mandolin, mandola, banjo and piano. Pick a chord or a scale and see where every note sits on the neck or the keys.
+A chord and scale visualizer for guitar, bass, ukulele, mandolin, mandola, banjo, banjo guitar and piano. Pick a chord or a scale and see where every note sits on the neck or the keys.
 
 **Try it at [frettle.gruvw.com](https://frettle.gruvw.com)**
 
@@ -16,7 +16,7 @@ A chord and scale visualizer for guitar, bass, ukulele, mandolin, mandola, banjo
 
 ## What it does
 
-- Every note on the neck of a guitar, bass, ukulele, mandolin, mandola or banjo, or on the keys of an 88-key piano or a 97-key uniso
+- Every note on the neck of a guitar, bass, ukulele, mandolin, mandola, banjo or banjo guitar, or on the keys of an 88-key piano or a 97-key uniso
 - Alternate tunings: Drop D, DADGAD, open G, low G ukulele, banjo double C and more, or custom ones, saved by name
 - Chords in any key, every shape up the neck, with intervals on each note
 - Name a chord: place notes on the neck to see which chord they make, any shape kept
@@ -45,13 +45,22 @@ python3 -m http.server
 
 Then open http://localhost:8000. Opening `index.html` straight from disk works too, without offline mode.
 
-No frameworks or libraries. The sound is synthesized in the browser, and settings are saved in localStorage.
+No frameworks or libraries. The sound is rebuilt in the browser from recorded notes, and settings are saved in localStorage.
 
 The tests need Node 22 and nothing else:
 
 ```sh
 node --test "test/*.test.js"
 ```
+
+## Credits
+
+The sounds in the app are rebuilt from these recordings, tuned and blended along the way:
+
+- Piano: [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- Guitar, ukulele, mandolin and mandola: [Meta Nylon Guitar](https://github.com/facebookincubator/Meta-open-sound) by Meta, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Bass: [Meta Electric Bass](https://github.com/facebookincubator/Meta-open-sound) by Meta, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Banjo and banjo guitar: Fluid (R3) SoundFont by Frank Wen, © 2000-2002, 2008, [MIT](https://sources.debian.org/copyright/license/fluid-soundfont/3.1-1)
 
 ## Support
 

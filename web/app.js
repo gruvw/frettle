@@ -3998,6 +3998,7 @@ function setupInstallTip() {
 // the layout-fitting code has run (two frames later), also if init throws.
 if (typeof document !== 'undefined') {
   const show = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('booting')));
+  loadTakes();   // downloads while the page is drawn
   try { init(); } finally {
     if (document.fonts && document.fonts.load) document.fonts.load('1em "Frettle Accidentals"', '\u266F').then(show, show);
     else show();

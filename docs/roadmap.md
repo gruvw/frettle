@@ -1,7 +1,9 @@
 # Frettle Roadmap
 
-- [ ] Improve sound synth (more realistic)
+- [x] Improve sound synth (more realistic), sample based approach
+- [x] Add banjo guitar (6 string)
 - [ ] Improve the tuner's note detection (more accurate)
+
 - [ ] Transposition
     - [ ] Scale
     - [ ] Chord
