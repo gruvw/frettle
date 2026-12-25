@@ -20,6 +20,7 @@ const FILES = [
   'styles.css',
   'music.js',
   'state.js',
+  'takes.js',
   'sound.js',
   'app.js',
   'accidentals.woff2',
@@ -28,6 +29,7 @@ const FILES = [
   'favicon.ico',
   'icon-192.png',
   'icon-512.png',
+  'LICENSES.md',
 ];
 
 const made = (name) => (/^frettle-\d+$/.test(name) ? Number(name.slice(COPY.length)) : -1);   // -1: not a copy (an older version's cache)

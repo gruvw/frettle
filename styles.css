@@ -261,6 +261,9 @@ body.naming .reset-btn { display: none; }
 
 .picker-body.about-body { gap: var(--sp-4); }
 .about-body p { margin: 0; color: var(--text-soft); }
+.about-body .about-fine { font-size: var(--fs-sm); color: var(--muted); }
+.about-fine a { color: inherit; text-underline-offset: 2px; }
+.about-fine a:hover { color: var(--text); }
 /* The links stay in view under the text (which scrolls on short screens),
    side by side unless they do not fit */
 .about-links {

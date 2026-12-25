@@ -1,16 +1,17 @@
 'use strict';
 
 // --- 4. Sound ---
-// Plucked strings are synthesised (Karplus-Strong: a noise burst circulating
-// in a delay line one period long, softened on each pass); keyboards use
-// strike. Each pitch is computed once and cached, ahead of time in a worker
-// when possible (warmUp). Notes pass through tone shaping, a little body
-// warmth, a small synthetic room and a soft limiter.
+// Notes are rebuilt from recorded ones (rebuildNote): a piano's for keyboards,
+// a bass's for basses, a banjo's for banjos, a nylon guitar's for the other
+// strings. Each pitch is computed once and cached, ahead of time in a worker
+// when possible (warmUp).
 const STRUM_GAP = 0.035;
 const ROLL_GAP = 0.012;    // between a keyboard chord's keys (barely rolled)
 const NOTE_GAP = 0.25;    // between notes played one at a time: a scale, a group, an arpeggio
 let audio = null;
-const pluckCache = new Map();
+const soundKind = (inst) => (inst && inst.piano ? 'piano' : inst && inst.family === 'Banjo' ? 'banjo'
+  : inst && inst.family === 'Bass' ? 'bass' : 'guitar');   // what an instrument sounds like
+const sounds = { guitar: new Map(), piano: new Map(), bass: new Map(), banjo: new Map() };   // AudioBuffers by MIDI pitch
 const SOUND_RATE = 48000;   // most devices play at this rate; the browser resamples for the others
 // An AudioBuffer can be made without an audio context (which only starts
 // on a first tap), so sounds can be prepared before any tap.
@@ -54,13 +55,29 @@ function startAudioEarly() {
   EARLY_EVENTS.forEach((type) => document.addEventListener(type, start, true));
 }
 const EARLY_EVENTS = ['pointerdown', 'pointerup', 'keydown', 'touchend'];
-// Prepare sounds ahead, one at a time: the room, then the chord's and
-// scale's notes, then every other note from the middle out. Called on every
+// The recorded notes (takes.js) download beside the app, which starts without
+// waiting for them: until they are here, a note only lights up. A download
+// that failed is tried again on the next note.
+const takesHere = () => typeof TAKES !== 'undefined';
+let takesComing = false;
+function loadTakes() {
+  if (takesHere() || takesComing) return;
+  takesComing = true;
+  const script = document.createElement('script');
+  script.src = 'takes.js';
+  script.onload = () => warmUp(...warmFor);
+  script.onerror = () => { takesComing = false; script.remove(); };
+  document.head.append(script);
+}
+// Prepare sounds ahead, one at a time: the chord's and scale's notes, then
+// every other note from the middle out. Called on every
 // render: the queue restarts (made sounds stay cached).
+let warmFor = [];   // the last chord and scale asked for
 let warmList = [];
 let warming = false;
 function warmUp(ch, sc) {
-  if (!SOUNDS_AHEAD) return;
+  warmFor = [ch, sc];
+  if (!SOUNDS_AHEAD || !takesHere()) return;
   const inst = instrument();
   const piano = Boolean(inst.piano);
   const first = [...(ch && ch.shape ? shapeMidis(ch.shape.frets) : []), ...(sc ? scalePitches(sc) : [])];
@@ -68,9 +85,8 @@ function warmUp(ch, sc) {
   if (piano) for (let k = 0; k < inst.keys; k++) all.push(inst.low + k);
   else inst.strings.forEach((_, s) => { for (let f = startFret(inst, s); f <= inst.frets; f++) all.push(fretPitch(inst, s, f)); });
   all.sort((a, b) => Math.abs(a - 64) - Math.abs(b - 64));
-  const cache = piano ? pianoCache : pluckCache;
-  warmList = [...new Set([...first, ...all])].filter((m) => !cache.has(m)).map((midi) => ({ midi, piano }));
-  if (!roomBuffer) warmList.unshift({ room: true });
+  const kind = soundKind(inst);
+  warmList = [...new Set([...first, ...all])].filter((m) => !sounds[kind].has(m)).map((midi) => ({ midi, kind }));
   if (warming || !warmList.length) return;
   warming = true;
   const idle = window.requestIdleCallback;
@@ -79,11 +95,9 @@ function warmUp(ch, sc) {
     do {
       const job = warmList.shift();
       if (!job) break;
-      if (job.room) roomImpulse();
-      else if ((job.piano ? pianoCache : pluckCache).has(job.midi)) continue;
+      if (sounds[job.kind].has(job.midi)) continue;
       else if (makeInWorker(job, () => later(step))) return;
-      else if (job.piano) pianoTone(job.midi);
-      else pluck(job.midi);
+      else soundOf(job.kind, job.midi);
     } while (deadline && !deadline.didTimeout && deadline.timeRemaining() > 8);
     if (warmList.length) later(step); else warming = false;
   };
@@ -96,211 +110,194 @@ const SAFE_CURVE = Float32Array.from({ length: 8193 }, (_, i) => {   // input ra
   const over = Math.abs(x) - 0.8;
   return over <= 0 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh(over / 0.2));
 });
-// notes → tone filter → body → (dry + room) → limiter → safety → output.
-// Returns the node notes connect to.
+// notes → limiter → safety → output. Returns the node notes connect to. The
+// notes already hold their instrument's tone and body, so only the peaks of the
+// loudest chords are held back.
 function soundChain(ctx) {
   const input = ctx.createGain();
-  const tone = ctx.createBiquadFilter();
-  tone.type = 'lowpass';
-  tone.frequency.value = 9000;
-  tone.Q.value = 0.5;
-  const body = ctx.createBiquadFilter();
-  body.type = 'peaking';
-  body.frequency.value = 220;
-  body.Q.value = 0.9;
-  body.gain.value = 2;
-  const presence = ctx.createBiquadFilter();
-  presence.type = 'peaking';
-  presence.frequency.value = 3200;
-  presence.Q.value = 1.2;
-  presence.gain.value = -1.5;
+  input.gain.value = 0.62;   // single notes stay below the limiter (a banjo guitar's lowest just touch it)
   const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -14;
-  limiter.knee.value = 12;
-  limiter.ratio.value = 4;
-  limiter.attack.value = 0.006;
-  limiter.release.value = 0.25;
-  const volume = ctx.createGain();
-  volume.gain.value = 0.9;
-  input.connect(tone);
-  tone.connect(body);
-  body.connect(presence);
-  presence.connect(limiter);
-  if (ctx.createConvolver) {
-    const room = ctx.createConvolver();
-    room.buffer = roomImpulse(ctx.sampleRate);   // the impulse must match the context's sample rate
-    const wet = ctx.createGain();
-    wet.gain.value = 0.1;
-    presence.connect(room);
-    room.connect(wet);
-    wet.connect(limiter);
-  }
-  limiter.connect(volume);
+  limiter.threshold.value = -3;
+  limiter.knee.value = 2;
+  limiter.ratio.value = 8;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.12;
   // A safety shaper: transparent up to -2 dBFS, rounding above it instead of
   // clipping (the metronome's clicks bypass the limiter). input.direct feeds it.
   const safety = ctx.createWaveShaper();
   safety.curve = SAFE_CURVE;
   const half = ctx.createGain();   // a shaper curve covers -1..1 only: halve the input so up to 2x is rounded, not cut
   half.gain.value = 0.5;
-  volume.connect(half);
+  input.connect(limiter);
+  limiter.connect(half);
   half.connect(safety);
   safety.connect(ctx.destination);
   input.direct = half;
   return input;
 }
 
-// a small room's impulse: soft noise fading in under a second, different per ear
-let roomBuffer = null;
-function roomImpulse(sr = SOUND_RATE) {
-  if (roomBuffer && roomBuffer.sampleRate === sr) return roomBuffer;
-  const len = Math.floor(sr * 0.9);
-  const ir = newBuffer(2, len, sr);
-  const gap = Math.floor(sr * 0.012);
-  for (let c = 0; c < 2; c++) {
-    const d = ir.getChannelData(c);
-    let lp = 0;
-    for (let i = gap; i < len; i++) {
-      const t = (i - gap) / sr;
-      lp = 0.55 * lp + 0.45 * (Math.random() * 2 - 1);
-      d[i] = lp * Math.exp(-t * 8) * 0.5;
-    }
+// seconds a note lasts: from 1.6 s for the lowest (C1) to 1 s for the highest
+// (C7 and up), 0.1 s less each octave. Also used in the worker.
+function pluckSeconds(midi) { return Math.min(1.6, Math.max(1, 1.6 - (midi - 24) / 120)); }
+
+// --- Rebuilt notes ---
+// All instruments are rebuilt from recorded notes. A string and
+// its instrument's body ring in up to a few hundred waves, each fading at
+// its own pace: every take holds the waves of one recorded note, its tone
+// evened out with the notes around it, and what they leave of its start (the
+// pick or the hammer: 0.096 s, the bass: 0.128 s, the banjo too, faded early
+// to leave out the room) as sound. A note between two is the nearest take,
+// played a little faster or slower.
+// This part uses only itself, pluckSeconds and TAKES (takes.js, with where the
+// recordings come from): it also runs in a worker.
+const takesRead = {};   // TAKES as bytes, once used
+
+// sound kept at 4 bits a sample (IMA ADPCM), from step `index`; its highs
+// were lifted before, and come back down here
+function unpack(codes, index, scale) {
+  const sound = new Float32Array(2 * codes.length);
+  let value = 0;
+  let last = 0;
+  for (let i = 0; i < sound.length; i++) {
+    const code = (codes[i >> 1] >> (4 * (i & 1))) & 15;
+    const step = Math.floor(7 * 1.1 ** index);
+    value += ((code & 8 ? -1 : 1) * step * (2 * (code & 7) + 1)) / 8;
+    value = Math.max(-32768, Math.min(32767, value));
+    index = Math.max(0, Math.min(88, index + [-1, -1, -1, -1, 2, 4, 6, 8][code & 7]));
+    last = (value / 20000) * scale + 0.9 * last;
+    sound[i] = last;
   }
-  roomBuffer = ir;
-  return ir;
+  return sound;
 }
 
-// A plucked note's samples at `sr`, and the playbackRate that puts it in
-// tune. Self-contained (no outside names): it also runs in a worker.
-// pluckSamples' note length, repeated there since it runs on its own in the worker
-const pluckSeconds = (midi) => (midi < 48 ? 1.55 : 1.2);
-function pluckSamples(midi, sr) {
-  const freq = 440 * 2 ** ((midi - 69) / 12);
-  // averaging each sample with the next shortens the loop by half a sample:
-  // it sounds at sr / (n - 0.5); playbackRate corrects the rounding
-  const n = Math.max(2, Math.floor(sr / freq + 0.5));
-  const rate = freq / (sr / (n - 0.5));
-  const seconds = midi < 48 ? 1.55 : 1.2;
-  const len = Math.floor(sr * seconds);
-  const data = new Float32Array(len);
-
-  // excitation: smoothed noise, smoother for higher notes, without DC offset
-  const high = Math.min(1, Math.max(0, (midi - 40) / 40));
-  const soft = 0.45 + 0.25 * high;
-  const loop = new Float32Array(n);
-  let prev = 0;
-  for (let i = 0; i < n; i++) { prev = (1 - soft) * (Math.random() * 2 - 1) + soft * prev; loop[i] = prev; }
-  // plucked a fifth of the way from the bridge: subtracting a copy shifted
-  // by that much cancels every fifth harmonic
-  const shift = Math.max(1, Math.round(n * 0.2));
-  const plucked = loop.map((v, i) => v - loop[(i + n - shift) % n]);
-  const mean = plucked.reduce((a, v) => a + v, 0) / n;
-  let power = 0;
-  for (let i = 0; i < n; i++) { loop[i] = plucked[i] - mean; power += loop[i] * loop[i]; }
-  const gain = 0.2 / (Math.sqrt(power / n) || 1);
-  for (let i = 0; i < n; i++) loop[i] *= gain;
-
-  const damping = 0.9965;             // extra loss per pass: shorter, less boomy low notes
-  const fade = Math.floor(sr * 0.4);
-  const attack = Math.floor(sr * 0.004);
-  // Low strings keep their high harmonics long, which small speakers (no
-  // low end) turn into buzz; a pitch-tracking low-pass keeps them round.
-  const smooth = 1 - Math.exp((-2 * Math.PI * Math.min(12000, freq * 36)) / sr);
-  let y = 0;
-  let k = 0;
-  for (let i = 0; i < len; i++) {
-    const next = (k + 1) % n;
-    const env = i < attack ? i / attack : i > len - fade ? (len - i) / fade : 1;
-    y += smooth * (loop[k] - y);
-    data[i] = y * env;
-    loop[k] = damping * 0.5 * (loop[k] + loop[next]);
-    k = next;
+// twice as many samples, without the false high tones of simpler ways
+function doubled(sound) {
+  const out = new Float32Array(2 * sound.length);
+  const reach = 16;
+  const between = Array.from({ length: reach }, (_, k) => {
+    const x = k + 0.5;
+    return (Math.sin(Math.PI * x) / (Math.PI * x)) * Math.cos((Math.PI * x) / (2 * reach)) ** 2;
+  });
+  for (let i = 0; i < sound.length; i++) {
+    out[2 * i] = sound[i];
+    let sum = 0;
+    for (let k = 0; k < reach; k++) sum += between[k] * ((sound[i - k] || 0) + (sound[i + 1 + k] || 0));
+    out[2 * i + 1] = sum;
   }
-  return { data, rate };
+  return out;
 }
 
-// Piano: additive synthesis of a struck string, computed once per key:
-// slightly sharp (stiff) harmonics, shaped by the hammer position (1/8.5)
-// and its felt, each decaying fast then slow; two strings a hair apart
-// above the lowest notes (a slow beat); a soft hammer knock. Rendered at a
-// low sample rate (harmonics stay under 7.5 kHz) to be quick.
-// Self-contained: it also runs in a worker.
-function pianoSamples(midi, sr) {
-  const f0 = 440 * 2 ** ((midi - 69) / 12);
-  const x = Math.min(1, Math.max(0, (midi - 21) / 87));
-  const len = Math.floor(sr * (midi < 48 ? 1.55 : 1.2));
-  const data = new Float32Array(len);
-  const stiff = 0.00008 * 2 ** (3.6 * x);         // inharmonicity
-  const ring = 0.2 + 15 * (1 - x) ** 3.2;         // the fundamental's decay time (s)
-  const felt = 900 + 3200 * x;                    // where the felt starts damping harmonics (Hz)
-  const cents = midi < 30 ? [0] : [-0.6, 0.7];    // detuning of each string (cents)
-  let seed = midi * 7919 + 13;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let n = 1; n <= 48; n++) {
-    const fn = n * f0 * Math.sqrt(1 + stiff * n * n);
-    if (fn > 7500) break;
-    const amp = Math.abs(Math.sin(Math.PI * n / 8.5)) / n ** 0.7 / Math.sqrt(1 + (fn / felt) ** 4);
-    if (amp < 0.002) continue;
-    const tau = ring / (1 + fn / 700);
-    const fast = Math.exp(-1 / (sr * tau * 0.18));
-    const slow = Math.exp(-1 / (sr * tau));
-    const end = Math.min(len, Math.floor(sr * tau * 9));
-    for (const c of cents) {
-      // rotate a phasor per sample instead of calling sin
-      const w = (2 * Math.PI * fn * 2 ** ((c * (1 + 0.15 * n)) / 1200)) / sr;
-      const cw = Math.cos(w);
-      const sw = Math.sin(w);
-      const phase = rnd() * 2 * Math.PI;
-      let re = (Math.cos(phase) * amp) / cents.length;
-      let im = (Math.sin(phase) * amp) / cents.length;
-      let e1 = 0.7;
-      let e2 = 0.3;
-      for (let i = 0; i < end; i++) {
-        data[i] += im * (e1 + e2);
-        const r = re * cw - im * sw;
-        im = re * sw + im * cw;
-        re = r;
-        e1 *= fast;
-        e2 *= slow;
-      }
+// The take nearest to `midi`. The bytes, for each take: its pitch (MIDI),
+// its number of waves (2 bytes), its level, its attack's first step and
+// scale; then, all of a kind together, each wave's frequency (2 bytes), loss,
+// level and phase; then the attack (48 kHz; the bass's and the banjo's 24).
+function nearestTake(kind, midi) {
+  const bytes = takesRead[kind] || (takesRead[kind] = Uint8Array.from(atob(TAKES[kind]), (c) => c.charCodeAt(0)));
+  const half = kind === 'banjo' || kind === 'bass';
+  const attackBytes = half ? 1536 : 2304;
+  const waveCount = (at) => bytes[at + 1] + 256 * bytes[at + 2];
+  let start = 0;
+  for (let at = 0; at < bytes.length; at += 6 + 5 * waveCount(at) + attackBytes) {
+    if (Math.abs(bytes[at] - midi) < Math.abs(bytes[start] - midi)) start = at;
+  }
+  const count = waveCount(start);
+  const [root, , , gain, step, scale] = bytes.subarray(start, start + 6);
+  const level = (v) => (v === 255 ? 0 : 8 * 10 ** (-0.02 * v));
+  const at = start + 6;
+  const waves = Array.from({ length: count }, (_, i) => ({
+    hz: 20 * 2 ** ((bytes[at + 2 * i] * 256 + bytes[at + 2 * i + 1]) / 6553.5),
+    loss: 0.5 * 2 ** (bytes[at + 2 * count + i] / 19.5),   // dB a second
+    amp: level(bytes[at + 3 * count + i]),
+    phase: (bytes[at + 4 * count + i] / 128) * Math.PI,
+  }));
+  const codes = bytes.subarray(at + 5 * count, at + 5 * count + attackBytes);
+  const attack = unpack(codes, step, level(scale));
+  return { root, gain: 10 ** ((gain - 128) / 100), waves, attack: half ? doubled(attack) : attack };
+}
+
+// Adds waves to `data`. Each runs on a two-term recurrence (no sin or exp
+// per sample) until it is inaudible. Four go side by side, longest first: a
+// processor does four in about the time of one.
+function addWaves(waves, sr, data) {
+  const runs = waves.filter(({ hz }) => hz < sr * 0.46).map(({ hz, amp, loss, phase }) => {
+    const turn = (2 * Math.PI * hz) / sr;
+    const keep = 10 ** (-loss / 20 / sr);
+    return { length: Math.min(data.length, Math.ceil((20 * Math.log10(amp / 0.00003) * sr) / loss)), p: 2 * keep * Math.cos(turn), q: keep * keep, now: amp * Math.cos(phase), next: amp * keep * Math.cos(phase + turn) };
+  }).filter((run) => run.length > 0).sort((a, b) => b.length - a.length);
+  while (runs.length % 4) runs.push({ length: 0, p: 0, q: 0, now: 0, next: 0 });
+  for (let j = 0; j < runs.length; j += 4) {
+    const { length: end, p: ap, q: aq, now: an, next: ax } = runs[j];
+    const { p: bp, q: bq, now: bn, next: bx } = runs[j + 1];
+    const { p: cp, q: cq, now: cn, next: cx } = runs[j + 2];
+    const { p: dp, q: dq, now: dn, next: dx } = runs[j + 3];
+    let a0 = an, a1 = ax, b0 = bn, b1 = bx, c0 = cn, c1 = cx, d0 = dn, d1 = dx;
+    for (let i = 0; i < end; i++) {
+      data[i] += a0 + b0 + c0 + d0;
+      const a2 = ap * a1 - aq * a0;
+      const b2 = bp * b1 - bq * b0;
+      const c2 = cp * c1 - cq * c0;
+      const d2 = dp * d1 - dq * d0;
+      a0 = a1; a1 = a2;
+      b0 = b1; b1 = b2;
+      c0 = c1; c1 = c2;
+      d0 = d1; d1 = d2;
     }
   }
-  const soft = 1 - Math.exp((-2 * Math.PI * Math.min(4000, 600 + f0 * 2)) / sr);
-  let lp = 0;
-  for (let i = 0; i < sr * 0.06; i++) {
-    lp += soft * (rnd() * 2 - 1 - lp);
-    data[i] += 0.12 * lp * Math.exp(-i / (sr * 0.01));
+}
+
+// the note, at SOUND_RATE
+function rebuildNote(kind, midi) {
+  const sr = SOUND_RATE;
+  const { root, gain, waves, attack } = nearestTake(kind, midi);
+  const shift = 2 ** ((midi - root) / 12);
+  const lead = Math.round(sr * 0.005);   // the attack starts this much before the waves
+  const data = new Float32Array(Math.floor(sr * (pluckSeconds(midi) + 0.005)));
+  // Far below the lowest take (a bass), a note would turn dull: `low`, in
+  // octaves, lifts its highs. Above a banjo's or a bass's take a note would turn
+  // thin: there it is below zero and holds the highs back.
+  const thin = kind === 'banjo' || kind === 'bass', far = Math.log2(shift);
+  const low = thin && far > 0 ? Math.min(0, 1 / 12 - far) : kind === 'banjo' ? 0 : Math.max(0, -far - 1 / 12);
+  const lift = (hz) => (low ? (Math.max(hz, 120) / 120) ** (0.4 * low) : 1);
+  // every wave moves with the pitch, like the attack: together they make the
+  // note's start, and one left behind would be heard there as a knock
+  addWaves(waves.map(({ hz, loss, amp, phase }) => ({ hz: hz * shift, loss: loss * shift, amp: amp * lift(hz * shift), phase })), sr, data.subarray(lead));
+  // the waves swell in over 1.5 ms (the attack holds what that leaves out): a
+  // sudden start would click
+  for (let i = 0; i * shift < sr * 0.0015; i++) data[lead + i] *= Math.sin((i * shift / (sr * 0.0015)) * (Math.PI / 2)) ** 2;
+  if (low) {   // the attack's highs too, above about 600 Hz
+    let slow = 0;
+    for (let i = 0; i < attack.length; i++) {
+      slow += 0.075 * (attack[i] - slow);
+      attack[i] += (lift(1200) - 1) * (attack[i] - slow);
+    }
   }
-  // every key equally loud (the top slightly softer), 2 ms in, 0.4 s out
-  const early = Math.floor(sr * 0.3);
-  let power = 0;
-  for (let i = 0; i < early; i++) power += data[i] * data[i];
-  // matched by ear to a plucked note of the same pitch through the sound
-  // chain: low notes need the most boost, high ones a cut
-  const level = 10 ** (Math.min(4.5, Math.max(-3.5, 5.6 - 0.19 * (midi - 40))) / 20);
-  const gain = (0.115 * (1 - 0.3 * x) * level) / (Math.sqrt(power / early) || 1);
-  const rise = sr * 0.002;
-  const fade = sr * 0.4;
-  for (let i = 0; i < len; i++) data[i] *= gain * Math.min(1, i / rise, (len - i) / fade);
+  for (let i = 0; ; i++) {
+    const at = lead + (i - lead) * shift;
+    const k = Math.floor(at);
+    if (k >= attack.length - 1) break;
+    if (k >= 0) data[i] += attack[k] + (at - k) * (attack[k + 1] - attack[k]);
+  }
+  const level = gain * (thin ? lift(440 * 2 ** ((midi - 69) / 12)) ** (kind === 'bass' ? -0.5 : -1.3) * (kind === 'bass' && low > 0 ? 1.6 ** low : 1)
+    * (kind === 'banjo' && far < -1 / 6 ? 10 ** (0.108 * far * far) : 1)   // below its lowest take it would be too soft
+    : midi > 60 ? 10 ** (-0.017 * ((kind === 'guitar' ? Math.min(midi, 82) : midi) - root)) : 1);   // high notes a little softer
+  const rise = Math.ceil(sr * 0.0015);
+  const fade = Math.floor(data.length / 4);   // it dies away over its last quarter
+  for (let i = 0; i < data.length; i++) {
+    const left = data.length - 1 - i;
+    data[i] *= level * Math.min(1, i / rise) * (left < fade ? Math.sin((Math.PI * left) / fade / 2) ** 2 : 1);
+  }
   return data;
 }
-const PIANO_RATE = 24000;
-const pianoCache = new Map();
-const toBuffer = (data, rate) => {
-  const buffer = newBuffer(1, data.length, rate);
+
+function keepSound({ kind, midi, data }) {
+  if (sounds[kind].has(midi)) return;
+  const buffer = newBuffer(1, data.length, SOUND_RATE);
   buffer.getChannelData(0).set(data);
-  return buffer;
-};
-function pluck(midi) {
-  if (!pluckCache.has(midi)) keepSound({ piano: false, midi, ...pluckSamples(midi, SOUND_RATE) });
-  return pluckCache.get(midi);
+  sounds[kind].set(midi, buffer);
 }
-function pianoTone(midi) {
-  if (!pianoCache.has(midi)) keepSound({ piano: true, midi, data: pianoSamples(midi, PIANO_RATE) });
-  return pianoCache.get(midi);
-}
-function keepSound({ piano, midi, data, rate }) {
-  if (piano) { if (!pianoCache.has(midi)) pianoCache.set(midi, toBuffer(data, PIANO_RATE)); }
-  else if (!pluckCache.has(midi)) pluckCache.set(midi, { buffer: toBuffer(data, SOUND_RATE), rate });
+function soundOf(kind, midi) {
+  if (!sounds[kind].has(midi)) keepSound({ kind, midi, data: rebuildNote(kind, midi) });
+  return sounds[kind].get(midi);
 }
 // Sounds are made in a worker so the page never waits; `done` runs when
 // one comes back. Returns false when no worker is available.
@@ -309,10 +306,14 @@ let soundDone = null;
 function makeInWorker(job, done) {
   if (soundWorker === null) {
     try {
-      const code = `${pluckSamples}\n${pianoSamples}\nonmessage = (e) => {
-        const { piano, midi } = e.data;
-        const made = piano ? { data: pianoSamples(midi, ${PIANO_RATE}) } : pluckSamples(midi, ${SOUND_RATE});
-        postMessage({ piano, midi, ...made }, [made.data.buffer]);
+      const code = `const SOUND_RATE = ${SOUND_RATE};
+      const TAKES = ${JSON.stringify(TAKES)};
+      const takesRead = {};
+      ${[pluckSeconds, unpack, doubled, nearestTake, addWaves, rebuildNote].join('\n')}
+      onmessage = (e) => {
+        const { kind, midi } = e.data;
+        const data = rebuildNote(kind, midi);
+        postMessage({ kind, midi, data }, [data.buffer]);
       };`;
       soundWorker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
       const next = () => {
@@ -320,51 +321,63 @@ function makeInWorker(job, done) {
         soundDone = null;
         if (then) then();
       };
-      soundWorker.onmessage = (e) => { keepSound(e.data); next(); };
-      soundWorker.onerror = () => { soundWorker = false; next(); };
+      soundWorker.onmessage = (e) => { keepSound(e.data); playDue(); next(); };
+      soundWorker.onerror = () => { soundWorker = false; playDue(); next(); };
     } catch {
       soundWorker = false;
     }
   }
   if (!soundWorker) return false;
   soundDone = done;
-  soundWorker.postMessage({ piano: job.piano, midi: job.midi });
+  soundWorker.postMessage(job);
   return true;
 }
-// strike a key; returns a function that stops it (a quick damper fade)
-function strike(a, midi, delay, level) {
-  const { ctx } = a;
-  const src = ctx.createBufferSource();
-  src.buffer = pianoTone(midi);
-  src.playbackRate.value = pitchA / PITCH_USUAL;
-  const gain = ctx.createGain();
+// Runs `play` once these notes are made: at once when they are. The missing
+// ones go to the worker ahead of the others, so the page never waits and a
+// chord's notes start together. Without a worker, `play` makes them itself.
+let due = [];
+const allMade = ({ kind, midis }) => midis.every((midi) => sounds[kind].has(midi));
+function whenMade(kind, midis, play) {
+  const job = { kind, midis, play };
+  if (!soundWorker || allMade(job)) { play(); return; }
+  audioOut();   // while the tap still counts as one
+  midis.forEach((midi) => { if (!sounds[kind].has(midi)) soundWorker.postMessage({ kind, midi }); });
+  due.push(job);
+}
+function playDue() {
+  const jobs = due;
+  due = [];
+  jobs.forEach((job) => { if (!soundWorker || allMade(job)) job.play(); else due.push(job); });
+}
+// returns a way to stop it (a quick damper fade: cut short, it would click)
+function playNote(midi, delay = 0, level = 0.55) {
+  const a = audioOut();
+  if (!a) return;
+  if (!takesHere()) { loadTakes(); return; }
+  const kind = soundKind(state && findInstrument(state.instrument));
+  const at = a.ctx.currentTime + delay;
+  const gain = a.ctx.createGain();
   gain.gain.value = level;
-  src.connect(gain);
   gain.connect(a.out);
-  src.start(ctx.currentTime + delay);
+  let src = null;
+  let stopped = false;
+  whenMade(kind, [midi], () => {
+    if (stopped) return;
+    src = a.ctx.createBufferSource();
+    src.buffer = soundOf(kind, midi);
+    src.playbackRate.value = pitchA / PITCH_USUAL;   // made at A 440, played at the reference pitch
+    src.connect(gain);
+    src.start(at);
+  });
   return {
     stop: () => {
-      const t = ctx.currentTime;
+      stopped = true;
+      if (!src) return;
+      const t = a.ctx.currentTime;
       gain.gain.setTargetAtTime(0, t, 0.03);
       try { src.stop(t + 0.2); } catch { }
     },
   };
-}
-
-function playNote(midi, delay = 0, level = 0.55) {
-  const a = audioOut();
-  if (!a) return;
-  if (state && findInstrument(state.instrument).piano) return strike(a, midi, delay, level);
-  const { buffer, rate } = pluck(midi);
-  const src = a.ctx.createBufferSource();
-  src.buffer = buffer;
-  src.playbackRate.value = (rate * pitchA) / PITCH_USUAL;   // made at A 440, played at the reference pitch
-  const gain = a.ctx.createGain();
-  gain.gain.value = level;
-  src.connect(gain);
-  gain.connect(a.out);
-  src.start(a.ctx.currentTime + delay);
-  return src;
 }
 
 // Light up a note while it sounds (the neck, or any pill). The class is
@@ -694,21 +707,14 @@ function strum() {
 }
 function strumFrets(frets) {
   const inst = instrument();
-  if (inst.piano) {
-    frets.forEach((k, i) => {
-      playNote(inst.low + k, i * ROLL_GAP, 0.6);
-      flashKey(k, i * ROLL_GAP);
-    });
-    return;
-  }
   const c = capo();
-  let i = 0;
-  frets.forEach((f, s) => {
-    if (f < 0) return;
-    const delay = i++ * STRUM_GAP;
-    playNote(shapePitch(inst, s, f) + c, delay, 0.45);
-    flashCell(s, shapeNeckFret(inst, s, f, c), delay);
-  });
+  const notes = frets.flatMap((f, s) => (inst.piano ? [{ midi: inst.low + f, light: (delay) => flashKey(f, delay) }]
+    : f < 0 ? [] : [{ midi: shapePitch(inst, s, f) + c, light: (delay) => flashCell(s, shapeNeckFret(inst, s, f, c), delay) }]));
+  whenMade(soundKind(inst), notes.map(({ midi }) => midi), () => notes.forEach(({ midi, light }, i) => {
+    const delay = i * (inst.piano ? ROLL_GAP : STRUM_GAP);
+    playNote(midi, delay, inst.piano ? 0.6 : 0.45);
+    light(delay);
+  }));
 }
 
 // One sequence plays at a time: a scale (playScale), a group (playGroup) or

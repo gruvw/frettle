@@ -5,6 +5,7 @@
 // links, tab sync), sound.js (sound, tuner, metronome), app.js (rendering,
 // events, start-up). A file may use a later one's names only inside functions
 // run after start-up. Tests load them the same way (test/frettle.js).
+// The recorded notes (takes.js) load beside them (loadTakes).
 
 // --- 1. Music data ---
 const STORAGE_KEY = 'frettle';
@@ -38,6 +39,7 @@ const INSTRUMENTS = [
   { id: 'mandola', family: 'Mandolin', name: 'Mandola', short: 'Mandola', strings: [48, 55, 62, 69], frets: 24, span: 5, smallFrets: true, fifths: true },
   { id: 'banjo', family: 'Banjo', name: 'Banjo', short: 'Banjo', strings: [67, 50, 55, 59, 62], starts: [5, 0, 0, 0, 0], frets: 22,
     dots: { single: [3, 5, 7, 10, 15, 17, 19, 22], double: [12] } },
+  { id: 'banjoguitar', family: 'Banjo', name: 'Banjo Guitar', short: 'Banjo Guitar', strings: [40, 45, 50, 55, 59, 64], frets: 22 },
 ];
 // The first tuning is standard. flats: notes written with flats;
 // short: name for the narrow phone layout.
@@ -78,6 +80,7 @@ const TUNINGS = {
     { id: 'open-d', name: 'Open D', strings: [66, 50, 54, 57, 62] },
   ],
 };
+TUNINGS.banjoguitar = TUNINGS.guitar;   // strung like a guitar
 const tuningsOf = (id) => TUNINGS[id] || [{ id: 'standard', name: 'Standard', strings: findInstrument(id).strings }];
 // Custom tuning: one per instrument (state.custom), each string within
 // CUSTOM_RANGE semitones of standard; none kept means standard.
@@ -113,7 +116,7 @@ function tunedInstrument(id, tuningId = 'standard') {
 // Default inversion per instrument ('0' root in bass, 'any' any bass): re-entrant
 // and banjo-family chords often have another note lowest.
 const DEFAULT_INVERSION = {
-  guitar: '0', guitar7: '0', bass: '0', bass5: '0', ukulele: 'any', baritone: 'any', mandolin: 'any', mandola: 'any', banjo: 'any', piano: '0', uniso: '0' };
+  guitar: '0', guitar7: '0', bass: '0', bass5: '0', ukulele: 'any', baritone: 'any', mandolin: 'any', mandola: 'any', banjo: 'any', banjoguitar: '0', piano: '0', uniso: '0' };
 const MAX_CAPO = 12;
 const SINGLE_DOTS = [3, 5, 7, 9, 15, 17, 19, 21];
 const DOUBLE_DOTS = [12, 24];
